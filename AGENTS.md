@@ -41,7 +41,7 @@ pnpm run i18n:check      # audit + stale generated-resource check + doctor
 pnpm run i18n:audit
 pnpm run i18n:doctor
 pnpm run i18n:generate   # refresh src/i18n/generated resources
-pnpm run i18n:sync       # dry-run en-US -> zh-CN
+pnpm run i18n:sync       # dry-run sync from en-US to all target locales
 pnpm run i18n:prune      # dry-run prune
 ```
 
