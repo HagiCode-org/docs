@@ -30,7 +30,6 @@ const STRUCTURED_ARTICLE_SIDEBAR_ORDER_BY_SLUG = new Map([
   ['claude-vs-hagicode', 28],
   ['copilot-vs-hagicode', 29],
   ['codex-vs-hagicode', 30],
-  ['gemini-vs-hagicode', 31],
   ['opencode-vs-hagicode', 32],
   ['hermes-vs-hagicode', 33],
   ['deepagents-vs-hagicode', 34],
