@@ -1,29 +1,18 @@
-export const DEFAULT_BLOG_LANGUAGE = 'zh-CN';
+export const DEFAULT_BLOG_LANGUAGE = 'zh-CN'
 
-export const BLOG_LANGUAGE_CODES = [
-  'zh-CN',
-  'zh-Hant',
-  'en-US',
-  'ja-JP',
-  'ko-KR',
-  'de-DE',
-  'fr-FR',
-  'es-ES',
-  'pt-BR',
-  'ru-RU',
-] as const;
+export const BLOG_LANGUAGE_CODES = ['zh-CN', 'zh-Hant', 'en-US', 'ja-JP', 'ko-KR', 'de-DE', 'fr-FR', 'es-ES', 'pt-BR', 'ru-RU'] as const
 
-export type BlogLanguageCode = (typeof BLOG_LANGUAGE_CODES)[number];
-export type BlogRouteLocale = 'root' | 'en-US' | Exclude<BlogLanguageCode, 'zh-CN' | 'en-US'>;
+export type BlogLanguageCode = (typeof BLOG_LANGUAGE_CODES)[number]
+export type BlogRouteLocale = 'root' | 'en-US' | Exclude<BlogLanguageCode, 'zh-CN' | 'en-US'>
 export type BlogLanguageOption = {
-  code: BlogLanguageCode;
-  routeLocale: BlogRouteLocale;
-  routePrefix: string;
-  name: string;
-  nativeName: string;
-  shortLabel: string;
-  fallbackCodes: readonly BlogLanguageCode[];
-};
+  code: BlogLanguageCode
+  routeLocale: BlogRouteLocale
+  routePrefix: string
+  name: string
+  nativeName: string
+  shortLabel: string
+  fallbackCodes: readonly BlogLanguageCode[]
+}
 
 export const BLOG_LANGUAGE_OPTIONS: readonly BlogLanguageOption[] = [
   {
@@ -116,184 +105,162 @@ export const BLOG_LANGUAGE_OPTIONS: readonly BlogLanguageOption[] = [
     shortLabel: 'RU',
     fallbackCodes: ['en-US'],
   },
-];
+]
 
-const BLOG_LANGUAGE_BY_CODE = new Map<BlogLanguageCode, BlogLanguageOption>(
-  BLOG_LANGUAGE_OPTIONS.map((language) => [language.code, language]),
-);
+const BLOG_LANGUAGE_BY_CODE = new Map<BlogLanguageCode, BlogLanguageOption>(BLOG_LANGUAGE_OPTIONS.map((language) => [language.code, language]))
 
-const BLOG_LANGUAGE_BY_ROUTE_LOCALE = new Map<BlogRouteLocale, BlogLanguageOption>(
-  BLOG_LANGUAGE_OPTIONS.map((language) => [language.routeLocale, language]),
-);
+const BLOG_LANGUAGE_BY_ROUTE_LOCALE = new Map<BlogRouteLocale, BlogLanguageOption>(BLOG_LANGUAGE_OPTIONS.map((language) => [language.routeLocale, language]))
 
-export const BLOG_ROUTE_LOCALES = BLOG_LANGUAGE_OPTIONS.map((language) => language.routeLocale);
-export const BLOG_LANGUAGE_INPUTS = [
-  ...BLOG_LANGUAGE_CODES,
-  'zh',
-  'zh-Hans',
-  'zh-TW',
-  'zh-HK',
-  'zh-MO',
-  'en',
-  'ja',
-  'ko',
-  'de',
-  'fr',
-  'es',
-  'pt',
-  'ru',
-] as const;
+export const BLOG_ROUTE_LOCALES = BLOG_LANGUAGE_OPTIONS.map((language) => language.routeLocale)
+export const BLOG_LANGUAGE_INPUTS = [...BLOG_LANGUAGE_CODES, 'zh', 'zh-Hans', 'zh-TW', 'zh-HK', 'zh-MO', 'en', 'ja', 'ko', 'de', 'fr', 'es', 'pt', 'ru'] as const
 
 function canonicalizeLocale(locale: string): string {
-  const candidate = locale.trim().replace(/_/g, '-');
+  const candidate = locale.trim().replace(/_/g, '-')
   if (!candidate) {
-    return '';
+    return ''
   }
 
   try {
-    return Intl.getCanonicalLocales(candidate)[0] ?? candidate;
+    return Intl.getCanonicalLocales(candidate)[0] ?? candidate
   } catch {
-    return candidate;
+    return candidate
   }
 }
 
 export function normalizeBlogLanguageCode(language: string | null | undefined): BlogLanguageCode | null {
   if (!language) {
-    return null;
+    return null
   }
 
-  const canonical = canonicalizeLocale(language);
-  const normalized = canonical.toLowerCase();
+  const canonical = canonicalizeLocale(language)
+  const normalized = canonical.toLowerCase()
   if (!normalized) {
-    return null;
+    return null
   }
 
   if (normalized === 'root' || normalized === 'zh' || normalized.includes('-hans') || ['zh-cn', 'zh-sg'].includes(normalized)) {
-    return 'zh-CN';
+    return 'zh-CN'
   }
 
   if (normalized === 'zh-hant' || normalized.includes('-hant') || ['zh-tw', 'zh-hk', 'zh-mo'].includes(normalized)) {
-    return 'zh-Hant';
+    return 'zh-Hant'
   }
 
   if (normalized === 'en' || normalized.startsWith('en-')) {
-    return 'en-US';
+    return 'en-US'
   }
 
   for (const supportedCode of BLOG_LANGUAGE_CODES) {
     if (supportedCode.toLowerCase() === normalized) {
-      return supportedCode;
+      return supportedCode
     }
   }
 
-  const [languagePart] = normalized.split('-');
+  const [languagePart] = normalized.split('-')
   switch (languagePart) {
     case 'ja':
-      return 'ja-JP';
+      return 'ja-JP'
     case 'ko':
-      return 'ko-KR';
+      return 'ko-KR'
     case 'de':
-      return 'de-DE';
+      return 'de-DE'
     case 'fr':
-      return 'fr-FR';
+      return 'fr-FR'
     case 'es':
-      return 'es-ES';
+      return 'es-ES'
     case 'pt':
-      return 'pt-BR';
+      return 'pt-BR'
     case 'ru':
-      return 'ru-RU';
+      return 'ru-RU'
     default:
-      return null;
+      return null
   }
 }
 
-export function resolveBlogLanguageCode(
-  language: string | null | undefined,
-  fallback: BlogLanguageCode = DEFAULT_BLOG_LANGUAGE,
-): BlogLanguageCode {
-  return normalizeBlogLanguageCode(language) ?? fallback;
+export function resolveBlogLanguageCode(language: string | null | undefined, fallback: BlogLanguageCode = DEFAULT_BLOG_LANGUAGE): BlogLanguageCode {
+  return normalizeBlogLanguageCode(language) ?? fallback
 }
 
 export function getBlogLanguageOption(language: string | null | undefined): BlogLanguageOption | null {
-  const code = normalizeBlogLanguageCode(language);
-  return code ? BLOG_LANGUAGE_BY_CODE.get(code) ?? null : null;
+  const code = normalizeBlogLanguageCode(language)
+  return code ? (BLOG_LANGUAGE_BY_CODE.get(code) ?? null) : null
 }
 
 export function getBlogLanguageByRouteLocale(routeLocale: string | null | undefined): BlogLanguageOption | null {
   if (!routeLocale) {
-    return null;
+    return null
   }
 
   if (routeLocale === 'root') {
-    return BLOG_LANGUAGE_BY_ROUTE_LOCALE.get('root') ?? null;
+    return BLOG_LANGUAGE_BY_ROUTE_LOCALE.get('root') ?? null
   }
 
   if (routeLocale === 'en-US') {
-    return BLOG_LANGUAGE_BY_ROUTE_LOCALE.get('en-US') ?? null;
+    return BLOG_LANGUAGE_BY_ROUTE_LOCALE.get('en-US') ?? null
   }
 
-  const code = normalizeBlogLanguageCode(routeLocale);
+  const code = normalizeBlogLanguageCode(routeLocale)
   if (!code) {
-    return null;
+    return null
   }
 
-  return BLOG_LANGUAGE_BY_CODE.get(code) ?? null;
+  return BLOG_LANGUAGE_BY_CODE.get(code) ?? null
 }
 
 export function getBlogRouteLocale(language: string | null | undefined): BlogRouteLocale | null {
-  return getBlogLanguageOption(language)?.routeLocale ?? null;
+  return getBlogLanguageOption(language)?.routeLocale ?? null
 }
 
 export function isBlogRouteLocale(routeLocale: string | null | undefined): routeLocale is BlogRouteLocale {
-  return getBlogLanguageByRouteLocale(routeLocale) !== null;
+  return getBlogLanguageByRouteLocale(routeLocale) !== null
 }
 
 export function stripBlogLocalePrefix(pathname = '/'): string {
-  const normalizedPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  const normalizedPath = pathname.startsWith('/') ? pathname : `/${pathname}`
 
   for (const routeLocale of BLOG_ROUTE_LOCALES) {
     if (routeLocale === 'root') {
-      continue;
+      continue
     }
 
     if (normalizedPath === `/${routeLocale}`) {
-      return '/';
+      return '/'
     }
 
     if (normalizedPath.startsWith(`/${routeLocale}/`)) {
-      return normalizedPath.slice(routeLocale.length + 1) || '/';
+      return normalizedPath.slice(routeLocale.length + 1) || '/'
     }
   }
 
-  return normalizedPath;
+  return normalizedPath
 }
 
 export function buildBlogRoutePath(language: string | null | undefined, blogPath = '/blog/'): string {
-  const option = getBlogLanguageOption(language) ?? BLOG_LANGUAGE_BY_CODE.get(DEFAULT_BLOG_LANGUAGE)!;
-  const normalizedPath = stripBlogLocalePrefix(blogPath || '/blog/');
-  const pathWithSlash = normalizedPath.startsWith('/') ? normalizedPath : `/${normalizedPath}`;
+  const option = getBlogLanguageOption(language) ?? BLOG_LANGUAGE_BY_CODE.get(DEFAULT_BLOG_LANGUAGE)!
+  const normalizedPath = stripBlogLocalePrefix(blogPath || '/blog/')
+  const pathWithSlash = normalizedPath.startsWith('/') ? normalizedPath : `/${normalizedPath}`
 
   if (!option.routePrefix) {
-    return pathWithSlash;
+    return pathWithSlash
   }
 
-  return `/${option.routePrefix}${pathWithSlash}`;
+  return `/${option.routePrefix}${pathWithSlash}`
 }
 
 export function buildBlogPostRoutePath(language: string | null | undefined, slug: string): string {
-  return buildBlogRoutePath(language, `/blog/${slug}/`);
+  return buildBlogRoutePath(language, `/blog/${slug}/`)
 }
 
 export function deriveBlogLanguageFromContentId(id: string): BlogLanguageCode {
   for (const option of BLOG_LANGUAGE_OPTIONS) {
     if (!option.routePrefix) {
-      continue;
+      continue
     }
 
     if (id === `${option.routePrefix}/blog` || id.startsWith(`${option.routePrefix}/blog/`)) {
-      return option.code;
+      return option.code
     }
   }
 
-  return 'zh-CN';
+  return 'zh-CN'
 }

@@ -5,41 +5,32 @@
  * 这是可选的功能，用于需要 React 状态管理的场景
  */
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import type {
-  DesktopVersion,
-  PlatformGroup,
-  DesktopIndexResponse,
-} from './types/desktop';
-import type { DesktopVersionData } from './version-manager';
-import {
-  setDesktopServerData,
-  getDesktopVersionData,
-  isDesktopVersionInitialized,
-} from './version-manager';
+import React, { createContext, useContext, useEffect, useState } from 'react'
+import type { DesktopVersion, PlatformGroup, DesktopIndexResponse } from './types/desktop'
+import { setDesktopServerData, getDesktopVersionData, isDesktopVersionInitialized } from './version-manager'
 
 /**
  * Context 数据接口
  */
 interface DesktopVersionContextValue {
   /** 最新版本 */
-  latest: DesktopVersion | null;
+  latest: DesktopVersion | null
   /** 平台分组 */
-  platforms: PlatformGroup[];
+  platforms: PlatformGroup[]
   /** 错误信息 */
-  error: string | null;
+  error: string | null
   /** 是否正在加载 */
-  loading: boolean;
+  loading: boolean
   /** 稳定版数据 */
   stable: {
-    latest: DesktopVersion | null;
-    all: DesktopVersion[];
-  };
+    latest: DesktopVersion | null
+    all: DesktopVersion[]
+  }
   /** 测试版数据 */
   beta: {
-    latest: DesktopVersion | null;
-    all: DesktopVersion[];
-  };
+    latest: DesktopVersion | null
+    all: DesktopVersion[]
+  }
 }
 
 /**
@@ -52,25 +43,23 @@ const defaultValue: DesktopVersionContextValue = {
   loading: true,
   stable: { latest: null, all: [] },
   beta: { latest: null, all: [] },
-};
+}
 
 /**
  * Desktop 版本 Context
  */
-export const DesktopVersionContext = createContext<DesktopVersionContextValue>(
-  defaultValue
-);
+export const DesktopVersionContext = createContext<DesktopVersionContextValue>(defaultValue)
 
 /**
  * Provider Props
  */
 export interface DesktopVersionProviderProps {
   /** 子组件 */
-  children: React.ReactNode;
+  children: React.ReactNode
   /** 渠道选择（可选） */
-  channel?: 'stable' | 'beta';
+  channel?: 'stable' | 'beta'
   /** 服务端数据（用于 SSR） */
-  serverData?: DesktopIndexResponse;
+  serverData?: DesktopIndexResponse
 }
 
 /**
@@ -94,26 +83,22 @@ export interface DesktopVersionProviderProps {
  * </DesktopVersionProvider>
  * ```
  */
-export const DesktopVersionProvider: React.FC<DesktopVersionProviderProps> = ({
-  children,
-  channel,
-  serverData,
-}) => {
-  const [data, setData] = useState<DesktopVersionContextValue>(defaultValue);
+export const DesktopVersionProvider: React.FC<DesktopVersionProviderProps> = ({ children, channel, serverData }) => {
+  const [data, setData] = useState<DesktopVersionContextValue>(defaultValue)
 
   useEffect(() => {
-    let isMounted = true;
+    let isMounted = true
 
     const loadData = async () => {
       // 如果有服务端数据，先注入
       if (serverData) {
-        setDesktopServerData(serverData);
+        setDesktopServerData(serverData)
       }
 
       try {
-        const versionData = await getDesktopVersionData();
+        const versionData = await getDesktopVersionData()
 
-        if (!isMounted) return;
+        if (!isMounted) return
 
         setData({
           latest: versionData.latest,
@@ -128,9 +113,9 @@ export const DesktopVersionProvider: React.FC<DesktopVersionProviderProps> = ({
             latest: versionData.channels.beta.latest,
             all: versionData.channels.beta.all,
           },
-        });
+        })
       } catch (error) {
-        if (!isMounted) return;
+        if (!isMounted) return
 
         setData({
           latest: null,
@@ -139,13 +124,13 @@ export const DesktopVersionProvider: React.FC<DesktopVersionProviderProps> = ({
           loading: false,
           stable: { latest: null, all: [] },
           beta: { latest: null, all: [] },
-        });
+        })
       }
-    };
+    }
 
     // 如果已经初始化且有服务端数据，直接使用
     if (isDesktopVersionInitialized() && !serverData) {
-      getDesktopVersionData().then((versionData) => {
+      void getDesktopVersionData().then((versionData) => {
         if (isMounted) {
           setData({
             latest: versionData.latest,
@@ -160,17 +145,17 @@ export const DesktopVersionProvider: React.FC<DesktopVersionProviderProps> = ({
               latest: versionData.channels.beta.latest,
               all: versionData.channels.beta.all,
             },
-          });
+          })
         }
-      });
+      })
     } else {
-      loadData();
+      void loadData()
     }
 
     return () => {
-      isMounted = false;
-    };
-  }, [serverData]);
+      isMounted = false
+    }
+  }, [serverData])
 
   const contextValue: DesktopVersionContextValue = {
     ...data,
@@ -179,14 +164,10 @@ export const DesktopVersionProvider: React.FC<DesktopVersionProviderProps> = ({
       latest: data[channel].latest || data.latest,
       platforms: data.platforms,
     }),
-  };
+  }
 
-  return (
-    <DesktopVersionContext.Provider value={contextValue}>
-      {children}
-    </DesktopVersionContext.Provider>
-  );
-};
+  return <DesktopVersionContext.Provider value={contextValue}>{children}</DesktopVersionContext.Provider>
+}
 
 /**
  * 使用 Desktop 版本数据的 Hook
@@ -211,14 +192,11 @@ export const DesktopVersionProvider: React.FC<DesktopVersionProviderProps> = ({
  * ```
  */
 export const useDesktopVersion = (): DesktopVersionContextValue => {
-  const context = useContext(DesktopVersionContext);
+  const context = useContext(DesktopVersionContext)
 
   if (context === defaultValue) {
-    console.warn(
-      'useDesktopVersion used outside of DesktopVersionProvider, ' +
-        'data will be fetched but not shared across components'
-    );
+    console.warn('useDesktopVersion used outside of DesktopVersionProvider, ' + 'data will be fetched but not shared across components')
   }
 
-  return context;
-};
+  return context
+}

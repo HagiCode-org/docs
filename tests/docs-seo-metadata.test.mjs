@@ -1,9 +1,9 @@
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import test from 'node:test';
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import test from 'node:test'
 
-const docsRoot = path.resolve(import.meta.dirname, '..');
+const docsRoot = path.resolve(import.meta.dirname, '..')
 
 const CASES = [
   {
@@ -86,49 +86,41 @@ const CASES = [
     type: 'frontmatter',
     minLength: 36,
   },
-];
+]
 
 function extractFrontmatterDescription(source) {
-  const match = source.match(/^description:\s*(.*)$/m);
+  const match = source.match(/^description:\s*(.*)$/m)
   if (!match) {
-    return '';
+    return ''
   }
 
-  const value = match[1].trim();
-  if (
-    value.length >= 2
-    && ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))
-  ) {
-    return value.slice(1, -1);
+  const value = match[1].trim()
+  if (value.length >= 2 && ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))) {
+    return value.slice(1, -1)
   }
 
-  return value;
+  return value
 }
 
 function extractYamlDescription(source) {
-  const match = source.match(/^\s*description:\s*(.*)$/m);
-  return match?.[1]?.trim() ?? '';
+  const match = source.match(/^\s*description:\s*(.*)$/m)
+  return match?.[1]?.trim() ?? ''
 }
 
 function textLength(value) {
-  return Array.from(value).length;
+  return Array.from(value).length
 }
 
-test('confirmed docs SEO descriptions remain non-empty and non-trivial', async (t) => {
+void test('confirmed docs SEO descriptions remain non-empty and non-trivial', async (t) => {
   for (const entry of CASES) {
     await t.test(entry.file, () => {
-      const fullPath = path.join(docsRoot, entry.file);
-      const source = fs.readFileSync(fullPath, 'utf8');
-      const description = entry.type === 'yaml'
-        ? extractYamlDescription(source)
-        : extractFrontmatterDescription(source);
-      const length = textLength(description);
+      const fullPath = path.join(docsRoot, entry.file)
+      const source = fs.readFileSync(fullPath, 'utf8')
+      const description = entry.type === 'yaml' ? extractYamlDescription(source) : extractFrontmatterDescription(source)
+      const length = textLength(description)
 
-      assert.notEqual(description, '', 'description should not be empty');
-      assert.ok(
-        length >= entry.minLength,
-        `description length ${length} is shorter than expected minimum ${entry.minLength}`,
-      );
-    });
+      assert.notEqual(description, '', 'description should not be empty')
+      assert.ok(length >= entry.minLength, `description length ${length} is shorter than expected minimum ${entry.minLength}`)
+    })
   }
-});
+})

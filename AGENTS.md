@@ -100,7 +100,7 @@ pnpm run test:r2-random-image                   # picker: pick, load, error, tim
 ### Tests
 
 ```bash
-pnpm run test:runtime-version-index   # vitest; chains prepare:docs-runtime
+pnpm run test:runtime-version-index   # vp test run (Vite+ test runner); chains prepare:docs-runtime
 ```
 
 Script and content workflow tests in `tests/` use `node --test` and have per-area `test:*` scripts in `package.json` (for example `test:blog-seo-description`, `test:structured-articles`, `test:tips-snapshot`).

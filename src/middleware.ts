@@ -4,16 +4,9 @@
  * - Preserves existing cross-site `?lang` entry behavior
  */
 
-import { defineMiddleware } from 'astro:middleware';
-import {
-  buildDocsCounterpartPath,
-  mapLanguageParamToDocsLocale,
-  normalizeDocsRoutePath,
-} from './lib/i18n';
-import {
-  TRAFFIC_ENTRY_ROUTE_PATH,
-  resolveTrafficEntryRequest,
-} from './lib/traffic-entry.mjs';
+import { defineMiddleware } from 'astro:middleware'
+import { buildDocsCounterpartPath, mapLanguageParamToDocsLocale, normalizeDocsRoutePath } from './lib/i18n'
+import { TRAFFIC_ENTRY_ROUTE_PATH, resolveTrafficEntryRequest } from './lib/traffic-entry.mjs'
 
 function redirect(location: string, status: 301 | 302): Response {
   return new Response(null, {
@@ -21,46 +14,46 @@ function redirect(location: string, status: 301 | 302): Response {
     headers: {
       Location: location,
     },
-  });
+  })
 }
 
 export const onRequest = defineMiddleware((context, next) => {
-  const { url } = context;
+  const { url } = context
 
   if (url.pathname === TRAFFIC_ENTRY_ROUTE_PATH) {
-    const resolution = resolveTrafficEntryRequest(url);
-    return redirect(resolution.redirectUrl, 302);
+    const resolution = resolveTrafficEntryRequest(url)
+    return redirect(resolution.redirectUrl, 302)
   }
 
-  const canonicalPath = normalizeDocsRoutePath(url.pathname);
+  const canonicalPath = normalizeDocsRoutePath(url.pathname)
   if (canonicalPath !== url.pathname) {
-    const targetUrl = new URL(url);
-    targetUrl.pathname = canonicalPath;
-    return redirect(targetUrl.toString(), 301);
+    const targetUrl = new URL(url)
+    targetUrl.pathname = canonicalPath
+    return redirect(targetUrl.toString(), 301)
   }
 
-  const lang = url.searchParams.get('lang');
+  const lang = url.searchParams.get('lang')
   if (!lang) {
-    return next();
+    return next()
   }
 
-  const mappedLang = mapLanguageParamToDocsLocale(lang);
+  const mappedLang = mapLanguageParamToDocsLocale(lang)
   if (!mappedLang) {
-    const cleanUrl = new URL(url);
-    cleanUrl.searchParams.delete('lang');
-    return redirect(cleanUrl.toString(), 301);
+    const cleanUrl = new URL(url)
+    cleanUrl.searchParams.delete('lang')
+    return redirect(cleanUrl.toString(), 301)
   }
 
-  const targetPath = buildDocsCounterpartPath(mappedLang, url.pathname);
-  const targetUrl = new URL(url.origin + targetPath);
+  const targetPath = buildDocsCounterpartPath(mappedLang, url.pathname)
+  const targetUrl = new URL(url.origin + targetPath)
   url.searchParams.forEach((value, key) => {
     if (key !== 'lang') {
-      targetUrl.searchParams.set(key, value);
+      targetUrl.searchParams.set(key, value)
     }
-  });
+  })
   if (url.hash) {
-    targetUrl.hash = url.hash;
+    targetUrl.hash = url.hash
   }
 
-  return redirect(targetUrl.toString(), 302);
-});
+  return redirect(targetUrl.toString(), 302)
+})

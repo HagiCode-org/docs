@@ -1,24 +1,13 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const LIB_DIR = path.dirname(fileURLToPath(import.meta.url));
-const TIPS_SNAPSHOT_PATH = path.resolve(process.cwd(), 'src', 'data', 'tips.snapshot.json');
-const SOURCE_TIPS_SNAPSHOT_PATH = path.resolve(LIB_DIR, '..', 'data', 'tips.snapshot.json');
-const DEFAULT_INDEX_ORIGIN = 'https://index.hagicode.com';
+const LIB_DIR = path.dirname(fileURLToPath(import.meta.url))
+const TIPS_SNAPSHOT_PATH = path.resolve(process.cwd(), 'src', 'data', 'tips.snapshot.json')
+const SOURCE_TIPS_SNAPSHOT_PATH = path.resolve(LIB_DIR, '..', 'data', 'tips.snapshot.json')
+const DEFAULT_INDEX_ORIGIN = 'https://index.hagicode.com'
 
-export const TIPS_LOCALES = [
-  'zh-CN',
-  'zh-Hant',
-  'en-US',
-  'ja-JP',
-  'ko-KR',
-  'de-DE',
-  'fr-FR',
-  'es-ES',
-  'pt-BR',
-  'ru-RU',
-];
+export const TIPS_LOCALES = ['zh-CN', 'zh-Hant', 'en-US', 'ja-JP', 'ko-KR', 'de-DE', 'fr-FR', 'es-ES', 'pt-BR', 'ru-RU']
 
 const TIP_CATEGORY_LABELS = {
   'zh-CN': {
@@ -54,7 +43,7 @@ const TIP_CATEGORY_LABELS = {
     'code-server': 'code-server',
     hagipower: 'HagiPower',
   },
-};
+}
 
 const ARTICLE_COPY = {
   'zh-CN': {
@@ -84,110 +73,114 @@ const ARTICLE_COPY = {
     sourceLabel: 'View source JSON on Index',
     groupCountLabel: '{count} items',
   },
-};
+}
 
 function readJsonFile(filePath, fallback) {
   if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
-    return fallback;
+    return fallback
   }
 
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  return JSON.parse(fs.readFileSync(filePath, 'utf8'))
 }
 
 function resolveTipsSnapshotPath() {
   if (fs.existsSync(TIPS_SNAPSHOT_PATH)) {
-    return TIPS_SNAPSHOT_PATH;
+    return TIPS_SNAPSHOT_PATH
   }
 
-  return SOURCE_TIPS_SNAPSHOT_PATH;
+  return SOURCE_TIPS_SNAPSHOT_PATH
 }
 
 function canonicalizeLocale(locale) {
-  const candidate = String(locale ?? '').trim().replace(/_/gu, '-');
+  const candidate = String(locale ?? '')
+    .trim()
+    .replace(/_/gu, '-')
   if (!candidate) {
-    return '';
+    return ''
   }
 
   if (candidate === 'root') {
-    return 'zh-CN';
+    return 'zh-CN'
   }
 
   if (candidate === 'en') {
-    return 'en-US';
+    return 'en-US'
   }
 
   try {
-    return Intl.getCanonicalLocales(candidate)[0] ?? candidate;
+    return Intl.getCanonicalLocales(candidate)[0] ?? candidate
   } catch {
-    return candidate;
+    return candidate
   }
 }
 
 function humanizeCategory(category, locale) {
-  const labels = TIP_CATEGORY_LABELS[locale] ?? TIP_CATEGORY_LABELS['en-US'];
+  const labels = TIP_CATEGORY_LABELS[locale] ?? TIP_CATEGORY_LABELS['en-US']
   if (labels[category]) {
-    return labels[category];
+    return labels[category]
   }
 
-  const normalized = String(category ?? '').trim().replace(/-/gu, ' ');
+  const normalized = String(category ?? '')
+    .trim()
+    .replace(/-/gu, ' ')
   if (!normalized) {
-    return locale === 'zh-CN' || locale === 'zh-Hant' ? '其他' : 'Other';
+    return locale === 'zh-CN' || locale === 'zh-Hant' ? '其他' : 'Other'
   }
 
   if (locale.startsWith('zh')) {
-    return normalized;
+    return normalized
   }
 
-  return normalized.replace(/\b\w/gu, (match) => match.toUpperCase());
+  return normalized.replace(/\b\w/gu, (match) => match.toUpperCase())
 }
 
 export function resolveTipsLocale(locale) {
-  const canonicalLocale = canonicalizeLocale(locale);
+  const canonicalLocale = canonicalizeLocale(locale)
   if (TIPS_LOCALES.includes(canonicalLocale)) {
-    return canonicalLocale;
+    return canonicalLocale
   }
 
-  const language = canonicalLocale.toLowerCase().split('-')[0];
+  const language = canonicalLocale.toLowerCase().split('-')[0]
   switch (language) {
     case 'zh':
-      return 'zh-CN';
+      return 'zh-CN'
     case 'en':
-      return 'en-US';
+      return 'en-US'
     case 'ja':
-      return 'ja-JP';
+      return 'ja-JP'
     case 'ko':
-      return 'ko-KR';
+      return 'ko-KR'
     case 'de':
-      return 'de-DE';
+      return 'de-DE'
     case 'fr':
-      return 'fr-FR';
+      return 'fr-FR'
     case 'es':
-      return 'es-ES';
+      return 'es-ES'
     case 'pt':
-      return 'pt-BR';
+      return 'pt-BR'
     case 'ru':
-      return 'ru-RU';
+      return 'ru-RU'
     default:
-      return 'en-US';
+      return 'en-US'
   }
 }
 
 function buildLocaleFallbacks(locale) {
-  const resolvedLocale = resolveTipsLocale(locale);
-  const fallbackOrder = new Set([resolvedLocale]);
+  const resolvedLocale = resolveTipsLocale(locale)
+  const fallbackOrder = new Set([resolvedLocale])
 
   if (resolvedLocale === 'zh-Hant') {
-    fallbackOrder.add('zh-CN');
+    fallbackOrder.add('zh-CN')
   }
 
-  fallbackOrder.add('en-US');
-  fallbackOrder.add('zh-CN');
+  fallbackOrder.add('en-US')
+  fallbackOrder.add('zh-CN')
 
-  return [...fallbackOrder];
+  return [...fallbackOrder]
 }
 
 function formatCopy(copy, templateKey, count) {
-  return (copy[templateKey] ?? '').replace('{count}', String(count));
+  return (copy[templateKey] ?? '').replace('{count}', String(count))
 }
 
 export function loadManagedTipsSnapshot(snapshotPath = resolveTipsSnapshotPath()) {
@@ -198,32 +191,30 @@ export function loadManagedTipsSnapshot(snapshotPath = resolveTipsSnapshotPath()
       locales: {},
     },
     locales: {},
-  });
+  })
 }
 
 export function getManagedTipsArticle(locale = 'zh-CN') {
-  const resolvedLocale = resolveTipsLocale(locale);
-  const snapshot = loadManagedTipsSnapshot();
-  const fallbackLocales = buildLocaleFallbacks(resolvedLocale);
-  const selectedLocale = fallbackLocales.find((candidate) => Array.isArray(snapshot.locales?.[candidate]?.tips)) ?? resolvedLocale;
-  const payload = snapshot.locales?.[selectedLocale] ?? null;
-  const copy = ARTICLE_COPY[resolvedLocale] ?? ARTICLE_COPY['en-US'];
-  const tips = Array.isArray(payload?.tips) ? payload.tips : [];
-  const groupedTips = new Map();
+  const resolvedLocale = resolveTipsLocale(locale)
+  const snapshot = loadManagedTipsSnapshot()
+  const fallbackLocales = buildLocaleFallbacks(resolvedLocale)
+  const selectedLocale = fallbackLocales.find((candidate) => Array.isArray(snapshot.locales?.[candidate]?.tips)) ?? resolvedLocale
+  const payload = snapshot.locales?.[selectedLocale] ?? null
+  const copy = ARTICLE_COPY[resolvedLocale] ?? ARTICLE_COPY['en-US']
+  const tips = Array.isArray(payload?.tips) ? payload.tips : []
+  const groupedTips = new Map()
 
   for (const tip of tips) {
-    const category = typeof tip?.category === 'string' && tip.category.trim().length > 0
-      ? tip.category.trim()
-      : 'other';
+    const category = typeof tip?.category === 'string' && tip.category.trim().length > 0 ? tip.category.trim() : 'other'
 
     if (!groupedTips.has(category)) {
-      groupedTips.set(category, []);
+      groupedTips.set(category, [])
     }
 
     groupedTips.get(category).push({
       id: typeof tip?.id === 'string' ? tip.id : '',
       text: typeof tip?.text === 'string' ? tip.text : '',
-    });
+    })
   }
 
   const groups = [...groupedTips.entries()].map(([category, entries]) => ({
@@ -231,10 +222,9 @@ export function getManagedTipsArticle(locale = 'zh-CN') {
     label: humanizeCategory(category, resolvedLocale),
     countLabel: formatCopy(copy, 'groupCountLabel', entries.length),
     tips: entries,
-  }));
+  }))
 
-  const sourceUrl = snapshot.source?.locales?.[selectedLocale]
-    ?? `${snapshot.source?.origin ?? DEFAULT_INDEX_ORIGIN}/tips-${selectedLocale}.json`;
+  const sourceUrl = snapshot.source?.locales?.[selectedLocale] ?? `${snapshot.source?.origin ?? DEFAULT_INDEX_ORIGIN}/tips-${selectedLocale}.json`
 
   return {
     copy,
@@ -245,5 +235,5 @@ export function getManagedTipsArticle(locale = 'zh-CN') {
     totalLabel: formatCopy(copy, 'totalLabel', tips.length),
     groups,
     sourceUrl,
-  };
+  }
 }

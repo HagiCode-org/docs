@@ -1,14 +1,14 @@
-import { mapDocsLocaleToPromoteLocale } from '@/lib/promotions';
+import { mapDocsLocaleToPromoteLocale } from '@/lib/promotions'
 
-type PromoteLocale = 'zh' | 'en';
+type PromoteLocale = 'zh' | 'en'
 
 export interface DocsPromoteFallbackConfig {
-  id: string;
-  badgeText: string;
-  title: string;
-  description: string;
-  ctaLabel: string;
-  link: string;
+  id: string
+  badgeText: string
+  title: string
+  description: string
+  ctaLabel: string
+  link: string
 }
 
 const DOCS_PROMOTE_FALLBACKS: Record<PromoteLocale, DocsPromoteFallbackConfig> = {
@@ -28,11 +28,9 @@ const DOCS_PROMOTE_FALLBACKS: Record<PromoteLocale, DocsPromoteFallbackConfig> =
     ctaLabel: 'Open Docs',
     link: '/en-US/product-overview/',
   },
-};
+}
 
-export function getDocsPromoteFallback(
-  locale: string | null | undefined,
-): DocsPromoteFallbackConfig {
-  const promoteLocale = mapDocsLocaleToPromoteLocale(locale);
-  return DOCS_PROMOTE_FALLBACKS[promoteLocale];
+export function getDocsPromoteFallback(locale: string | null | undefined): DocsPromoteFallbackConfig {
+  const promoteLocale = mapDocsLocaleToPromoteLocale(locale)
+  return DOCS_PROMOTE_FALLBACKS[promoteLocale]
 }

@@ -11,19 +11,19 @@
  */
 export interface PromotionMetadata {
   /** 是否启用此推广 */
-  enabled: boolean;
+  enabled: boolean
   /** 推广标题 */
-  title: string;
+  title: string
   /** 推广描述 */
-  description: string;
+  description: string
   /** 行动号召按钮标签 */
-  ctaLabel: string;
+  ctaLabel: string
   /** 行动号召链接 URL */
-  ctaUrl: string;
+  ctaUrl: string
   /** 徽章文本（可选） */
-  badge?: string;
+  badge?: string
   /** 展示优先级（数字越小越靠前） */
-  priority: number;
+  priority: number
 }
 
 /**
@@ -33,35 +33,35 @@ export interface PromotionMetadata {
  */
 export interface ProviderConfig {
   /** 提供商 ID */
-  providerId: string;
+  providerId: string
   /** 提供商名称 */
-  name: string;
+  name: string
   /** 提供商描述 */
-  description: string;
+  description: string
   /** 是否推荐 */
-  recommended?: boolean;
+  recommended?: boolean
   /** 推荐链接 */
-  referralUrl?: string;
+  referralUrl?: string
   /** 分类 */
-  category?: string;
+  category?: string
   /** API 地址配置 */
-  apiUrl?: Record<string, string>;
+  apiUrl?: Record<string, string>
   /** 区域 */
-  region?: string;
+  region?: string
   /** 默认模型 */
-  defaultModels?: Record<string, string>;
+  defaultModels?: Record<string, string>
   /** 支持的模型列表 */
-  supportedModels?: string[];
+  supportedModels?: string[]
   /** 功能特性 */
-  features?: string[];
+  features?: string[]
   /** 认证令牌环境变量名 */
-  authTokenEnv?: string;
+  authTokenEnv?: string
   /** 文档链接 */
-  documentationUrl?: string;
+  documentationUrl?: string
   /** 备注 */
-  notes?: string;
+  notes?: string
   /** 推广元数据（新增字段） */
-  promotion?: PromotionMetadata;
+  promotion?: PromotionMetadata
 }
 
 /**
@@ -71,19 +71,19 @@ export interface ProviderConfig {
  */
 export interface PromoContent {
   /** 提供商 ID */
-  providerId: string;
+  providerId: string
   /** 提供商名称 */
-  name: string;
+  name: string
   /** 推广标题 */
-  title: string;
+  title: string
   /** 推广描述 */
-  description: string;
+  description: string
   /** 行动号召按钮标签 */
-  ctaLabel: string;
+  ctaLabel: string
   /** 行动号召链接 URL */
-  ctaUrl: string;
+  ctaUrl: string
   /** 徽章文本（可选） */
-  badge?: string;
+  badge?: string
 }
 
 /**
@@ -93,5 +93,5 @@ export interface PromoContent {
  */
 export interface ProviderModule {
   /** Provider 配置数据 */
-  default: ProviderConfig;
+  default: ProviderConfig
 }

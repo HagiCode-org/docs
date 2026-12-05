@@ -1,19 +1,19 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import fs from 'node:fs'
+import path from 'node:path'
 
-export const blogContentDir = path.resolve(process.cwd(), 'src/content/docs/blog');
-export const englishBlogContentDir = path.resolve(process.cwd(), 'src/content/translations/docs/en-US/blog');
-export const distDir = path.resolve(process.cwd(), 'dist');
+export const blogContentDir = path.resolve(process.cwd(), 'src/content/docs/blog')
+export const englishBlogContentDir = path.resolve(process.cwd(), 'src/content/translations/docs/en-US/blog')
+export const distDir = path.resolve(process.cwd(), 'dist')
 export const blogLocaleDirs = {
   zh: 'src/content/docs/blog',
   en: 'src/content/translations/docs/en-US/blog',
-};
+}
 
 export function normalizeText(value) {
   return decodeHtmlEntities(value)
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim()
 }
 
 function decodeHtmlEntities(value) {
@@ -22,133 +22,130 @@ function decodeHtmlEntities(value) {
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
+    .replace(/&gt;/g, '>')
 }
 
 export function splitFrontmatter(source) {
   if (!source.startsWith('---\n')) {
-    throw new Error('Expected MDX frontmatter to start with `---`.');
+    throw new Error('Expected MDX frontmatter to start with `---`.')
   }
 
-  const end = source.indexOf('\n---\n', 4);
+  const end = source.indexOf('\n---\n', 4)
   if (end === -1) {
-    throw new Error('Unable to locate the closing frontmatter fence.');
+    throw new Error('Unable to locate the closing frontmatter fence.')
   }
 
-  const frontmatter = source.slice(4, end);
-  const body = source.slice(end + 5);
-  const bodyStartLine = frontmatter.split('\n').length + 3;
+  const frontmatter = source.slice(4, end)
+  const body = source.slice(end + 5)
+  const bodyStartLine = frontmatter.split('\n').length + 3
 
-  return { frontmatter, body, bodyStartLine };
+  return { frontmatter, body, bodyStartLine }
 }
 
 export function parseFrontmatterTitle(frontmatter) {
-  const match = frontmatter.match(/^title:\s*(.+)$/m);
+  const match = frontmatter.match(/^title:\s*(.+)$/m)
   if (!match) {
-    throw new Error('Missing `title` in frontmatter.');
+    throw new Error('Missing `title` in frontmatter.')
   }
 
-  let title = match[1].trim();
-  if (
-    (title.startsWith('"') && title.endsWith('"')) ||
-    (title.startsWith("'") && title.endsWith("'"))
-  ) {
-    title = title.slice(1, -1);
+  let title = match[1].trim()
+  if ((title.startsWith('"') && title.endsWith('"')) || (title.startsWith("'") && title.endsWith("'"))) {
+    title = title.slice(1, -1)
   }
 
-  return title;
+  return title
 }
 
 export function scanMarkdownH1s(body, bodyStartLine = 1) {
-  const matches = [];
-  const lines = body.split('\n');
-  let activeFence = null;
+  const matches = []
+  const lines = body.split('\n')
+  let activeFence = null
 
   for (const [index, line] of lines.entries()) {
-    const trimmed = line.trim();
-    const fenceMatch = trimmed.match(/^(```+|~~~+)/);
+    const trimmed = line.trim()
+    const fenceMatch = trimmed.match(/^(```+|~~~+)/)
 
     if (fenceMatch) {
-      const marker = fenceMatch[1][0];
+      const marker = fenceMatch[1][0]
       if (activeFence === marker) {
-        activeFence = null;
+        activeFence = null
       } else if (activeFence === null) {
-        activeFence = marker;
+        activeFence = marker
       }
-      continue;
+      continue
     }
 
     if (activeFence !== null) {
-      continue;
+      continue
     }
 
-    const headingMatch = line.match(/^#\s+(.*)$/);
+    const headingMatch = line.match(/^#\s+(.*)$/)
     if (headingMatch) {
       matches.push({
         line: bodyStartLine + index,
         text: headingMatch[1].trim(),
-      });
+      })
     }
   }
 
-  return matches;
+  return matches
 }
 
 export function extractH1Texts(html) {
-  return Array.from(html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi), (match) => normalizeText(match[1]));
+  return Array.from(html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi), (match) => normalizeText(match[1]))
 }
 
 export function hiddenFirstPanelRuleExists(html) {
-  return /content-panel:first-of-type[^}]*display\s*:\s*none/i.test(html);
+  return /content-panel:first-of-type[^}]*display\s*:\s*none/i.test(html)
 }
 
 export function readTextFile(filePath) {
-  return fs.readFileSync(filePath, 'utf8');
+  return fs.readFileSync(filePath, 'utf8')
 }
 
 export function requireFile(relativePath) {
-  const fullPath = path.join(distDir, relativePath);
+  const fullPath = path.join(distDir, relativePath)
   if (!fs.existsSync(fullPath)) {
-    throw new Error(`Missing build artifact: ${relativePath}`);
+    throw new Error(`Missing build artifact: ${relativePath}`)
   }
-  return readTextFile(fullPath);
+  return readTextFile(fullPath)
 }
 
 export function listRenderedHtmlFiles(relativeDir) {
-  const directory = path.join(distDir, relativeDir);
+  const directory = path.join(distDir, relativeDir)
   if (!fs.existsSync(directory)) {
-    return [];
+    return []
   }
 
-  const results = [];
-  const queue = [directory];
+  const results = []
+  const queue = [directory]
 
   while (queue.length > 0) {
-    const current = queue.pop();
+    const current = queue.pop()
     for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
-      const fullPath = path.join(current, entry.name);
+      const fullPath = path.join(current, entry.name)
       if (entry.isDirectory()) {
-        queue.push(fullPath);
-        continue;
+        queue.push(fullPath)
+        continue
       }
       if (entry.isFile() && entry.name === 'index.html') {
-        results.push(path.relative(distDir, fullPath));
+        results.push(path.relative(distDir, fullPath))
       }
     }
   }
 
-  return results.sort();
+  return results.sort()
 }
 
 export function getBlogSourceEntries({ locale = 'zh', rootDir = process.cwd() } = {}) {
-  const relativeDir = blogLocaleDirs[locale];
+  const relativeDir = blogLocaleDirs[locale]
   if (!relativeDir) {
-    throw new Error(`Unsupported blog locale: ${locale}`);
+    throw new Error(`Unsupported blog locale: ${locale}`)
   }
 
-  const contentDir = path.resolve(rootDir, relativeDir);
+  const contentDir = path.resolve(rootDir, relativeDir)
   if (!fs.existsSync(contentDir)) {
-    throw new Error(`Missing blog content directory: ${contentDir}`);
+    throw new Error(`Missing blog content directory: ${contentDir}`)
   }
 
   return fs
@@ -156,11 +153,11 @@ export function getBlogSourceEntries({ locale = 'zh', rootDir = process.cwd() } 
     .filter((name) => name.endsWith('.md') || name.endsWith('.mdx'))
     .sort()
     .map((name) => {
-      const relativePath = path.join(relativeDir, name);
-      const fullPath = path.join(contentDir, name);
-      const source = readTextFile(fullPath);
-      const { frontmatter, body, bodyStartLine } = splitFrontmatter(source);
-      const slug = name.replace(/\.(md|mdx)$/i, '');
+      const relativePath = path.join(relativeDir, name)
+      const fullPath = path.join(contentDir, name)
+      const source = readTextFile(fullPath)
+      const { frontmatter, body, bodyStartLine } = splitFrontmatter(source)
+      const slug = name.replace(/\.(md|mdx)$/i, '')
       return {
         fullPath,
         relativePath,
@@ -169,6 +166,6 @@ export function getBlogSourceEntries({ locale = 'zh', rootDir = process.cwd() } 
         title: parseFrontmatterTitle(frontmatter),
         body,
         bodyStartLine,
-      };
-    });
+      }
+    })
 }

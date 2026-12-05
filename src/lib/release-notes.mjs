@@ -1,26 +1,26 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const LIB_DIR = path.dirname(fileURLToPath(import.meta.url));
-const RELEASE_NOTES_DATA_DIR = path.resolve(process.cwd(), 'src', 'data', 'release-notes');
-const SOURCE_RELEASE_NOTES_DATA_DIR = path.resolve(LIB_DIR, '..', 'data', 'release-notes');
-const RELEASE_NOTES_INDEX_PATH = path.join(RELEASE_NOTES_DATA_DIR, 'index.json');
+const LIB_DIR = path.dirname(fileURLToPath(import.meta.url))
+const RELEASE_NOTES_DATA_DIR = path.resolve(process.cwd(), 'src', 'data', 'release-notes')
+const SOURCE_RELEASE_NOTES_DATA_DIR = path.resolve(LIB_DIR, '..', 'data', 'release-notes')
+const RELEASE_NOTES_INDEX_PATH = path.join(RELEASE_NOTES_DATA_DIR, 'index.json')
 
 function resolveReleaseNotesDataDir() {
   if (fs.existsSync(RELEASE_NOTES_INDEX_PATH)) {
-    return RELEASE_NOTES_DATA_DIR;
+    return RELEASE_NOTES_DATA_DIR
   }
 
-  return SOURCE_RELEASE_NOTES_DATA_DIR;
+  return SOURCE_RELEASE_NOTES_DATA_DIR
 }
 
 function readJsonFile(filePath, fallback) {
   if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
-    return fallback;
+    return fallback
   }
 
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  return JSON.parse(fs.readFileSync(filePath, 'utf8'))
 }
 
 export function loadManagedReleaseNotesIndex(indexPath = path.join(resolveReleaseNotesDataDir(), 'index.json')) {
@@ -28,28 +28,28 @@ export function loadManagedReleaseNotesIndex(indexPath = path.join(resolveReleas
     generatedAt: null,
     source: null,
     entries: [],
-  });
+  })
 }
 
 export function loadManagedReleaseNotesDetails(indexPayload, dataDir = resolveReleaseNotesDataDir()) {
-  const entries = Array.isArray(indexPayload?.entries) ? indexPayload.entries : [];
-  const details = new Map();
+  const entries = Array.isArray(indexPayload?.entries) ? indexPayload.entries : []
+  const details = new Map()
 
   for (const entry of entries) {
-    const detailPath = typeof entry?.detailPath === 'string' ? entry.detailPath.trim() : '';
+    const detailPath = typeof entry?.detailPath === 'string' ? entry.detailPath.trim() : ''
     if (detailPath.length === 0) {
-      continue;
+      continue
     }
 
-    const absolutePath = path.join(dataDir, detailPath);
-    const detailPayload = readJsonFile(absolutePath, null);
+    const absolutePath = path.join(dataDir, detailPath)
+    const detailPayload = readJsonFile(absolutePath, null)
     if (detailPayload) {
-      details.set(entry.tag, detailPayload);
-      details.set(detailPath, detailPayload);
+      details.set(entry.tag, detailPayload)
+      details.set(detailPath, detailPayload)
     }
   }
 
-  return details;
+  return details
 }
 
 export function getReleaseNotesLandingCopy(locale = 'zh-CN') {
@@ -91,13 +91,15 @@ export function getReleaseNotesLandingCopy(locale = 'zh-CN') {
       commitLabel: 'Commits',
     },
     'fr-FR': {
-      intro: 'Consultez les notes de version HagiCode synchronisées sur le site de documentation. Les versions les plus récentes apparaissent en premier avec leur résumé et leurs détails affichés directement.',
+      intro:
+        'Consultez les notes de version HagiCode synchronisées sur le site de documentation. Les versions les plus récentes apparaissent en premier avec leur résumé et leurs détails affichés directement.',
       empty: 'Aucune note de version synchronisée n’est encore disponible pour cette langue. Exécutez le workflow de synchronisation release-notes pour publier l’historique complet ici.',
       repositoryLabel: 'dépôts',
       commitLabel: 'commits',
     },
     'es-ES': {
-      intro: 'Consulta las notas de versión de HagiCode sincronizadas en el sitio de documentación. Las versiones más recientes aparecen primero y muestran el resumen y los detalles en la misma página.',
+      intro:
+        'Consulta las notas de versión de HagiCode sincronizadas en el sitio de documentación. Las versiones más recientes aparecen primero y muestran el resumen y los detalles en la misma página.',
       empty: 'Todavía no hay notas de versión sincronizadas disponibles para este idioma. Ejecuta el flujo de sincronización de release-notes para publicar aquí el historial completo.',
       repositoryLabel: 'repositorios',
       commitLabel: 'commits',
@@ -114,36 +116,33 @@ export function getReleaseNotesLandingCopy(locale = 'zh-CN') {
       repositoryLabel: 'репозиториев',
       commitLabel: 'коммитов',
     },
-  };
+  }
 
-  return copyByLocale[locale] ?? copyByLocale.en;
+  return copyByLocale[locale] ?? copyByLocale.en
 }
 
 function resolveReleaseNotesLandingPath(locale = 'zh-CN') {
   if (locale === 'zh-CN') {
-    return '/release-notes/';
+    return '/release-notes/'
   }
 
   if (locale === 'en' || locale === 'en-US') {
-    return '/en-US/release-notes/';
+    return '/en-US/release-notes/'
   }
 
-  return `/${locale}/release-notes/`;
+  return `/${locale}/release-notes/`
 }
 
 // The synchronized summary and body are single-language (English) for every route. The locale only
 // selects the landing URL and the page chrome from getReleaseNotesLandingCopy.
 export function getReleaseNotesLandingEntries(indexPayload, locale = 'zh-CN', detailEntries = new Map()) {
-  const entries = Array.isArray(indexPayload?.entries) ? indexPayload.entries : [];
-  const landingPath = resolveReleaseNotesLandingPath(locale);
+  const entries = Array.isArray(indexPayload?.entries) ? indexPayload.entries : []
+  const landingPath = resolveReleaseNotesLandingPath(locale)
 
   return entries.map((entry) => {
-    const repositoryCount = Array.isArray(entry.repositoryRanges) ? entry.repositoryRanges.length : 0;
-    const totalCommitCount =
-      typeof entry.totalCommitCount === 'number' ? entry.totalCommitCount : 0;
-    const detailEntry = detailEntries.get(entry.tag)
-      ?? detailEntries.get(entry.detailPath ?? '')
-      ?? null;
+    const repositoryCount = Array.isArray(entry.repositoryRanges) ? entry.repositoryRanges.length : 0
+    const totalCommitCount = typeof entry.totalCommitCount === 'number' ? entry.totalCommitCount : 0
+    const detailEntry = detailEntries.get(entry.tag) ?? detailEntries.get(entry.detailPath ?? '') ?? null
 
     return {
       tag: entry.displayTag ?? entry.tag,
@@ -154,29 +153,31 @@ export function getReleaseNotesLandingEntries(indexPayload, locale = 'zh-CN', de
       bodyHtml: typeof detailEntry?.bodyHtml === 'string' ? detailEntry.bodyHtml : '',
       repositoryCount,
       totalCommitCount,
-    };
-  });
+    }
+  })
 }
 
 export function getReleaseNotesTocItems(indexPayload, locale = 'zh-CN') {
-  return getReleaseNotesLandingEntries(indexPayload, locale).map((entry) => ({
-    text: entry.tag,
-    slug: entry.anchorId,
-    href: entry.anchorHref,
-  })).filter((entry) => entry.slug);
+  return getReleaseNotesLandingEntries(indexPayload, locale)
+    .map((entry) => ({
+      text: entry.tag,
+      slug: entry.anchorId,
+      href: entry.anchorHref,
+    }))
+    .filter((entry) => entry.slug)
 }
 
 export function getManagedReleaseNotesLanding(locale = 'zh-CN') {
-  const indexPayload = loadManagedReleaseNotesIndex();
-  const detailEntries = loadManagedReleaseNotesDetails(indexPayload);
+  const indexPayload = loadManagedReleaseNotesIndex()
+  const detailEntries = loadManagedReleaseNotesDetails(indexPayload)
 
   return {
     copy: getReleaseNotesLandingCopy(locale),
     entries: getReleaseNotesLandingEntries(indexPayload, locale, detailEntries),
-  };
+  }
 }
 
 export function getManagedReleaseNotesToc(locale = 'zh-CN') {
-  const indexPayload = loadManagedReleaseNotesIndex();
-  return getReleaseNotesTocItems(indexPayload, locale);
+  const indexPayload = loadManagedReleaseNotesIndex()
+  return getReleaseNotesTocItems(indexPayload, locale)
 }

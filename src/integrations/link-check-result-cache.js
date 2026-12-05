@@ -1,90 +1,83 @@
-import path from 'node:path';
-import { promises as fs } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import path from 'node:path'
+import { promises as fs } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
-import pc from 'picocolors';
-import { checkLinks, extractLinksFromHtml } from './link-validator-compat.js';
+import pc from 'picocolors'
+import { checkLinks, extractLinksFromHtml } from './link-validator-compat.js'
 
-import {
-  createCacheRecord,
-  LINK_CHECK_CACHE_SCHEMA_VERSION,
-  loadLinkCheckCache,
-  normalizeExternalUrl,
-  saveLinkCheckCache,
-  isReusableSuccessRecord
-} from './link-check-cache-store.js';
+import { createCacheRecord, LINK_CHECK_CACHE_SCHEMA_VERSION, loadLinkCheckCache, normalizeExternalUrl, saveLinkCheckCache, isReusableSuccessRecord } from './link-check-cache-store.js'
 
-const DEFAULT_INCLUDE = ['**/*.html'];
-const DEFAULT_EXTERNAL_TIMEOUT = 5000;
-const DEFAULT_EXTERNAL_CONCURRENCY = 10;
-const DEFAULT_CACHE_TTL_MS = 48 * 60 * 60 * 1000;
+const DEFAULT_INCLUDE = ['**/*.html']
+const DEFAULT_EXTERNAL_TIMEOUT = 5000
+const DEFAULT_EXTERNAL_CONCURRENCY = 10
+const DEFAULT_CACHE_TTL_MS = 48 * 60 * 60 * 1000
 
 export default function cachedLinkValidator(options = {}) {
   return {
     name: 'hagicode-link-check-result-cache',
     hooks: {
       'astro:build:done': async ({ dir, logger }) => {
-        logger.info('🔗 Validating links...');
+        logger.info('🔗 Validating links...')
 
         try {
-          const buildDir = fileURLToPath(dir);
-          const result = await runCachedLinkValidation(buildDir, options);
+          const buildDir = fileURLToPath(dir)
+          const result = await runCachedLinkValidation(buildDir, options)
 
-          logger.info(`✅ Checked ${result.totalLinks} links across ${result.checkedFiles.length} files`);
+          logger.info(`✅ Checked ${result.totalLinks} links across ${result.checkedFiles.length} files`)
 
           if (result.skippedFiles.length > 0) {
-            logger.warn(`⚠️  Skipped ${result.skippedFiles.length} files`);
+            logger.warn(`⚠️  Skipped ${result.skippedFiles.length} files`)
             if (result.options.verbose) {
               result.skippedFiles.forEach((file) => {
-                logger.warn(`   - ${file}`);
-              });
+                logger.warn(`   - ${file}`)
+              })
             }
           }
 
           if (result.externalSummary) {
-            logExternalSummary(logger, result.externalSummary);
+            logExternalSummary(logger, result.externalSummary)
           }
 
           if (result.brokenLinks.length > 0) {
-            logger.error(`❌ Found ${result.brokenLinks.length} broken links:`);
-            reportBrokenLinks(buildDir, result.brokenLinks);
+            logger.error(`❌ Found ${result.brokenLinks.length} broken links:`)
+            reportBrokenLinks(buildDir, result.brokenLinks)
 
             if (result.options.failOnBrokenLinks !== false) {
-              throw new Error(`Build failed: Found ${result.brokenLinks.length} broken links`);
+              throw new Error(`Build failed: Found ${result.brokenLinks.length} broken links`)
             }
 
-            logger.warn(`⚠️  Build continued with ${result.brokenLinks.length} broken links`);
+            logger.warn(`⚠️  Build continued with ${result.brokenLinks.length} broken links`)
           } else {
-            logger.info('🎉 No broken links found!');
+            logger.info('🎉 No broken links found!')
           }
         } catch (error) {
           if (error instanceof Error) {
-            logger.error(`💥 Link validation failed: ${error.message}`);
+            logger.error(`💥 Link validation failed: ${error.message}`)
             if (options.failOnBrokenLinks !== false) {
-              throw error;
+              throw error
             }
           } else {
-            logger.error('💥 Link validation failed with unknown error');
+            logger.error('💥 Link validation failed with unknown error')
             if (options.failOnBrokenLinks !== false) {
-              throw new Error('Link validation failed with unknown error');
+              throw new Error('Link validation failed with unknown error')
             }
           }
         }
-      }
-    }
-  };
+      },
+    },
+  }
 }
 
 export async function runCachedLinkValidation(buildDir, options = {}) {
-  const resolvedOptions = resolveOptions(options);
+  const resolvedOptions = resolveOptions(options)
   const internalResult = await checkLinks(buildDir, {
     ...resolvedOptions,
-    checkExternal: false
-  });
+    checkExternal: false,
+  })
 
-  let externalResult = createEmptyExternalResult();
+  let externalResult = createEmptyExternalResult()
   if (resolvedOptions.checkExternal) {
-    externalResult = await validateExternalLinksWithCache(buildDir, resolvedOptions);
+    externalResult = await validateExternalLinksWithCache(buildDir, resolvedOptions)
   }
 
   return {
@@ -93,20 +86,20 @@ export async function runCachedLinkValidation(buildDir, options = {}) {
     checkedFiles: internalResult.checkedFiles,
     skippedFiles: internalResult.skippedFiles,
     externalSummary: externalResult.summary,
-    options: resolvedOptions
-  };
+    options: resolvedOptions,
+  }
 }
 
 export async function validateExternalLinksWithCache(buildDir, options = {}) {
-  const resolvedOptions = resolveOptions(options);
-  const now = resolveNow(resolvedOptions.now);
+  const resolvedOptions = resolveOptions(options)
+  const now = resolveNow(resolvedOptions.now)
   const cache = await loadLinkCheckCache({
     cacheDir: resolvedOptions.cacheDir,
-    fileName: resolvedOptions.cacheFileName
-  });
+    fileName: resolvedOptions.cacheFileName,
+  })
 
-  const htmlFiles = await getHtmlFiles(buildDir, resolvedOptions.include);
-  const occurrences = await collectExternalLinkOccurrences(htmlFiles);
+  const htmlFiles = await getHtmlFiles(buildDir, resolvedOptions.include)
+  const occurrences = await collectExternalLinkOccurrences(htmlFiles)
 
   const summary = {
     cachePath: cache.cachePath,
@@ -125,32 +118,32 @@ export async function validateExternalLinksWithCache(buildDir, options = {}) {
     cacheEntryCount: cache.entries.size,
     persistedEntryCount: cache.entries.size,
     writeWarning: null,
-    schemaVersion: LINK_CHECK_CACHE_SCHEMA_VERSION
-  };
+    schemaVersion: LINK_CHECK_CACHE_SCHEMA_VERSION,
+  }
 
-  const uniqueEntries = new Map();
-  const invalidLinks = [];
+  const uniqueEntries = new Map()
+  const invalidLinks = []
 
   for (const occurrence of occurrences) {
     if (shouldExcludeLink(occurrence.href, resolvedOptions.exclude)) {
-      continue;
+      continue
     }
 
-    const normalizedUrl = normalizeExternalUrl(occurrence.href);
+    const normalizedUrl = normalizeExternalUrl(occurrence.href)
     if (!normalizedUrl) {
       invalidLinks.push({
         ...occurrence,
         error: 'Unsupported or invalid external URL',
-        reason: 'invalid'
-      });
-      continue;
+        reason: 'invalid',
+      })
+      continue
     }
 
-    const existing = uniqueEntries.get(normalizedUrl);
+    const existing = uniqueEntries.get(normalizedUrl)
     if (existing) {
-      existing.occurrences.push(occurrence);
-      summary.sameBuildReuses += 1;
-      continue;
+      existing.occurrences.push(occurrence)
+      summary.sameBuildReuses += 1
+      continue
     }
 
     uniqueEntries.set(normalizedUrl, {
@@ -158,49 +151,49 @@ export async function validateExternalLinksWithCache(buildDir, options = {}) {
       representative: occurrence,
       occurrences: [occurrence],
       outcome: null,
-      liveReason: null
-    });
+      liveReason: null,
+    })
   }
 
-  summary.uniqueExternalUrls = uniqueEntries.size;
+  summary.uniqueExternalUrls = uniqueEntries.size
 
-  const liveQueue = [];
+  const liveQueue = []
   for (const entry of uniqueEntries.values()) {
-    const cachedRecord = cache.entries.get(entry.normalizedUrl);
+    const cachedRecord = cache.entries.get(entry.normalizedUrl)
 
     if (cachedRecord && isReusableSuccessRecord(cachedRecord, now)) {
-      summary.cacheHits += 1;
+      summary.cacheHits += 1
       entry.outcome = {
         source: 'disk-cache',
         success: true,
         statusCode: cachedRecord.statusCode,
         statusText: cachedRecord.statusText,
         error: cachedRecord.error,
-        reason: null
-      };
-      continue;
+        reason: null,
+      }
+      continue
     }
 
-    entry.liveReason = determineLiveReason(cache.status, cachedRecord, now);
-    summary.liveRevalidations += 1;
+    entry.liveReason = determineLiveReason(cache.status, cachedRecord, now)
+    summary.liveRevalidations += 1
 
     if (entry.liveReason === 'expired') {
-      summary.expiredRefreshes += 1;
+      summary.expiredRefreshes += 1
     } else if (entry.liveReason === 'previous-failure') {
-      summary.previousFailureRefreshes += 1;
+      summary.previousFailureRefreshes += 1
     } else {
-      summary.cacheMisses += 1;
+      summary.cacheMisses += 1
     }
 
-    liveQueue.push(entry);
+    liveQueue.push(entry)
   }
 
   await runInBatches(liveQueue, resolvedOptions.externalConcurrency, async (entry) => {
     const liveOutcome = await validateLiveExternalLink(entry.normalizedUrl, {
       timeout: resolvedOptions.externalTimeout,
       cacheTtlMs: resolvedOptions.cacheTtlMs,
-      fetchImpl: resolvedOptions.fetchImpl
-    });
+      fetchImpl: resolvedOptions.fetchImpl,
+    })
 
     entry.outcome = {
       source: 'live',
@@ -208,31 +201,31 @@ export async function validateExternalLinksWithCache(buildDir, options = {}) {
       statusCode: liveOutcome.record.statusCode,
       statusText: liveOutcome.record.statusText,
       error: liveOutcome.record.error,
-      reason: liveOutcome.brokenLink ? liveOutcome.brokenLink.reason : null
-    };
+      reason: liveOutcome.brokenLink ? liveOutcome.brokenLink.reason : null,
+    }
 
-    cache.entries.set(entry.normalizedUrl, liveOutcome.record);
-  });
+    cache.entries.set(entry.normalizedUrl, liveOutcome.record)
+  })
 
-  const brokenLinks = [...invalidLinks];
+  const brokenLinks = [...invalidLinks]
 
   for (const entry of uniqueEntries.values()) {
     if (!entry.outcome || entry.outcome.success) {
-      continue;
+      continue
     }
 
-    summary.failedUniqueUrls += 1;
+    summary.failedUniqueUrls += 1
 
     for (const occurrence of entry.occurrences) {
       brokenLinks.push({
         ...occurrence,
         error: entry.outcome.error,
-        reason: entry.outcome.reason ?? 'network-error'
-      });
+        reason: entry.outcome.reason ?? 'network-error',
+      })
     }
   }
 
-  summary.failedOccurrences = brokenLinks.length;
+  summary.failedOccurrences = brokenLinks.length
 
   try {
     const savedCache = await saveLinkCheckCache({
@@ -240,17 +233,17 @@ export async function validateExternalLinksWithCache(buildDir, options = {}) {
       fileName: resolvedOptions.cacheFileName,
       entries: cache.entries,
       ttlMs: resolvedOptions.cacheTtlMs,
-      now
-    });
-    summary.persistedEntryCount = savedCache.entryCount;
+      now,
+    })
+    summary.persistedEntryCount = savedCache.entryCount
   } catch (error) {
-    summary.writeWarning = error instanceof Error ? error.message : String(error);
+    summary.writeWarning = error instanceof Error ? error.message : String(error)
   }
 
   return {
     brokenLinks,
-    summary
-  };
+    summary,
+  }
 }
 
 function resolveOptions(options) {
@@ -268,105 +261,105 @@ function resolveOptions(options) {
     cacheTtlMs: Number.isFinite(options.cacheTtlMs) ? options.cacheTtlMs : DEFAULT_CACHE_TTL_MS,
     externalConcurrency: Number.isFinite(options.externalConcurrency) ? options.externalConcurrency : DEFAULT_EXTERNAL_CONCURRENCY,
     fetchImpl: options.fetchImpl,
-    now: options.now
-  };
+    now: options.now,
+  }
 }
 
 function resolveNow(nowOption) {
   if (typeof nowOption === 'function') {
-    return nowOption();
+    return nowOption()
   }
 
   if (nowOption instanceof Date) {
-    return nowOption;
+    return nowOption
   }
 
-  return new Date();
+  return new Date()
 }
 
-async function getHtmlFiles(dir, include) {
-  const files = [];
+async function getHtmlFiles(dir, _include) {
+  const files = []
 
   async function walk(currentDir) {
-    const entries = await fs.readdir(currentDir, { withFileTypes: true });
+    const entries = await fs.readdir(currentDir, { withFileTypes: true })
 
     for (const entry of entries) {
-      const fullPath = path.join(currentDir, entry.name);
+      const fullPath = path.join(currentDir, entry.name)
       if (entry.isDirectory()) {
-        await walk(fullPath);
+        await walk(fullPath)
       } else if (entry.isFile() && entry.name.endsWith('.html')) {
-        files.push(fullPath);
+        files.push(fullPath)
       }
     }
   }
 
-  await walk(dir);
-  return files;
+  await walk(dir)
+  return files
 }
 
 async function collectExternalLinkOccurrences(htmlFiles) {
-  const allOccurrences = [];
+  const allOccurrences = []
 
   for (const htmlFile of htmlFiles) {
-    const html = await fs.readFile(htmlFile, 'utf8');
-    const links = extractLinksFromHtml(html, htmlFile);
-    const externalLinks = links.filter((link) => link.type === 'external');
-    allOccurrences.push(...externalLinks);
+    const html = await fs.readFile(htmlFile, 'utf8')
+    const links = extractLinksFromHtml(html, htmlFile)
+    const externalLinks = links.filter((link) => link.type === 'external')
+    allOccurrences.push(...externalLinks)
   }
 
-  return allOccurrences;
+  return allOccurrences
 }
 
 function determineLiveReason(cacheStatus, cachedRecord, now) {
   if (cacheStatus !== 'ready') {
-    return 'cache-unavailable';
+    return 'cache-unavailable'
   }
 
   if (!cachedRecord) {
-    return 'cache-miss';
+    return 'cache-miss'
   }
 
   if (cachedRecord.success !== true) {
-    return 'previous-failure';
+    return 'previous-failure'
   }
 
-  const expiresAt = Date.parse(cachedRecord.expiresAt);
+  const expiresAt = Date.parse(cachedRecord.expiresAt)
   if (!Number.isFinite(expiresAt) || expiresAt <= now.getTime()) {
-    return 'expired';
+    return 'expired'
   }
 
-  return 'cache-miss';
+  return 'cache-miss'
 }
 
 function shouldExcludeLink(href, excludePatterns) {
-  return excludePatterns.some((pattern) => href.includes(pattern));
+  return excludePatterns.some((pattern) => href.includes(pattern))
 }
 
 async function runInBatches(items, batchSize, task) {
-  const safeBatchSize = Math.max(1, batchSize);
+  const safeBatchSize = Math.max(1, batchSize)
 
   for (let index = 0; index < items.length; index += safeBatchSize) {
-    const batch = items.slice(index, index + safeBatchSize);
-    await Promise.all(batch.map(task));
+    const batch = items.slice(index, index + safeBatchSize)
+    await Promise.all(batch.map(task))
   }
 }
 
 async function validateLiveExternalLink(url, { timeout, cacheTtlMs, fetchImpl }) {
-  const executeFetch = fetchImpl ?? fetch;
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeout);
-  const now = new Date();
+  const executeFetch = fetchImpl ?? fetch
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), timeout)
+  const now = new Date()
 
   try {
     const response = await executeFetch(url, {
       method: 'HEAD',
       signal: controller.signal,
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; hagicode-link-check-cache/1.0.0)'
-      }
-    });
+        'User-Agent': 'Mozilla/5.0 (compatible; hagicode-link-check-cache/1.0.0)',
+      },
+    })
 
-    clearTimeout(timeoutId);
+    clearTimeout(timeoutId)
 
     if (response.ok) {
       return {
@@ -378,17 +371,17 @@ async function validateLiveExternalLink(url, { timeout, cacheTtlMs, fetchImpl })
           success: true,
           statusCode: response.status,
           statusText: response.statusText,
-          error: ''
-        })
-      };
+          error: '',
+        }),
+      }
     }
 
-    const error = `HTTP ${response.status}: ${response.statusText}`;
+    const error = `HTTP ${response.status}: ${response.statusText}`
     return {
       brokenLink: {
         href: url,
         error,
-        reason: 'network-error'
+        reason: 'network-error',
       },
       record: createCacheRecord({
         normalizedUrl: url,
@@ -397,19 +390,19 @@ async function validateLiveExternalLink(url, { timeout, cacheTtlMs, fetchImpl })
         success: false,
         statusCode: response.status,
         statusText: response.statusText,
-        error
-      })
-    };
+        error,
+      }),
+    }
   } catch (error) {
-    clearTimeout(timeoutId);
+    clearTimeout(timeoutId)
 
     if (error instanceof Error && error.name === 'AbortError') {
-      const timeoutError = `Request timeout after ${timeout}ms`;
+      const timeoutError = `Request timeout after ${timeout}ms`
       return {
         brokenLink: {
           href: url,
           error: timeoutError,
-          reason: 'timeout'
+          reason: 'timeout',
         },
         record: createCacheRecord({
           normalizedUrl: url,
@@ -418,17 +411,17 @@ async function validateLiveExternalLink(url, { timeout, cacheTtlMs, fetchImpl })
           success: false,
           statusCode: null,
           statusText: '',
-          error: timeoutError
-        })
-      };
+          error: timeoutError,
+        }),
+      }
     }
 
-    const message = error instanceof Error ? error.message : String(error);
+    const message = error instanceof Error ? error.message : String(error)
     return {
       brokenLink: {
         href: url,
         error: message,
-        reason: 'network-error'
+        reason: 'network-error',
       },
       record: createCacheRecord({
         normalizedUrl: url,
@@ -437,88 +430,88 @@ async function validateLiveExternalLink(url, { timeout, cacheTtlMs, fetchImpl })
         success: false,
         statusCode: null,
         statusText: '',
-        error: message
-      })
-    };
+        error: message,
+      }),
+    }
   }
 }
 
 function logExternalSummary(logger, summary) {
   logger.info(
-    `[link-check-cache] hits=${summary.cacheHits} live=${summary.liveRevalidations} expired=${summary.expiredRefreshes} failures=${summary.failedOccurrences} deduped=${summary.sameBuildReuses}`
-  );
-  logger.info(`LINK_CHECK_CACHE_SUMMARY ${JSON.stringify(summary)}`);
+    `[link-check-cache] hits=${summary.cacheHits} live=${summary.liveRevalidations} expired=${summary.expiredRefreshes} failures=${summary.failedOccurrences} deduped=${summary.sameBuildReuses}`,
+  )
+  logger.info(`LINK_CHECK_CACHE_SUMMARY ${JSON.stringify(summary)}`)
 
   if (summary.cacheStatus !== 'ready' && summary.cacheStatus !== 'missing') {
-    logger.warn(`[link-check-cache] cache fallback: ${summary.cacheStatus}`);
+    logger.warn(`[link-check-cache] cache fallback: ${summary.cacheStatus}`)
   }
 
   if (summary.cacheWarning) {
-    logger.warn(`[link-check-cache] cache warning: ${summary.cacheWarning}`);
+    logger.warn(`[link-check-cache] cache warning: ${summary.cacheWarning}`)
   }
 
   if (summary.writeWarning) {
-    logger.warn(`[link-check-cache] cache write warning: ${summary.writeWarning}`);
+    logger.warn(`[link-check-cache] cache write warning: ${summary.writeWarning}`)
   }
 }
 
 function reportBrokenLinks(buildDir, brokenLinks) {
   const brokenLinksByFile = brokenLinks.reduce((accumulator, link) => {
-    const file = path.relative(buildDir, link.sourceFile);
+    const file = path.relative(buildDir, link.sourceFile)
     if (!accumulator[file]) {
-      accumulator[file] = [];
+      accumulator[file] = []
     }
-    accumulator[file].push(link);
-    return accumulator;
-  }, {});
+    accumulator[file].push(link)
+    return accumulator
+  }, {})
 
   for (const [file, fileLinks] of Object.entries(brokenLinksByFile)) {
-    console.log(`\n${pc.red(`📄 ${file}`)}:`);
+    console.log(`\n${pc.red(`📄 ${file}`)}:`)
     fileLinks.forEach((link) => {
-      const typeIcon = getTypeIcon(link.type);
-      const reasonColor = getReasonColor(link.reason);
-      console.log(`  ${typeIcon} ${pc.cyan(link.href)}`);
-      console.log(`    ${reasonColor(link.error)}`);
+      const typeIcon = getTypeIcon(link.type)
+      const reasonColor = getReasonColor(link.reason)
+      console.log(`  ${typeIcon} ${pc.cyan(link.href)}`)
+      console.log(`    ${reasonColor(link.error)}`)
       if (link.text && link.text !== link.href) {
-        console.log(`    Text: "${pc.dim(link.text)}"`);
+        console.log(`    Text: "${pc.dim(link.text)}"`)
       }
-    });
+    })
   }
 }
 
 function getTypeIcon(type) {
   switch (type) {
     case 'internal':
-      return '🔗';
+      return '🔗'
     case 'external':
-      return '🌐';
+      return '🌐'
     case 'asset':
-      return '📦';
+      return '📦'
     case 'anchor':
-      return '⚓';
+      return '⚓'
     default:
-      return '❓';
+      return '❓'
   }
 }
 
 function getReasonColor(reason) {
   switch (reason) {
     case 'not-found':
-      return pc.red;
+      return pc.red
     case 'network-error':
-      return pc.magenta;
+      return pc.magenta
     case 'timeout':
-      return pc.yellow;
+      return pc.yellow
     case 'invalid':
-      return pc.gray;
+      return pc.gray
     default:
-      return pc.red;
+      return pc.red
   }
 }
 
 function createEmptyExternalResult() {
   return {
     brokenLinks: [],
-    summary: null
-  };
+    summary: null,
+  }
 }

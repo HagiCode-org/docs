@@ -1,21 +1,18 @@
-import React, { useEffect } from 'react';
+import React, { useEffect } from 'react'
 
-import {
-  resolveDocsMicrosoftStoreBadgeLanguage,
-  resolveMicrosoftStoreProductId,
-} from '@/lib/microsoft-store-badge';
+import { resolveDocsMicrosoftStoreBadgeLanguage, resolveMicrosoftStoreProductId } from '@/lib/microsoft-store-badge'
 
 interface MicrosoftStoreBadgeProps {
-  href?: string;
-  locale?: 'zh' | 'en';
-  size?: 'small' | 'large';
-  productName?: string;
-  ariaLabel?: string;
-  className?: string;
-  badgeClassName?: string;
-  badgeAttributes?: Record<string, string>;
+  href?: string
+  locale?: 'zh' | 'en'
+  size?: 'small' | 'large'
+  productName?: string
+  ariaLabel?: string
+  className?: string
+  badgeClassName?: string
+  badgeAttributes?: Record<string, string>
   /** Called when a click lands on the badge (the host span wraps the custom element). */
-  onActivate?: () => void;
+  onActivate?: () => void
 }
 
 export default function MicrosoftStoreBadge({
@@ -30,14 +27,14 @@ export default function MicrosoftStoreBadge({
   onActivate,
 }: MicrosoftStoreBadgeProps) {
   useEffect(() => {
-    const src = 'https://get.microsoft.com/badge/ms-store-badge.bundled.js';
+    const src = 'https://get.microsoft.com/badge/ms-store-badge.bundled.js'
     if (!document.querySelector(`script[src="${src}"]`)) {
-      const script = document.createElement('script');
-      script.type = 'module';
-      script.src = src;
-      document.head.appendChild(script);
+      const script = document.createElement('script')
+      script.type = 'module'
+      script.src = src
+      document.head.appendChild(script)
     }
-  }, []);
+  }, [])
 
   return (
     <span className={className} onClick={onActivate}>
@@ -55,5 +52,5 @@ export default function MicrosoftStoreBadge({
         title: ariaLabel,
       })}
     </span>
-  );
+  )
 }

@@ -1,15 +1,10 @@
-import assert from 'node:assert/strict';
-import path from 'node:path';
-import test from 'node:test';
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import test from 'node:test'
 
-import {
-  buildPiArgs,
-  buildPiPrompt,
-  collectTranslationJobs,
-  sanitizePiOutput,
-} from '../scripts/translate-missing-content-with-pi.mjs';
+import { buildPiArgs, buildPiPrompt, collectTranslationJobs, sanitizePiOutput } from '../scripts/translate-missing-content-with-pi.mjs'
 
-test('collectTranslationJobs plans missing and duplicate work across docs and blog', () => {
+void test('collectTranslationJobs plans missing and duplicate work across docs and blog', () => {
   const docsReport = {
     entries: [
       {
@@ -19,7 +14,7 @@ test('collectTranslationJobs plans missing and duplicate work across docs and bl
         similarComparisons: [{ locale: 'ko-KR', similarity: 0.99 }],
       },
     ],
-  };
+  }
   const blogReport = {
     entries: [
       {
@@ -31,7 +26,7 @@ test('collectTranslationJobs plans missing and duplicate work across docs and bl
         similarComparisons: [],
       },
     ],
-  };
+  }
 
   const jobs = collectTranslationJobs({
     docsReport,
@@ -43,7 +38,7 @@ test('collectTranslationJobs plans missing and duplicate work across docs and bl
     includeMissing: true,
     includeDuplicates: true,
     includeSimilar: false,
-  });
+  })
 
   assert.deepEqual(
     jobs.map((job) => ({
@@ -78,10 +73,10 @@ test('collectTranslationJobs plans missing and duplicate work across docs and bl
         targetRelativePath: 'src/content/translations/docs/ja-JP/guides/example.mdx',
       },
     ],
-  );
-});
+  )
+})
 
-test('collectTranslationJobs respects locale and surface filters plus limit', () => {
+void test('collectTranslationJobs respects locale and surface filters plus limit', () => {
   const docsReport = {
     entries: [
       {
@@ -91,7 +86,7 @@ test('collectTranslationJobs respects locale and surface filters plus limit', ()
         similarComparisons: [],
       },
     ],
-  };
+  }
   const blogReport = {
     entries: [
       {
@@ -103,7 +98,7 @@ test('collectTranslationJobs respects locale and surface filters plus limit', ()
         similarComparisons: [],
       },
     ],
-  };
+  }
 
   const jobs = collectTranslationJobs({
     docsReport,
@@ -116,14 +111,14 @@ test('collectTranslationJobs respects locale and surface filters plus limit', ()
     includeDuplicates: false,
     includeSimilar: false,
     limit: 1,
-  });
+  })
 
-  assert.equal(jobs.length, 1);
-  assert.equal(jobs[0]?.surface, 'docs');
-  assert.equal(jobs[0]?.localeCode, 'ja-JP');
-});
+  assert.equal(jobs.length, 1)
+  assert.equal(jobs[0]?.surface, 'docs')
+  assert.equal(jobs[0]?.localeCode, 'ja-JP')
+})
 
-test('buildPiPrompt embeds translation instructions and file context', () => {
+void test('buildPiPrompt embeds translation instructions and file context', () => {
   const prompt = buildPiPrompt(
     {
       surface: 'docs',
@@ -133,52 +128,44 @@ test('buildPiPrompt embeds translation instructions and file context', () => {
       targetRelativePath: 'src/content/translations/docs/en-US/guides/example.mdx',
     },
     '---\ntitle: 示例\n---\n\n# 标题\n',
-  );
+  )
 
-  assert.match(prompt, /Pi CLI/);
-  assert.match(prompt, /简体中文直接翻译为 en-US/);
-  assert.match(prompt, /src\/content\/docs\/guides\/example\.mdx/);
-  assert.match(prompt, /src\/content\/translations\/docs\/en-US\/guides\/example\.mdx/);
-  assert.match(prompt, /frontmatter 里的 title 和 description 需要翻译/);
-});
+  assert.match(prompt, /Pi CLI/)
+  assert.match(prompt, /简体中文直接翻译为 en-US/)
+  assert.match(prompt, /src\/content\/docs\/guides\/example\.mdx/)
+  assert.match(prompt, /src\/content\/translations\/docs\/en-US\/guides\/example\.mdx/)
+  assert.match(prompt, /frontmatter 里的 title 和 description 需要翻译/)
+})
 
-test('buildPiArgs keeps print mode deterministic', () => {
+void test('buildPiArgs keeps print mode deterministic', () => {
   const args = buildPiArgs('translate me', {
     provider: 'github-copilot',
     model: 'gh/gpt-codex-5.3',
-  });
+  })
 
-  assert.deepEqual(args.slice(0, 4), [
-    '--mode',
-    'text',
-    '--print',
-    '--no-session',
-  ]);
-  assert.equal(args[4], '--provider');
-  assert.equal(args[5], 'github-copilot');
-  assert.equal(args[6], '--model');
-  assert.equal(args[7], 'gh/gpt-codex-5.3');
-  assert.equal(args.at(-1), 'translate me');
-});
+  assert.deepEqual(args.slice(0, 4), ['--mode', 'text', '--print', '--no-session'])
+  assert.equal(args[4], '--provider')
+  assert.equal(args[5], 'github-copilot')
+  assert.equal(args[6], '--model')
+  assert.equal(args[7], 'gh/gpt-codex-5.3')
+  assert.equal(args.at(-1), 'translate me')
+})
 
-test('sanitizePiOutput strips a top-level fenced block', () => {
-  assert.equal(
-    sanitizePiOutput('```mdx\n---\ntitle: Hello\n---\n\n# Heading\n```'),
-    '---\ntitle: Hello\n---\n\n# Heading',
-  );
-  assert.equal(sanitizePiOutput('plain text\n'), 'plain text');
-});
+void test('sanitizePiOutput strips a top-level fenced block', () => {
+  assert.equal(sanitizePiOutput('```mdx\n---\ntitle: Hello\n---\n\n# Heading\n```'), '---\ntitle: Hello\n---\n\n# Heading')
+  assert.equal(sanitizePiOutput('plain text\n'), 'plain text')
+})
 
-test('buildPiArgs omits provider when not supplied', () => {
+void test('buildPiArgs omits provider when not supplied', () => {
   const args = buildPiArgs('translate me', {
     model: 'gh/gpt-codex-5.3',
-  });
+  })
 
-  assert.equal(args.includes('--provider'), false);
-  assert.equal(args.includes('--model'), true);
-});
+  assert.equal(args.includes('--provider'), false)
+  assert.equal(args.includes('--model'), true)
+})
 
-test('buildPiPrompt includes locale switching rule for baseline locale', () => {
+void test('buildPiPrompt includes locale switching rule for baseline locale', () => {
   const prompt = buildPiPrompt(
     {
       surface: 'blog',
@@ -188,8 +175,8 @@ test('buildPiPrompt includes locale switching rule for baseline locale', () => {
       targetRelativePath: 'src/content/docs/ja-JP/blog/a.mdx',
     },
     'language: zh-CN\n',
-  );
+  )
 
-  assert.match(prompt, /当前值是 zh-CN 或 root/);
-  assert.match(prompt, /请改成 ja-JP/);
-});
+  assert.match(prompt, /当前值是 zh-CN 或 root/)
+  assert.match(prompt, /请改成 ja-JP/)
+})

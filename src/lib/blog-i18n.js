@@ -1,1 +1,1 @@
-export * from './blog-i18n.ts';
+export * from './blog-i18n.ts'

@@ -1,15 +1,12 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-import {
-  DOCS_ROUTE_LOCALE_OPTIONS,
-  getTranslationDirectoryByRouteLocale,
-} from '../lib/docs-content-paths.mjs';
-import { getStructuredArticleViewModel, listStructuredArticleSlugs } from '../lib/articles.mjs';
-import type { DocsLocale } from '@/lib/i18n';
+import { DOCS_ROUTE_LOCALE_OPTIONS, getTranslationDirectoryByRouteLocale } from '../lib/docs-content-paths.mjs'
+import { getStructuredArticleViewModel, listStructuredArticleSlugs } from '../lib/articles.mjs'
+import type { DocsLocale } from '@/lib/i18n'
 
-type SidebarTranslations = Partial<Record<Exclude<DocsLocale, 'root'>, string>>;
+type SidebarTranslations = Partial<Record<Exclude<DocsLocale, 'root'>, string>>
 type SidebarSectionKey =
   | 'productOverview'
   | 'quickStart'
@@ -23,33 +20,30 @@ type SidebarSectionKey =
   | 'legal'
   | 'releaseNotes'
   | 'dlc'
-  | 'bundles';
+  | 'bundles'
 
 type SidebarLinkItem = {
-  slug: string;
-  label?: string;
-  translations?: SidebarTranslations;
-};
+  slug: string
+  label?: string
+  translations?: SidebarTranslations
+}
 
 type SidebarGroupItem = {
-  label: string;
-  items: SidebarItem[];
-};
+  label: string
+  items: SidebarItem[]
+}
 
-type SidebarItem = SidebarLinkItem | SidebarGroupItem;
+type SidebarItem = SidebarLinkItem | SidebarGroupItem
 
 type SidebarEntry = {
-  item: SidebarItem;
-  order: number;
-  sortKey: string;
-};
+  item: SidebarItem
+  order: number
+  sortKey: string
+}
 
-const MARKDOWN_EXTENSIONS = new Set(['.md', '.mdx']);
-const DEFAULT_ORDER = Number.MAX_SAFE_INTEGER;
-const docsRoot = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../content/docs'
-);
+const MARKDOWN_EXTENSIONS = new Set(['.md', '.mdx'])
+const DEFAULT_ORDER = Number.MAX_SAFE_INTEGER
+const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../content/docs')
 const STRUCTURED_ARTICLE_SIDEBAR_ORDER_BY_SLUG = new Map([
   ['claude-vs-hagicode', 28],
   ['copilot-vs-hagicode', 29],
@@ -61,16 +55,13 @@ const STRUCTURED_ARTICLE_SIDEBAR_ORDER_BY_SLUG = new Map([
   ['codebuddy-vs-hagicode', 36],
   ['qoder-vs-hagicode', 37],
   ['kiro-vs-hagicode', 38],
-]);
+])
 
 function createTranslations(translations: SidebarTranslations): SidebarTranslations {
-  return translations;
+  return translations
 }
 
-const SIDEBAR_SECTION_TRANSLATIONS: Record<
-  Exclude<DocsLocale, 'root'>,
-  Record<SidebarSectionKey, string>
-> = {
+const SIDEBAR_SECTION_TRANSLATIONS: Record<Exclude<DocsLocale, 'root'>, Record<SidebarSectionKey, string>> = {
   'en-US': {
     productOverview: 'Product Overview',
     quickStart: 'Quick Start',
@@ -206,216 +197,187 @@ const SIDEBAR_SECTION_TRANSLATIONS: Record<
     dlc: 'DLC',
     bundles: 'Наборы',
   },
-};
+}
 
 function createSectionTranslations(section: SidebarSectionKey): SidebarTranslations {
-  return createTranslations(
-    Object.fromEntries(
-      Object.entries(SIDEBAR_SECTION_TRANSLATIONS).map(([locale, translations]) => [
-        locale,
-        translations[section],
-      ]),
-    ) as SidebarTranslations,
-  );
+  return createTranslations(Object.fromEntries(Object.entries(SIDEBAR_SECTION_TRANSLATIONS).map(([locale, translations]) => [locale, translations[section]])) as SidebarTranslations)
 }
 
 function readFrontmatter(source: string): string | null {
-  const match = source.match(/^---\n([\s\S]*?)\n---\n/);
-  return match?.[1] ?? null;
+  const match = source.match(/^---\n([\s\S]*?)\n---\n/)
+  return match?.[1] ?? null
 }
 
 function parseOrder(frontmatter: string | null): number {
   if (!frontmatter) {
-    return DEFAULT_ORDER;
+    return DEFAULT_ORDER
   }
 
-  const nestedSidebarOrderMatch = frontmatter.match(/^\s{0,2}sidebar:\s*\n(?:[ \t].*\n)*?[ \t]{2}order:\s*(\d+)/m);
+  const nestedSidebarOrderMatch = frontmatter.match(/^\s{0,2}sidebar:\s*\n(?:[ \t].*\n)*?[ \t]{2}order:\s*(\d+)/m)
   if (nestedSidebarOrderMatch) {
-    return Number.parseInt(nestedSidebarOrderMatch[1], 10);
+    return Number.parseInt(nestedSidebarOrderMatch[1], 10)
   }
 
-  const sidebarOrderMatch = frontmatter.match(/^\s*sidebar_order:\s*(\d+)/m);
+  const sidebarOrderMatch = frontmatter.match(/^\s*sidebar_order:\s*(\d+)/m)
   if (sidebarOrderMatch) {
-    return Number.parseInt(sidebarOrderMatch[1], 10);
+    return Number.parseInt(sidebarOrderMatch[1], 10)
   }
 
-  const sidebarPositionMatch = frontmatter.match(/^\s*sidebar_position:\s*(\d+)/m);
+  const sidebarPositionMatch = frontmatter.match(/^\s*sidebar_position:\s*(\d+)/m)
   if (sidebarPositionMatch) {
-    return Number.parseInt(sidebarPositionMatch[1], 10);
+    return Number.parseInt(sidebarPositionMatch[1], 10)
   }
 
-  return DEFAULT_ORDER;
+  return DEFAULT_ORDER
 }
 
 function parseTitle(frontmatter: string | null): string | null {
   if (!frontmatter) {
-    return null;
+    return null
   }
 
-  const titleMatch = frontmatter.match(/^\s*title:\s*["']?(.+?)["']?\s*$/m);
-  return titleMatch?.[1] ?? null;
+  const titleMatch = frontmatter.match(/^\s*title:\s*["']?(.+?)["']?\s*$/m)
+  return titleMatch?.[1] ?? null
 }
 
 function readDocMetadata(relativeDocPath: string) {
-  const source = readFileSync(path.join(docsRoot, relativeDocPath), 'utf8');
-  const frontmatter = readFrontmatter(source);
+  const source = readFileSync(path.join(docsRoot, relativeDocPath), 'utf8')
+  const frontmatter = readFrontmatter(source)
 
   return {
     order: parseOrder(frontmatter),
     title: parseTitle(frontmatter),
-  };
+  }
 }
 
 function readTranslationDocMetadata(sourceLocale: string, relativeDocPath: string) {
-  const source = readFileSync(
-    path.join(
-      docsRoot,
-      '..',
-      'translations',
-      'docs',
-      sourceLocale,
-      relativeDocPath
-    ),
-    'utf8'
-  );
-  const frontmatter = readFrontmatter(source);
+  const source = readFileSync(path.join(docsRoot, '..', 'translations', 'docs', sourceLocale, relativeDocPath), 'utf8')
+  const frontmatter = readFrontmatter(source)
 
   return {
     order: parseOrder(frontmatter),
     title: parseTitle(frontmatter),
-  };
+  }
 }
 
 function toSlug(relativeDocPath: string) {
-  const withoutExtension = relativeDocPath.replace(/\.(md|mdx)$/u, '');
-  return withoutExtension.endsWith('/index')
-    ? withoutExtension.slice(0, -'/index'.length)
-    : withoutExtension;
+  const withoutExtension = relativeDocPath.replace(/\.(md|mdx)$/u, '')
+  return withoutExtension.endsWith('/index') ? withoutExtension.slice(0, -'/index'.length) : withoutExtension
 }
 
 function getDirectoryLabel(relativeDirectoryPath: string) {
   for (const extension of MARKDOWN_EXTENSIONS) {
-    const indexPath = path.join(relativeDirectoryPath, `index${extension}`);
+    const indexPath = path.join(relativeDirectoryPath, `index${extension}`)
     if (!existsSync(path.join(docsRoot, indexPath))) {
-      continue;
+      continue
     }
 
-    const metadata = readDocMetadata(indexPath);
+    const metadata = readDocMetadata(indexPath)
     if (metadata.title) {
-      return metadata.title;
+      return metadata.title
     }
   }
 
-  return path.basename(relativeDirectoryPath);
+  return path.basename(relativeDirectoryPath)
 }
 
 function compareSidebarEntries(a: SidebarEntry, b: SidebarEntry) {
   if (a.order !== b.order) {
-    return a.order - b.order;
+    return a.order - b.order
   }
 
-  return a.sortKey.localeCompare(b.sortKey, 'zh-CN');
+  return a.sortKey.localeCompare(b.sortKey, 'zh-CN')
 }
 
 function buildDocTranslations(relativeDocPath: string, fallbackLabel: string): SidebarTranslations {
-  const translations: SidebarTranslations = {};
+  const translations: SidebarTranslations = {}
 
   for (const locale of DOCS_ROUTE_LOCALE_OPTIONS) {
     if (locale.code === 'root') {
-      continue;
+      continue
     }
 
-    const localeCode = locale.code as Exclude<DocsLocale, 'root'>;
-    const translationDirectory = getTranslationDirectoryByRouteLocale(localeCode);
+    const localeCode = locale.code as Exclude<DocsLocale, 'root'>
+    const translationDirectory = getTranslationDirectoryByRouteLocale(localeCode)
     if (!translationDirectory) {
-      translations[localeCode] = fallbackLabel;
-      continue;
+      translations[localeCode] = fallbackLabel
+      continue
     }
 
-    const translationPath = path.join(
-      docsRoot,
-      '..',
-      'translations',
-      'docs',
-      translationDirectory,
-      relativeDocPath
-    );
+    const translationPath = path.join(docsRoot, '..', 'translations', 'docs', translationDirectory, relativeDocPath)
     if (!existsSync(translationPath)) {
-      translations[localeCode] = fallbackLabel;
-      continue;
+      translations[localeCode] = fallbackLabel
+      continue
     }
 
-    translations[localeCode] =
-      readTranslationDocMetadata(translationDirectory, relativeDocPath).title ?? fallbackLabel;
+    translations[localeCode] = readTranslationDocMetadata(translationDirectory, relativeDocPath).title ?? fallbackLabel
   }
 
-  return translations;
+  return translations
 }
 
 function buildFlattenedSidebarEntries(relativeDirectoryPath: string): SidebarEntry[] {
-  const absoluteDirectoryPath = path.join(docsRoot, relativeDirectoryPath);
-  const directoryEntries = readdirSync(absoluteDirectoryPath, { withFileTypes: true });
-  const sidebarEntries: SidebarEntry[] = [];
+  const absoluteDirectoryPath = path.join(docsRoot, relativeDirectoryPath)
+  const directoryEntries = readdirSync(absoluteDirectoryPath, { withFileTypes: true })
+  const sidebarEntries: SidebarEntry[] = []
 
   for (const entry of directoryEntries) {
     if (entry.name.startsWith('_')) {
-      continue;
+      continue
     }
 
-    const relativeEntryPath = path.posix.join(relativeDirectoryPath, entry.name);
+    const relativeEntryPath = path.posix.join(relativeDirectoryPath, entry.name)
     if (entry.isDirectory()) {
-      sidebarEntries.push(...buildFlattenedSidebarEntries(relativeEntryPath));
-      continue;
+      sidebarEntries.push(...buildFlattenedSidebarEntries(relativeEntryPath))
+      continue
     }
 
-    const extension = path.extname(entry.name);
+    const extension = path.extname(entry.name)
     if (!MARKDOWN_EXTENSIONS.has(extension)) {
-      continue;
+      continue
     }
 
-    const metadata = readDocMetadata(relativeEntryPath);
+    const metadata = readDocMetadata(relativeEntryPath)
     sidebarEntries.push({
       item: {
         slug: toSlug(relativeEntryPath),
         label: metadata.title ?? undefined,
-        translations: metadata.title
-          ? buildDocTranslations(relativeEntryPath, metadata.title)
-          : undefined,
+        translations: metadata.title ? buildDocTranslations(relativeEntryPath, metadata.title) : undefined,
       },
       order: metadata.order,
       sortKey: relativeEntryPath,
-    });
+    })
   }
 
-  return sidebarEntries;
+  return sidebarEntries
 }
 
 function buildDirectorySidebarItems(relativeDirectoryPath: string): SidebarItem[] {
-  const absoluteDirectoryPath = path.join(docsRoot, relativeDirectoryPath);
-  const directoryEntries = readdirSync(absoluteDirectoryPath, { withFileTypes: true });
-  const sidebarEntries: SidebarEntry[] = [];
+  const absoluteDirectoryPath = path.join(docsRoot, relativeDirectoryPath)
+  const directoryEntries = readdirSync(absoluteDirectoryPath, { withFileTypes: true })
+  const sidebarEntries: SidebarEntry[] = []
 
   for (const entry of directoryEntries) {
     if (entry.name.startsWith('_')) {
-      continue;
+      continue
     }
 
-    const relativeEntryPath = path.posix.join(relativeDirectoryPath, entry.name);
+    const relativeEntryPath = path.posix.join(relativeDirectoryPath, entry.name)
     if (entry.isDirectory()) {
-      const items = buildDirectorySidebarItems(relativeEntryPath);
+      const items = buildDirectorySidebarItems(relativeEntryPath)
       if (items.length === 0) {
-        continue;
+        continue
       }
 
-      let order = DEFAULT_ORDER;
+      let order = DEFAULT_ORDER
       for (const extension of MARKDOWN_EXTENSIONS) {
-        const indexPath = path.posix.join(relativeEntryPath, `index${extension}`);
+        const indexPath = path.posix.join(relativeEntryPath, `index${extension}`)
         if (!existsSync(path.join(docsRoot, indexPath))) {
-          continue;
+          continue
         }
 
-        order = readDocMetadata(indexPath).order;
-        break;
+        order = readDocMetadata(indexPath).order
+        break
       }
 
       sidebarEntries.push({
@@ -425,54 +387,51 @@ function buildDirectorySidebarItems(relativeDirectoryPath: string): SidebarItem[
         },
         order,
         sortKey: relativeEntryPath,
-      });
-      continue;
+      })
+      continue
     }
 
-    const extension = path.extname(entry.name);
+    const extension = path.extname(entry.name)
     if (!MARKDOWN_EXTENSIONS.has(extension)) {
-      continue;
+      continue
     }
 
-    const metadata = readDocMetadata(relativeEntryPath);
+    const metadata = readDocMetadata(relativeEntryPath)
     sidebarEntries.push({
       item: {
         slug: toSlug(relativeEntryPath),
       },
       order: entry.name.startsWith('index.') ? -1 : metadata.order,
       sortKey: relativeEntryPath,
-    });
+    })
   }
 
-  return sidebarEntries.sort(compareSidebarEntries).map(({ item }) => item);
+  return sidebarEntries.sort(compareSidebarEntries).map(({ item }) => item)
 }
 
 function createAutogeneratedItems(
   directory: string,
   options?: {
-    flatten?: boolean;
-  }
+    flatten?: boolean
+  },
 ): SidebarItem[] {
   if (options?.flatten) {
     return buildFlattenedSidebarEntries(directory)
       .sort(compareSidebarEntries)
-      .map(({ item }) => item);
+      .map(({ item }) => item)
   }
 
-  return buildDirectorySidebarItems(directory);
+  return buildDirectorySidebarItems(directory)
 }
 
 function buildStructuredArticleSidebarEntries(): SidebarEntry[] {
   return listStructuredArticleSlugs().map((slug) => {
-    const rootArticle = getStructuredArticleViewModel(slug, 'root');
+    const rootArticle = getStructuredArticleViewModel(slug, 'root')
     const translations = Object.fromEntries(
       DOCS_ROUTE_LOCALE_OPTIONS.filter((locale) => locale.code !== 'root').map((locale) => {
-        return [
-          locale.code,
-          getStructuredArticleViewModel(slug, locale.code).title,
-        ];
+        return [locale.code, getStructuredArticleViewModel(slug, locale.code).title]
       }),
-    ) as SidebarTranslations;
+    ) as SidebarTranslations
 
     return {
       item: {
@@ -482,17 +441,12 @@ function buildStructuredArticleSidebarEntries(): SidebarEntry[] {
       },
       order: STRUCTURED_ARTICLE_SIDEBAR_ORDER_BY_SLUG.get(slug) ?? DEFAULT_ORDER,
       sortKey: `faq/${slug}`,
-    };
-  });
+    }
+  })
 }
 
 function createFaqSidebarItems(): SidebarItem[] {
-  return [
-    ...buildFlattenedSidebarEntries('faq'),
-    ...buildStructuredArticleSidebarEntries(),
-  ]
-    .sort(compareSidebarEntries)
-    .map(({ item }) => item);
+  return [...buildFlattenedSidebarEntries('faq'), ...buildStructuredArticleSidebarEntries()].sort(compareSidebarEntries).map(({ item }) => item)
 }
 
 export const DOCS_SIDEBAR = [
@@ -561,4 +515,4 @@ export const DOCS_SIDEBAR = [
     translations: createSectionTranslations('faq'),
     items: createFaqSidebarItems(),
   },
-];
+]

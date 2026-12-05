@@ -1,34 +1,34 @@
-import path from 'node:path';
-import manifestData from '../content/docs/img/screenshots/manifest.json' with { type: 'json' };
+import path from 'node:path'
+import manifestData from '../content/docs/img/screenshots/manifest.json' with { type: 'json' }
 
 export function createScreenshotManifestHelpers(manifest = manifestData) {
-  const items = Array.isArray(manifest?.items) ? manifest.items : [];
-  const entryMap = new Map(items.map((entry) => [entryKey(entry.category, entry.slug), entry]));
+  const items = Array.isArray(manifest?.items) ? manifest.items : []
+  const entryMap = new Map(items.map((entry) => [entryKey(entry.category, entry.slug), entry]))
 
   function list() {
-    return items.slice();
+    return items.slice()
   }
 
   function getByKey(category, slug) {
-    return entryMap.get(entryKey(category, slug));
+    return entryMap.get(entryKey(category, slug))
   }
 
   function resolveMarkdownImagePath(entry, fromDocument = '') {
-    const sourceDirectory = normalizeSourceDirectory(fromDocument);
-    const relativePath = path.posix.relative(sourceDirectory, entry.relativeImagePath);
-    return ensureRelativePrefix(relativePath);
+    const sourceDirectory = normalizeSourceDirectory(fromDocument)
+    const relativePath = path.posix.relative(sourceDirectory, entry.relativeImagePath)
+    return ensureRelativePrefix(relativePath)
   }
 
   function resolveReference({ category = '', slug, fromDocument = '' }) {
-    const entry = getByKey(category, slug);
+    const entry = getByKey(category, slug)
     if (!entry) {
-      return undefined;
+      return undefined
     }
 
     return {
       ...entry,
-      markdownImagePath: resolveMarkdownImagePath(entry, fromDocument)
-    };
+      markdownImagePath: resolveMarkdownImagePath(entry, fromDocument),
+    }
   }
 
   return {
@@ -36,45 +36,45 @@ export function createScreenshotManifestHelpers(manifest = manifestData) {
     list,
     getByKey,
     resolveMarkdownImagePath,
-    resolveReference
-  };
+    resolveReference,
+  }
 }
 
-export const screenshotManifest = createScreenshotManifestHelpers(manifestData);
+export const screenshotManifest = createScreenshotManifestHelpers(manifestData)
 
 export function listManagedScreenshots() {
-  return screenshotManifest.list();
+  return screenshotManifest.list()
 }
 
 export function getManagedScreenshot(category, slug) {
-  return screenshotManifest.getByKey(category, slug);
+  return screenshotManifest.getByKey(category, slug)
 }
 
 export function getManagedScreenshotReference(input) {
-  return screenshotManifest.resolveReference(input);
+  return screenshotManifest.resolveReference(input)
 }
 
 function normalizeSourceDirectory(fromDocument) {
-  const normalized = String(fromDocument ?? '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  const normalized = String(fromDocument ?? '')
+    .replace(/\\/g, '/')
+    .replace(/^\/+|\/+$/g, '')
   if (!normalized) {
-    return '.';
+    return '.'
   }
-  return normalized.endsWith('.md') || normalized.endsWith('.mdx')
-    ? path.posix.dirname(normalized)
-    : normalized;
+  return normalized.endsWith('.md') || normalized.endsWith('.mdx') ? path.posix.dirname(normalized) : normalized
 }
 
 function ensureRelativePrefix(value) {
   if (!value || value === '') {
-    return './';
+    return './'
   }
   if (value.startsWith('.')) {
-    return value;
+    return value
   }
-  return `./${value}`;
+  return `./${value}`
 }
 
 function entryKey(category, slug) {
-  const normalizedCategory = String(category ?? '').replace(/^\/+|\/+$/g, '');
-  return `${normalizedCategory}::${slug}`;
+  const normalizedCategory = String(category ?? '').replace(/^\/+|\/+$/g, '')
+  return `${normalizedCategory}::${slug}`
 }

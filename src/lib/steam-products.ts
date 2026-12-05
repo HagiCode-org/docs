@@ -1,17 +1,17 @@
-import { loadPromotions, type NormalizedPromotion, type PromotionImage } from '@/lib/promotions';
+import { loadPromotions, type NormalizedPromotion, type PromotionImage } from '@/lib/promotions'
 
-export type SteamProductKey = 'hagicode' | 'turbo-engine' | 'sponsor-pack' | 'hagicode-plus';
+export type SteamProductKey = 'hagicode' | 'turbo-engine' | 'sponsor-pack' | 'hagicode-plus'
 
 export interface DocsSteamProduct {
-  key: SteamProductKey;
-  title: string;
-  description: string;
-  ctaLabel: string;
-  href: string;
-  platform: string;
-  kind: 'application' | 'dlc' | 'bundle';
-  image: PromotionImage | null;
-  promotion: NormalizedPromotion | null;
+  key: SteamProductKey
+  title: string
+  description: string
+  ctaLabel: string
+  href: string
+  platform: string
+  kind: 'application' | 'dlc' | 'bundle'
+  image: PromotionImage | null
+  promotion: NormalizedPromotion | null
 }
 
 const fallbackProducts: Record<SteamProductKey, Omit<DocsSteamProduct, 'key' | 'promotion'>> = {
@@ -51,30 +51,25 @@ const fallbackProducts: Record<SteamProductKey, Omit<DocsSteamProduct, 'key' | '
     kind: 'bundle',
     image: null,
   },
-};
+}
 
 const promotionAliases: Record<SteamProductKey, string[]> = {
   hagicode: ['main-game-steam-ea-2026-04-29', 'main-game-2026-04-29'],
   'turbo-engine': ['hagicode-turbo-engine-dlc'],
   'sponsor-pack': [],
   'hagicode-plus': ['hagicode-plus-bundle'],
-};
+}
 
-export function resolveSteamProductFromPromotions(
-  key: SteamProductKey,
-  promotions: NormalizedPromotion[],
-): DocsSteamProduct {
-  const fallback = fallbackProducts[key];
-  const promotion = promotionAliases[key]
-    .map((id) => promotions.find((entry) => entry.id === id))
-    .find((entry): entry is NormalizedPromotion => Boolean(entry)) ?? null;
+export function resolveSteamProductFromPromotions(key: SteamProductKey, promotions: NormalizedPromotion[]): DocsSteamProduct {
+  const fallback = fallbackProducts[key]
+  const promotion = promotionAliases[key].map((id) => promotions.find((entry) => entry.id === id)).find((entry): entry is NormalizedPromotion => Boolean(entry)) ?? null
 
   if (!promotion) {
     return {
       key,
       ...fallback,
       promotion: null,
-    };
+    }
   }
 
   return {
@@ -87,21 +82,22 @@ export function resolveSteamProductFromPromotions(
     kind: fallback.kind,
     image: promotion.image,
     promotion,
-  };
+  }
 }
 
-export async function loadDocsSteamProducts(options: {
-  locale?: string | null;
-  fetchImpl?: typeof fetch;
-  now?: number;
-} = {}): Promise<Record<SteamProductKey, DocsSteamProduct>> {
-  const promotions = await loadPromotions(options);
+export async function loadDocsSteamProducts(
+  options: {
+    locale?: string | null
+    fetchImpl?: typeof fetch
+    now?: number
+  } = {},
+): Promise<Record<SteamProductKey, DocsSteamProduct>> {
+  const promotions = await loadPromotions(options)
 
   return {
     hagicode: resolveSteamProductFromPromotions('hagicode', promotions),
     'turbo-engine': resolveSteamProductFromPromotions('turbo-engine', promotions),
     'sponsor-pack': resolveSteamProductFromPromotions('sponsor-pack', promotions),
     'hagicode-plus': resolveSteamProductFromPromotions('hagicode-plus', promotions),
-  };
+  }
 }
-

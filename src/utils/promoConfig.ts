@@ -12,7 +12,7 @@
  * ```
  */
 
-import type { ProviderConfig, PromoContent } from '@/types/promo';
+import type { ProviderConfig, PromoContent } from '@/types/promo'
 
 /**
  * 获取所有 provider 配置
@@ -30,40 +30,35 @@ export function getAllProviderConfigs(): ProviderConfig[] {
   try {
     // 使用 import.meta.glob 读取所有 provider JSON 文件
     // eager: true 确保在构建时立即加载所有模块
-    const providerModules = import.meta.glob<{ default: unknown }>(
-      '../../../index/public/presets/claude-code/providers/*.json',
-      {
-        eager: true,
-      }
-    );
+    const providerModules = import.meta.glob<{ default: unknown }>('../../../index/public/presets/claude-code/providers/*.json', {
+      eager: true,
+    })
 
-    const providers: ProviderConfig[] = [];
+    const providers: ProviderConfig[] = []
 
     for (const [path, moduleData] of Object.entries(providerModules)) {
       try {
-        const config = moduleData.default as ProviderConfig;
+        const config = moduleData.default as ProviderConfig
 
         // 验证必填字段
         if (!config.providerId || !config.name) {
-          console.warn(
-            `[promoConfig] Invalid provider config in ${path}: missing providerId or name`
-          );
-          continue;
+          console.warn(`[promoConfig] Invalid provider config in ${path}: missing providerId or name`)
+          continue
         }
 
-        providers.push(config);
+        providers.push(config)
       } catch (error) {
-        console.warn(`[promoConfig] Failed to parse provider config in ${path}:`, error);
+        console.warn(`[promoConfig] Failed to parse provider config in ${path}:`, error)
         // 继续处理其他文件
-        continue;
+        continue
       }
     }
 
-    return providers;
+    return providers
   } catch (error) {
-    console.error('[promoConfig] Failed to load provider configs:', error);
+    console.error('[promoConfig] Failed to load provider configs:', error)
     // 返回空数组而不是抛出错误，确保构建不会失败
-    return [];
+    return []
   }
 }
 
@@ -80,8 +75,8 @@ export function getAllProviderConfigs(): ProviderConfig[] {
  * ```
  */
 export function getPromoProviders(): ProviderConfig[] {
-  const allProviders = getAllProviderConfigs();
-  return allProviders.filter((provider) => provider.promotion !== undefined);
+  const allProviders = getAllProviderConfigs()
+  return allProviders.filter((provider) => provider.promotion !== undefined)
 }
 
 /**
@@ -97,22 +92,22 @@ export function getPromoProviders(): ProviderConfig[] {
  * ```
  */
 export function getEnabledPromos(): ProviderConfig[] {
-  const promoProviders = getPromoProviders();
+  const promoProviders = getPromoProviders()
 
   return promoProviders
     .filter((provider) => provider.promotion?.enabled === true)
     .sort((a, b) => {
-      const priorityA = a.promotion?.priority ?? Number.MAX_SAFE_INTEGER;
-      const priorityB = b.promotion?.priority ?? Number.MAX_SAFE_INTEGER;
+      const priorityA = a.promotion?.priority ?? Number.MAX_SAFE_INTEGER
+      const priorityB = b.promotion?.priority ?? Number.MAX_SAFE_INTEGER
 
       // 首先按 priority 升序排序（数字越小越靠前）
       if (priorityA !== priorityB) {
-        return priorityA - priorityB;
+        return priorityA - priorityB
       }
 
       // priority 相同时，按 providerId 字母序排序
-      return a.providerId.localeCompare(b.providerId);
-    });
+      return a.providerId.localeCompare(b.providerId)
+    })
 }
 
 /**
@@ -137,27 +132,20 @@ export function getEnabledPromos(): ProviderConfig[] {
  * ```
  */
 export function getPromoContent(): PromoContent[] {
-  const enabledPromos = getEnabledPromos();
+  const enabledPromos = getEnabledPromos()
 
-  const result: PromoContent[] = [];
+  const result: PromoContent[] = []
 
   for (const provider of enabledPromos) {
-    const promotion = provider.promotion;
+    const promotion = provider.promotion
     if (!promotion) {
-      continue;
+      continue
     }
 
     // 验证必填字段
-    if (
-      !promotion.title ||
-      !promotion.description ||
-      !promotion.ctaLabel ||
-      !promotion.ctaUrl
-    ) {
-      console.warn(
-        `[promoConfig] Incomplete promotion data for provider ${provider.providerId}: missing required fields`
-      );
-      continue;
+    if (!promotion.title || !promotion.description || !promotion.ctaLabel || !promotion.ctaUrl) {
+      console.warn(`[promoConfig] Incomplete promotion data for provider ${provider.providerId}: missing required fields`)
+      continue
     }
 
     result.push({
@@ -168,10 +156,10 @@ export function getPromoContent(): PromoContent[] {
       ctaLabel: promotion.ctaLabel,
       ctaUrl: promotion.ctaUrl,
       badge: promotion.badge,
-    });
+    })
   }
 
-  return result;
+  return result
 }
 
 /**
@@ -186,8 +174,8 @@ export function getPromoContent(): PromoContent[] {
  * ```
  */
 export function getPromoByProviderId(providerId: string): PromoContent | undefined {
-  const promoContents = getPromoContent();
-  return promoContents.find((promo) => promo.providerId === providerId);
+  const promoContents = getPromoContent()
+  return promoContents.find((promo) => promo.providerId === providerId)
 }
 
 /**
@@ -202,5 +190,5 @@ export function getPromoByProviderId(providerId: string): PromoContent | undefin
  * ```
  */
 export function hasAnyEnabledPromos(): boolean {
-  return getEnabledPromos().length > 0;
+  return getEnabledPromos().length > 0
 }

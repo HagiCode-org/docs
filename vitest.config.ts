@@ -1,6 +1,6 @@
-import path from 'node:path';
+import path from 'node:path'
 
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from 'vite-plus'
 
 export default defineConfig({
   resolve: {
@@ -14,12 +14,7 @@ export default defineConfig({
     // instead of exhausting the machine.
     maxWorkers: 4,
     execArgv: ['--max-old-space-size=2048'],
-    include: [
-      'shared/src/**/*.test.ts',
-      'src/components/**/*.test.tsx',
-      'src/lib/**/*.test.ts',
-      'src/scripts/**/*.test.ts',
-    ],
+    include: ['shared/src/**/*.test.ts', 'src/components/**/*.test.tsx', 'src/lib/**/*.test.ts', 'src/scripts/**/*.test.ts'],
     environment: 'node',
   },
-});
+})

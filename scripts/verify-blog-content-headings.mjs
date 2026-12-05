@@ -1,16 +1,16 @@
-import { getBlogSourceEntries, scanMarkdownH1s } from './blog-heading-utils.mjs';
+import { getBlogSourceEntries, scanMarkdownH1s } from './blog-heading-utils.mjs'
 
-const failures = [];
-const results = [];
+const failures = []
+const results = []
 
 function main() {
-  const entries = getBlogSourceEntries();
+  const entries = getBlogSourceEntries()
 
   for (const entry of entries) {
-    const headings = scanMarkdownH1s(entry.body, entry.bodyStartLine);
+    const headings = scanMarkdownH1s(entry.body, entry.bodyStartLine)
     if (headings.length === 0) {
-      results.push({ file: entry.relativePath, status: 'pass' });
-      continue;
+      results.push({ file: entry.relativePath, status: 'pass' })
+      continue
     }
 
     failures.push({
@@ -21,7 +21,7 @@ function main() {
         text: heading.text,
         duplicatesTitle: heading.text === entry.title,
       })),
-    });
+    })
   }
 
   const summary = {
@@ -32,17 +32,17 @@ function main() {
       failed: failures.length,
     },
     failures,
-  };
+  }
 
-  console.log(JSON.stringify(summary, null, 2));
+  console.log(JSON.stringify(summary, null, 2))
 
   if (failures.length > 0) {
-    process.exit(1);
+    process.exit(1)
   }
 }
 
 try {
-  main();
+  main()
 } catch (error) {
   console.error(
     JSON.stringify(
@@ -53,6 +53,6 @@ try {
       null,
       2,
     ),
-  );
-  process.exit(1);
+  )
+  process.exit(1)
 }

@@ -1,29 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test'
 
-import {
-  BLOG_LANGUAGE_CODES,
-  BLOG_LANGUAGE_OPTIONS,
-  buildBlogPostRoutePath,
-  buildBlogRoutePath,
-  getBlogLanguageOption,
-  getBlogRouteLocale,
-  normalizeBlogLanguageCode,
-} from './blog-i18n';
+import { BLOG_LANGUAGE_CODES, BLOG_LANGUAGE_OPTIONS, buildBlogPostRoutePath, buildBlogRoutePath, getBlogLanguageOption, getBlogRouteLocale, normalizeBlogLanguageCode } from './blog-i18n'
 
 describe('blog desktop-language helpers', () => {
   it('exposes the full desktop language set with route prefixes and fallback codes', () => {
-    expect(BLOG_LANGUAGE_CODES).toEqual([
-      'zh-CN',
-      'zh-Hant',
-      'en-US',
-      'ja-JP',
-      'ko-KR',
-      'de-DE',
-      'fr-FR',
-      'es-ES',
-      'pt-BR',
-      'ru-RU',
-    ]);
+    expect(BLOG_LANGUAGE_CODES).toEqual(['zh-CN', 'zh-Hant', 'en-US', 'ja-JP', 'ko-KR', 'de-DE', 'fr-FR', 'es-ES', 'pt-BR', 'ru-RU'])
 
     expect(BLOG_LANGUAGE_OPTIONS.map((option) => [option.code, option.routeLocale, option.shortLabel])).toEqual([
       ['zh-CN', 'root', '中'],
@@ -36,8 +17,8 @@ describe('blog desktop-language helpers', () => {
       ['es-ES', 'es-ES', 'ES'],
       ['pt-BR', 'pt-BR', 'PT'],
       ['ru-RU', 'ru-RU', 'RU'],
-    ]);
-  });
+    ])
+  })
 
   it.each([
     ['zh', 'zh-CN'],
@@ -55,16 +36,16 @@ describe('blog desktop-language helpers', () => {
     ['ru', 'ru-RU'],
     ['it', null],
   ] as const)('normalizes %s to %s', (input, expected) => {
-    expect(normalizeBlogLanguageCode(input)).toBe(expected);
-  });
+    expect(normalizeBlogLanguageCode(input)).toBe(expected)
+  })
 
   it('maps canonical codes to docs route locales and fallback data', () => {
-    expect(getBlogRouteLocale('zh-CN')).toBe('root');
-    expect(getBlogRouteLocale('en-US')).toBe('en-US');
-    expect(getBlogRouteLocale('fr-FR')).toBe('fr-FR');
-    expect(getBlogLanguageOption('zh-Hant')?.fallbackCodes).toEqual(['zh-CN', 'en-US']);
-    expect(getBlogLanguageOption('unknown')).toBeNull();
-  });
+    expect(getBlogRouteLocale('zh-CN')).toBe('root')
+    expect(getBlogRouteLocale('en-US')).toBe('en-US')
+    expect(getBlogRouteLocale('fr-FR')).toBe('fr-FR')
+    expect(getBlogLanguageOption('zh-Hant')?.fallbackCodes).toEqual(['zh-CN', 'en-US'])
+    expect(getBlogLanguageOption('unknown')).toBeNull()
+  })
 
   it.each([
     ['zh-CN', '/blog/', '/blog/'],
@@ -73,10 +54,10 @@ describe('blog desktop-language helpers', () => {
     ['ja-JP', '/en-US/blog/example/', '/ja-JP/blog/example/'],
     ['ru-RU', '/zh-Hant/blog/example/', '/ru-RU/blog/example/'],
   ] as const)('builds %s blog route for %s', (language, path, expected) => {
-    expect(buildBlogRoutePath(language, path)).toBe(expected);
-  });
+    expect(buildBlogRoutePath(language, path)).toBe(expected)
+  })
 
   it('preserves slug identity when building localized post routes', () => {
-    expect(buildBlogPostRoutePath('pt-BR', '2026-04-17-example')).toBe('/pt-BR/blog/2026-04-17-example/');
-  });
-});
+    expect(buildBlogPostRoutePath('pt-BR', '2026-04-17-example')).toBe('/pt-BR/blog/2026-04-17-example/')
+  })
+})
