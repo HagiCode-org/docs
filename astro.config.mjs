@@ -123,6 +123,8 @@ export default defineConfig({
   },
   integrations: [
     starlight({
+      // hagilight-starlight 0.25.0 no longer injects a default logo; keep the HagiCode icon explicitly.
+      logo: { src: "@hagicode/hagilight-core/logo.png", alt: "HagiCode" },
       title: DEFAULT_DOCS_UI.site.title,
       description: DEFAULT_DOCS_UI.site.description,
       favicon: "/favicon.ico",
