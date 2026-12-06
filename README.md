@@ -31,3 +31,17 @@ HagiCode Docs is the documentation site for HagiCode. It brings product introduc
 3. Create your [first conversation session](https://docs.hagicode.com/en-US/quick-start/conversation-session/) to start working with HagiCode.
 
 Use the documentation site's language selector to choose your preferred reading language.
+
+## Development
+
+The site is built with Astro and Starlight. It needs Node.js 24 and pnpm; the pnpm version is pinned in `package.json`, so run `corepack enable` once.
+
+```bash
+pnpm install
+pnpm run dev         # dev server on PORT_DOCS (default 31265)
+pnpm run test:fast   # TypeScript check only, no build
+pnpm run build       # production build into dist/
+pnpm run build:ci    # the full check that CI runs
+```
+
+[AGENTS.md](./AGENTS.md) has the complete command list, the i18n and release-notes workflows, and the content rules.
