@@ -167,6 +167,7 @@ Tests: `src/lib/posthog-events.test.ts` (wrapper rules and the exact allowlisted
 - Use repo scripts for content materialization, translation, release notes, and screenshot workflows instead of editing generated output directly.
 - Keep docs-specific concerns here; broader product marketing belongs in `repos/site`.
 - Tag new calls to action for Google Analytics with `gaEventAttributes()`.
+- Git: workflow form `local-hub-source` (see `hagi:repo-workflow`). Commit on `main` and `git push origin main` to the NAS hub. `.gitea/workflows/sync-main.yml` relays `main` to GitHub (fast-forward only, on push and every 30 minutes). Never push to the GitHub remote directly, and never force-push.
 
 ## References
 
