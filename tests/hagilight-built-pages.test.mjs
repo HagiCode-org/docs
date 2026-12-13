@@ -121,22 +121,26 @@ void test('docs and translated docs retain shared width, disclosures, and articl
   assertSharedShell(englishDocs, 'docs-product-overview-fallback-en')
 })
 
-void test('blog, release-notes, and 404 pages keep one shared shell and their local content', () => {
+void test('blog and release-notes pages keep one shared shell and their local content', () => {
   const blogPost = readRoute('blog/2026-06-10-how-to-integrate-and-use-impeccable/index.html')
   const releaseNotes = readRoute('release-notes/index.html')
-  const notFound = readRoute('404.html')
 
   assert.match(blogPost, /blog-header-promo-container/)
   assert.match(blogPost, /blog-footer-promo/)
   assert.match(blogPost, /class="[^"]*\bblog-cta\b/)
   assert.doesNotMatch(blogPost, /class="[^"]*\bhagilight-article-promotion\b/)
   assert.match(releaseNotes, /release-notes-toc-list/)
-  assert.match(notFound, /not-found-hero/)
-  assert.match(notFound, /recovery-action/)
 
   assertSharedShell(blogPost, 'docs-product-overview-fallback-zh')
   assertSharedShell(releaseNotes, 'docs-product-overview-fallback-zh')
-  assertSharedShell(notFound, 'docs-product-overview-fallback-zh')
+})
+
+void test('the 404 page is the unified Hagilight redirect page', () => {
+  const notFound = readRoute('404.html')
+
+  assert.match(notFound, /data-hagilight-not-found-page/)
+  assert.match(notFound, /data-hagilight-not-found/)
+  assert.match(notFound, /data-destination="https:\/\/index\.hagicode\.com\/"/)
 })
 
 void test('standalone locale redirects preserve targets and inject analytics at most once', () => {
