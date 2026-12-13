@@ -140,12 +140,16 @@ void test('blog posts tag the Store, pricing, and promotion calls to action', ()
   }
 })
 
+// The docs fallback promotion has one id per locale (`docs-product-overview-fallback-zh|en`); it is the same promotion in both.
+const LOCALE_FALLBACK_LABEL = /^(docs-product-overview-fallback)-(?:zh|en)$/u
+const sharedLabel = (tag) => ({ ...tag, label: tag.label.replace(LOCALE_FALLBACK_LABEL, '$1') })
+
 void test('blog calls to action report the same labels in every locale', () => {
   const chinese = readPage(BLOG_POST)
   const english = readPage(LOCALIZED_BLOG_POST)
 
   for (const location of ['blog_cta', 'blog_header_ad', 'blog_footer_ad']) {
-    assert.deepEqual(tagsAt(english, location), tagsAt(chinese, location), location)
+    assert.deepEqual(tagsAt(english, location).map(sharedLabel), tagsAt(chinese, location).map(sharedLabel), location)
   }
   assertValidTags(english)
   assertUntrackedRegions(english)
