@@ -1,9 +1,10 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const INDEX_ORIGIN = 'https://index.hagicode.com'
 export const TIPS_LOCALES = ['zh-CN', 'zh-Hant', 'en-US', 'ja-JP', 'ko-KR', 'de-DE', 'fr-FR', 'es-ES', 'pt-BR', 'ru-RU']
+export const TIPS_FETCH_TIMEOUT_MS = 15_000
 
 function assert(condition, message) {
   if (!condition) {
@@ -73,6 +74,7 @@ export async function fetchTipsSnapshot({ fetchImpl = globalThis.fetch, outputPa
       headers: {
         accept: 'application/json',
       },
+      signal: AbortSignal.timeout(TIPS_FETCH_TIMEOUT_MS),
     })
 
     if (!response?.ok) {
@@ -101,6 +103,24 @@ export async function fetchTipsSnapshot({ fetchImpl = globalThis.fetch, outputPa
   await writeFile(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8')
 
   return snapshot
+}
+
+/**
+ * Soft-dependency wrapper: Index is optional for the docs build. When the fetch,
+ * validation or write fails, the previous snapshot already at `outputPath` is kept
+ * untouched (fetchTipsSnapshot only writes after every locale validated). If no
+ * previous snapshot exists, the build continues and tips render empty.
+ */
+export async function syncTipsSnapshot({ fetchImpl = globalThis.fetch, outputPath, origin = INDEX_ORIGIN, locales = TIPS_LOCALES, logger = console } = {}) {
+  try {
+    await fetchTipsSnapshot({ fetchImpl, outputPath, origin, locales })
+    return { status: 'fetched', outputPath }
+  } catch (error) {
+    const hasPreviousSnapshot = await stat(outputPath).then((info) => info.isFile(), () => false)
+    const fallback = hasPreviousSnapshot ? 'keeping the previous snapshot' : 'no previous snapshot exists, tips will be empty'
+    logger.warn(`[tips-snapshot] Index fetch failed, ${fallback}: ${error?.message ?? error}`)
+    return { status: hasPreviousSnapshot ? 'reused' : 'missing', outputPath, error }
+  }
 }
 
 function parseArgs(argv) {
@@ -141,9 +161,14 @@ if (isMainModule) {
   const options = parseArgs(process.argv.slice(2))
   const outputPath = path.resolve(repoRoot, options.outputPath ?? path.join('src', 'data', 'tips.snapshot.json'))
 
-  await fetchTipsSnapshot({
+  const result = await syncTipsSnapshot({
     outputPath,
     ...(options.origin ? { origin: options.origin } : {}),
   })
-  console.log(`Tips snapshot updated at ${path.relative(repoRoot, outputPath)}`)
+  const relativePath = path.relative(repoRoot, outputPath)
+  if (result.status === 'fetched') {
+    console.log(`Tips snapshot updated at ${relativePath}`)
+  } else {
+    console.log(`Tips snapshot not refreshed (${result.status}); ${relativePath} left as is`)
+  }
 }

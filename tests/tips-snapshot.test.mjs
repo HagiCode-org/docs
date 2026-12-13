@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile } from 'node:fs/promises'
+import { access, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
-import { buildTipsRoute, fetchTipsSnapshot, normalizeTipsPayload } from '../scripts/fetch-tips-snapshot.mjs'
+import { buildTipsRoute, fetchTipsSnapshot, normalizeTipsPayload, syncTipsSnapshot } from '../scripts/fetch-tips-snapshot.mjs'
 import { getManagedTipsArticle, resolveTipsLocale } from '../src/lib/tips.mjs'
 
 void test('normalizeTipsPayload rejects duplicate tip ids', () => {
@@ -84,4 +84,64 @@ void test('tips article resolves route locale aliases and keeps grouped content 
 
 void test('buildTipsRoute keeps published Index naming', () => {
   assert.equal(buildTipsRoute('pt-BR'), '/tips-pt-BR.json')
+})
+
+const unreachableFetch = async () => {
+  throw new TypeError('fetch failed: getaddrinfo ENOTFOUND index.example.test')
+}
+
+void test('syncTipsSnapshot keeps the previous snapshot when Index is unreachable', async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), 'docs-tips-snapshot-'))
+  const outputPath = path.join(outputRoot, 'tips.snapshot.json')
+  const previous = '{"generatedAt":"previous","locales":{}}\n'
+  await writeFile(outputPath, previous, 'utf8')
+  const warnings = []
+
+  const result = await syncTipsSnapshot({
+    outputPath,
+    origin: 'https://index.example.test',
+    fetchImpl: unreachableFetch,
+    logger: { warn: (message) => warnings.push(message) },
+  })
+
+  assert.equal(result.status, 'reused')
+  assert.equal(await readFile(outputPath, 'utf8'), previous)
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /keeping the previous snapshot/u)
+})
+
+void test('syncTipsSnapshot keeps the previous snapshot when a locale payload is invalid', async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), 'docs-tips-snapshot-'))
+  const outputPath = path.join(outputRoot, 'tips.snapshot.json')
+  const previous = '{"generatedAt":"previous","locales":{}}\n'
+  await writeFile(outputPath, previous, 'utf8')
+
+  const result = await syncTipsSnapshot({
+    outputPath,
+    origin: 'https://index.example.test',
+    fetchImpl: async () => ({
+      ok: true,
+      headers: { get: () => 'application/json' },
+      json: async () => ({ schemaVersion: '1.0.0', locale: 'en-US', updatedAt: '2026-06-01', tips: [] }),
+    }),
+    logger: { warn() {} },
+  })
+
+  assert.equal(result.status, 'reused')
+  assert.equal(await readFile(outputPath, 'utf8'), previous)
+})
+
+void test('syncTipsSnapshot continues without a snapshot when none exists yet', async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), 'docs-tips-snapshot-'))
+  const outputPath = path.join(outputRoot, 'tips.snapshot.json')
+
+  const result = await syncTipsSnapshot({
+    outputPath,
+    origin: 'https://index.example.test',
+    fetchImpl: unreachableFetch,
+    logger: { warn() {} },
+  })
+
+  assert.equal(result.status, 'missing')
+  await assert.rejects(access(outputPath))
 })
