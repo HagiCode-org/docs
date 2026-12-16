@@ -44,4 +44,4 @@ pnpm run build       # production build into dist/
 pnpm run build:ci    # the full check that CI runs
 ```
 
-[AGENTS.md](./AGENTS.md) has the complete command list, the i18n and release-notes workflows, and the content rules.
+[AGENTS.md](./AGENTS.md) has the main command list, the i18n and release-notes workflows, and the content rules.

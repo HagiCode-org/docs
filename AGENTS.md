@@ -156,6 +156,7 @@ Tests: `src/lib/posthog-events.test.ts` (wrapper rules and the exact allowlisted
 - `src/data/release-notes/`: release-note source data and materialized output
 - `scripts/`: content preparation, verification, and sync tooling
 - `tests/`: script and content workflow tests
+- `translations/`: state and output of the unattended doc-translation skill; `translations/README.md` lists what humans may edit (`profile.yaml`, glossary entries, snapshot retry fields). Accepted copies reach the site through `translations/publish.mjs` into `src/content/translations/docs/<locale>/`
 - `shared/`: shared TypeScript sources with their own `package.json`
 - `templates/seo/`, `prompts/`: SEO article templates and prompts used by the SEO article workflow
 
