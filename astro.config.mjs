@@ -54,6 +54,9 @@ export default defineConfig({
   redirects: {
     '/installation/docker-compose': '/installation/',
     ...Object.fromEntries(['de-DE', 'en-US', 'es-ES', 'fr-FR', 'ja-JP', 'ko-KR', 'pt-BR', 'ru-RU', 'zh-Hant'].map((locale) => [`/${locale}/installation/docker-compose`, `/${locale}/installation/`])),
+    // The user-guide page for the old Scrum layout is now Backlog: keep old links working.
+    '/user-guide/scrum': '/user-guide/backlog/',
+    ...Object.fromEntries(['de-DE', 'en-US', 'es-ES', 'fr-FR', 'ja-JP', 'ko-KR', 'pt-BR', 'ru-RU', 'zh-Hant'].map((locale) => [`/${locale}/user-guide/scrum`, `/${locale}/user-guide/backlog/`])),
   },
   // 中间件配置 - 暂时禁用，由页面级别处理重定向
   // middleware: './src/middleware.ts',
