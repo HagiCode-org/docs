@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { auditGeneratedDocsImports, collectRelativeImports, main } from '../scripts/verify-generated-docs-imports.mjs'
+import { auditGeneratedDocsImports, collectRelativeImageReferences, collectRelativeImports, main } from '../scripts/verify-generated-docs-imports.mjs'
 
 async function createFixture(files) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'generated-docs-imports-'))
@@ -52,4 +52,32 @@ void test('fails when the generated tree has not been materialized', async () =>
   const errors = []
   assert.equal(await main({ root, log() {}, error: (line) => errors.push(line) }), 1)
   assert.match(errors.join('\n'), /prepare:docs-content/u)
+})
+
+void test('collectRelativeImageReferences finds relative images and skips fenced samples, URLs and absolute paths', () => {
+  const source = [
+    '![One](../../img/a.avif) and ![Two](./b.png "title")',
+    '![Remote](https://example.com/c.png)',
+    '![Rooted](/img/d.png)',
+    '```md',
+    '![Sample](../../img/sample.avif)',
+    '```',
+  ].join('\n')
+  assert.deepEqual(collectRelativeImageReferences(source), [
+    { line: 1, specifier: '../../img/a.avif' },
+    { line: 1, specifier: './b.png' },
+  ])
+})
+
+void test('accepts a Markdown image that resolves and reports one that is a directory level too deep', async () => {
+  const root = await createFixture({
+    'src/content/.generated/docs/img/user-guide/plans/01.avif': 'x',
+    'src/content/.generated/docs/en-US/user-guide/ok.mdx': '![ok](../../img/user-guide/plans/01.avif)\n',
+    'src/content/.generated/docs/fr-FR/user-guide/bad.mdx': 'text\n![bad](../../../img/user-guide/plans/01.avif)\n',
+  })
+  const errors = []
+  const code = await main({ root, log() {}, error: (line) => errors.push(line) })
+  assert.equal(code, 1)
+  assert.match(errors.join('\n'), /fr-FR\/user-guide\/bad\.mdx:2 {2}\.\.\/\.\.\/\.\.\/img\/user-guide\/plans\/01\.avif/u)
+  assert.doesNotMatch(errors.join('\n'), /ok\.mdx/u)
 })
