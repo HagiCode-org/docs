@@ -118,7 +118,13 @@ const DEFAULT_PROMOTE_CTA_LABELS: Record<PromoteContentLocaleCode, string> = {
   'ru-RU': 'Открыть',
 }
 
-let cachedDocumentsPromise: Promise<PromotionDocuments> | null = null
+// The documents are fetched at most once per process and window. A build renders hundreds of pages and each one asks for
+// the promotions; without this every page fetched the catalog and both documents again (and kept doing so while the Index
+// answered with an error, which is how one build sent tens of thousands of requests). A failed read is remembered for a
+// shorter time, so a build does not hammer an Index that is answering wrongly and still recovers within the minute.
+const DOCUMENTS_TTL_MS = 5 * 60_000
+const DOCUMENTS_FAILURE_TTL_MS = 60_000
+let cachedDocuments: { promise: Promise<PromotionDocuments>; expiresAt: number } | null = null
 
 function isRecord(value: unknown): value is JsonRecord {
   return typeof value === 'object' && value !== null
@@ -323,6 +329,8 @@ async function readJson(fetchImpl: FetchLike, url: string): Promise<unknown> {
       accept: 'application/json',
     },
     cache: 'no-store',
+    // A redirect is not a document. Following one is how a challenge page (307 to the same address) turned one read into 21 requests.
+    redirect: 'manual',
   })
 
   if (!response.ok) {
@@ -344,7 +352,7 @@ function buildCatalogUrl(path: string): string {
 }
 
 export function clearPromotionDocumentCache(): void {
-  cachedDocumentsPromise = null
+  cachedDocuments = null
 }
 
 export function mapDocsLocaleToPromoteLocale(locale: string | null | undefined): PromoteLocale {
@@ -527,10 +535,10 @@ export async function loadPromotionDocuments(
   } = {},
 ): Promise<PromotionDocuments> {
   const { fetchImpl = fetch, forceRefresh = false } = options
-  const canReuseInFlightRequest = fetchImpl === fetch && forceRefresh === false
+  const canReuse = fetchImpl === fetch && forceRefresh === false
 
-  if (canReuseInFlightRequest && cachedDocumentsPromise) {
-    return cachedDocumentsPromise
+  if (canReuse && cachedDocuments && cachedDocuments.expiresAt > Date.now()) {
+    return cachedDocuments.promise
   }
 
   const request = (async () => {
@@ -544,16 +552,18 @@ export async function loadPromotionDocuments(
     } satisfies PromotionDocuments
   })()
 
-  if (canReuseInFlightRequest) {
-    cachedDocumentsPromise = request
+  if (!canReuse) {
+    return request
   }
 
+  const entry = { promise: request, expiresAt: Date.now() + DOCUMENTS_TTL_MS }
+  cachedDocuments = entry
   try {
     return await request
-  } finally {
-    if (canReuseInFlightRequest) {
-      cachedDocumentsPromise = null
-    }
+  } catch (error) {
+    // Keep the failure for a short while (the same rejected promise is handed to the next callers) instead of retrying per page.
+    entry.expiresAt = Date.now() + DOCUMENTS_FAILURE_TTL_MS
+    throw error
   }
 }
 
