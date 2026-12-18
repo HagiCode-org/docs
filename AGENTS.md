@@ -60,9 +60,7 @@ pnpm run test:release-notes
 
 Comparison article data (`*-vs-hagicode`) is not synced; it comes from the installed `@hagicode/hagilight-core` package.
 
-```bash
-pnpm run sync:tips-snapshot
-```
+The tips snapshot `src/data/tips.snapshot.json` is committed data. Builds never fetch it from Index; refresh it by hand and commit the result when the tips article should change.
 
 ### Screenshots
 
@@ -103,7 +101,7 @@ pnpm run test:r2-random-image                   # picker: pick, load, error, tim
 pnpm run test:runtime-version-index   # vp test run (Vite+ test runner); chains prepare:docs-runtime
 ```
 
-Script and content workflow tests in `tests/` use `node --test` and have per-area `test:*` scripts in `package.json` (for example `test:blog-seo-description`, `test:structured-articles`, `test:tips-snapshot`).
+Script and content workflow tests in `tests/` use `node --test` and have per-area `test:*` scripts in `package.json` (for example `test:blog-seo-description`, `test:structured-articles`).
 `test/rss-output.test.mjs` (singular `test/`) checks built RSS feeds in `dist/` and has no npm script; run it with `node --test` after a build. Other read-only gates: `verify:docs-entry-language` (run after a build), `verify:traffic-entry-contract`, `verify:desktop-version-guidance`.
 
 ### Translation reporting
