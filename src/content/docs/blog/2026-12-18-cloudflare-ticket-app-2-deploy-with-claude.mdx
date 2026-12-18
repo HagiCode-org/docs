@@ -1,0 +1,198 @@
+---
+title: 用 Cloudflare 搭一个带登录的工单系统（二）：让 Claude 帮你上线，并检查它安全不安全
+date: 2026-12-18
+tags: [cloudflare, claude, access, d1, deployment, beginner, tutorial]
+description: 系列第 2 篇，面向非技术人员：怎样指挥 Claude 把工单系统部署到 Cloudflare、配好登录，以及上线后该检查哪几件事、哪些操作不能随便做。
+---
+
+[上一篇](/blog/2026-12-17-cloudflare-ticket-app-1-how-it-works/)你弄懂了应用的结构，并在自己电脑上跑起来了。这一篇把它放到 Cloudflare 上，让同事通过一个正式的网址登录使用。
+
+这一步会在你的 Cloudflare 账号里创建真实的资源，所以这篇的重点有两个：怎么指挥 Claude 一步一步做，以及每一步你要亲自核对什么。
+
+## 先理解"上线"到底做了什么
+
+上线一共要创建或配置五样东西，每一样对应上一篇里的一个角色：
+
+| 要做的事 | 为什么 | 谁来做 |
+| --- | --- | --- |
+| 创建线上数据库 | 先有账本，才能记工单 | Claude 用 `cf` 命令 |
+| 在数据库里建表 | 把"迁移"文件执行一遍 | Claude |
+| 在 GitHub 上登记一个"登录应用" | 让 Cloudflare 能借 GitHub 确认员工身份 | **你**（需要点网页，还有一个密钥） |
+| 在 Cloudflare Zero Trust 里建登录门 | 规定谁能进 | Claude 或你 |
+| 部署程序，并绑定域名 | 程序真正开始对外服务 | Claude |
+
+有两件事要自己做：GitHub 上登记应用，以及保管密钥。原因是密钥属于"不能给 Claude 看的东西"，下面会讲。
+
+## 一个贯穿全篇的指挥原则
+
+让 Claude 操作你的 Cloudflare 账号，每次都用同一个套路：
+
+1. **先看再改。** 让 Claude 先只读查询账号现状，告诉你已有什么。
+2. **先演习再执行。** `cf` 命令支持 `--dry-run`，它只显示"将要做什么"，不真的做。让 Claude 把演习结果给你看，你确认了再执行。
+3. **一次一件。** 不要说"帮我全部搞定"，一步一步来，每步都能检查。
+4. **说清楚边界。** 比如"只动名字叫 cloudflare-lite-app 的资源，不要改账号里其他任何东西"。
+
+下面的提示词都按这个套路写。
+
+## 步骤 1：准备
+
+你需要：
+
+- 一个 Cloudflare 账号，并且你要用的域名已经托管在 Cloudflare 上（我们用的是 `hagicode.com` 下的 `tickets.hagicode.com`，请换成你自己的）。
+- 已启用 Zero Trust（在 Cloudflare 控制台左侧找到 Zero Trust，按提示创建一个"团队名"，Free 计划最多 50 个用户）。
+- 在终端里安装 `cf`（Cloudflare 的命令行工具）并登录：
+
+```bash
+npm install --global cf
+cf auth login
+```
+
+`cf auth login` 会打开浏览器让你授权，这一步只能你自己做。
+
+- 上一篇克隆好的项目目录。
+
+## 步骤 2：先让 Claude 只读检查账号
+
+```text
+请只读检查我的 Cloudflare 账号，不要做任何修改：
+1. 用 cf auth whoami 确认已登录（不要把账号 ID 和邮箱写进任何文件）。
+2. 列出现有的 D1 数据库、Access 应用和身份提供方。
+3. 检查域名 tickets.hagicode.com 在 DNS 里是否已有记录。
+告诉我结果。
+```
+
+把 `tickets.hagicode.com` 换成你的域名。你要核对：有没有同名的东西已经存在，免得重复创建或误碰。
+
+## 步骤 3：创建数据库并建表
+
+```text
+请创建一个 D1 数据库，名字 cloudflare-lite-app，区域提示用 wnam。
+先用 --dry-run 把请求内容给我看，我说可以再正式创建。
+创建后把返回的 uuid 填进 wrangler.jsonc 的 database_id，
+然后执行线上迁移，并用 cf d1 query 检查：应该看到 users、tickets、comments 三张表和三个索引。
+```
+
+你核对三件事：表名和索引都在；`wrangler.jsonc` 里的 `database_id` 变成了真实的 uuid；Claude 在执行迁移前先给你看了演习结果。
+
+> 从这一步起，线上数据库里是真实数据。`cf d1 delete` 会把整个库连同备份一起删除，且无法恢复。永远不要让 Claude 执行删除数据库的命令，除非你明确说了"删除某某库"并核对了名字。
+
+## 步骤 4：在 GitHub 上登记登录应用（你自己做）
+
+这一步需要你自己在网页上完成：
+
+1. 打开 GitHub，进入 Settings → Developer settings → OAuth Apps → New OAuth App。
+2. 填写：
+   - Homepage URL：`https://<你的团队名>.cloudflareaccess.com`
+   - Authorization callback URL：`https://<你的团队名>.cloudflareaccess.com/cdn-cgi/access/callback`
+3. 创建后会得到 **Client ID**，再点"Generate a new client secret"得到 **Client secret**。
+4. 打开 Cloudflare 的 Zero Trust → Integrations → Identity providers → Add new → GitHub，把这两个值填进去保存。
+
+团队名在 Zero Trust 的 Settings → General 里能看到。
+
+**Client secret 是密钥，不要发给 Claude，也不要写进文件或聊天。** 它相当于这个登录应用的密码，只填在 Cloudflare 的页面里。如果不小心泄露，回到 GitHub 重新生成一个，旧的会立即作废。
+
+这个项目只用 GitHub 登录，所以这一步要在创建 Access 应用之前完成，创建应用时才能选到 GitHub。另外注意：Access 用 GitHub 返回的**主邮箱**去对照允许名单，主邮箱不在名单里的人会被拒绝。
+
+## 步骤 5：创建登录门（Access 应用）
+
+```text
+请在 Cloudflare Zero Trust 里创建一个 Access 自托管应用：
+- 名称 cloudflare-lite-app，域名 tickets.hagicode.com，会话时长 24 小时
+- 允许的身份提供方：只选 GitHub，不要选其他登录方式；打开"自动跳转到身份提供方"，未登录的人会直接去 GitHub，不会看到选择页
+- 策略：只允许这些邮箱登录：a@example.com, b@example.com
+先用 --dry-run 给我看，确认后再创建。创建后告诉我这个应用的 AUD 标识。
+```
+
+你核对：允许的登录方式里只有 GitHub；策略里的邮箱和你想让进的人一致，不多不少；Claude 给出了 AUD（一串很长的字母数字）。
+
+**"谁能登录"和"谁是管理员"是两件事。** 这里的邮箱名单决定谁能进门，管理员另外设置，见下一步。名单可以写具体邮箱，也可以写整个邮箱域名（比如公司域名），免费计划上限 50 个用户。
+
+## 步骤 6：填写配置并部署
+
+```text
+请把 wrangler.jsonc 做以下修改：
+- vars 里的 ACCESS_TEAM_DOMAIN 填 <你的团队名>.cloudflareaccess.com
+- vars 里的 ACCESS_AUD 填上一步得到的 AUD
+- 加上自定义域名：routes 里 pattern 为 tickets.hagicode.com，custom_domain 为 true
+- 把 workers_dev 设为 false，关闭默认的公开地址
+修改后给我看 diff，不要提交代码。
+```
+
+然后设置管理员名单。这个名单是敏感信息（它决定谁是管理员），而仓库是公开的，所以**不要**写进文件，用 Worker 的 secret 保存。让 Claude 帮你执行：
+
+```text
+请用 wrangler secret put ADMIN_EMAILS 设置管理员邮箱，我的邮箱是 a@example.com（多个邮箱用逗号隔开）。
+邮箱要通过标准输入传入，不要写进任何文件，也不要在输出里重复。
+```
+
+最后部署：
+
+```text
+请先运行 pnpm build，然后用 wrangler deploy 部署。部署前确认已经 wrangler login。
+部署后告诉我输出里的自定义域名和版本号。
+```
+
+> 小提示：`cf deploy` 目前要求项目先迁移到新的配置格式，和这个项目用的构建插件不兼容，所以部署用 `wrangler`。这是一个版本相关的细节，将来 Cloudflare 的工具更新后可能会变，遇到报错可以问 Claude 当前该用哪个。
+
+## 步骤 7：验收（自己动手，别全交给 Claude）
+
+按下面六件事逐个检查，这是对"安全"最直接的证明：
+
+1. **没登录的人进不来。** 用手机或无痕窗口打开 `https://tickets.hagicode.com`，应该立刻跳到登录页。再打开 `https://tickets.hagicode.com/api/me`，同样跳到登录页，而不是显示数据。
+2. **公开地址已经关闭。** 打开 `https://cloudflare-lite-app.<你的账号名>.workers.dev`，应该显示 404。
+3. **管理员和普通同事看到的不一样。** 用管理员邮箱对应的 GitHub 账号登录，右上角有 `admin` 标签；用另一个允许登录的普通同事的 GitHub 账号登录，是 `user`，并且有"新建工单"。
+4. **普通同事只能看自己的。** 用同事账号提交一张工单，换另一个同事账号登录，应该看不到它；管理员账号能看到并能改状态。
+5. **管理员能切换成普通用户视角。** 管理员登录后点右上角的 "View as user"：出现提示条，列表只剩自己的工单，改状态的下拉框消失；点 "Back to admin view" 恢复。这是服务端强制的，不是只把按钮藏起来。
+6. **能退出登录。** 点 "Sign out" 会回到 Access 的登录流程。注意它只结束这个应用的登录，不会退出 GitHub：浏览器里 GitHub 还保持登录时，再次访问可能直接重新登录。要换另一个 GitHub 账号，请先在 GitHub 退出。
+
+我们已经验证过第 1、2 项（部署后未登录访问被重定向、`workers.dev` 返回 404），第 5 项的服务端规则也在本地用两个身份验证过，项目所有者确认 GitHub 登录成功。第 3、4、6 项以及第 5 项的线上效果，请你自己走一遍。
+
+## 安全：这个方案防住了什么，没防住什么
+
+**防住的：**
+
+- 没登录的人看不到任何页面和数据。
+- 有人绕过登录门直接找后端：后端会验证印章，没有有效印章一律拒绝。
+- 同事看别人的工单：返回"不存在"，连"这张工单存在"都不会泄露。
+- 同事自己改状态：被拒绝，只有管理员能改。
+- 数据库没有对外网址，只有这个 Worker 能访问。
+
+**需要你注意的：**
+
+- 密钥（GitHub 的 Client secret）和管理员名单不要进入仓库或聊天。
+- `DEV_MODE` 绝不能出现在线上。
+- 登录名单和管理员名单要定期检查，有人离职要及时删除。
+- 名单里写的是邮箱，对照的是 GitHub 账号的主邮箱。同事改了主邮箱，就需要同步改名单。
+- 数据备份目前只有 Cloudflare 自动的 Time Travel（Free 计划 7 天，以官方文档为准），没有长期备份，重要数据要另做导出。
+- Free 计划的 Access 免费用户上限是 50 人。
+
+## 上线后哪些操作要格外小心
+
+| 操作 | 后果 |
+| --- | --- |
+| 删除数据库（`cf d1 delete`） | 整个库立即消失，没有回收站，自动备份也一起消失 |
+| 执行线上迁移 | 修改线上数据库结构，`DROP` 这类改动无法自动撤销。先在本地跑一遍，先记下恢复点（`cf d1 time-travel get-bookmark`） |
+| 在线上库执行 `UPDATE` 或 `DELETE` | 必须带条件，先用同条件的 `SELECT` 看会影响多少行 |
+
+让 Claude 做这类操作之前，先说"先给我看演习结果，我确认后再执行"。
+
+## 检查点
+
+- 未登录访问网址和 `/api/me` 都跳到登录页。
+- `workers.dev` 地址返回 404。
+- 管理员和普通同事看到不同的界面，同事互相看不到对方的工单。
+- 管理员能切换到普通用户视角再切回来，也能退出登录。
+- 仓库里没有出现你的邮箱、密钥、`.dev.vars` 文件。让 Claude 帮你检查：`git status` 里不应该有这些文件。
+
+## 常见问题
+
+- **登录后一直显示"无法加载账号"：** 多半是 `ACCESS_TEAM_DOMAIN` 或 `ACCESS_AUD` 填错了。让 Claude 对比 Access 应用里的值，团队域名不要带 `https://`。
+- **GitHub 登录后回调报错：** 检查 OAuth App 的回调地址是否是团队域名下的 `/cdn-cgi/access/callback`。
+- **GitHub 用户登录后被当成没登录：** 他的 GitHub 账号没有可用的主邮箱，让他在 GitHub 里设置好。
+- **GitHub 登录成功但被拒绝访问：** 他的 GitHub 主邮箱不在 Access 的允许名单里。把这个邮箱加进名单，或让他把主邮箱改成名单里的邮箱。
+- **点了 Sign out 又自动登录了：** 因为浏览器里 GitHub 仍然保持登录。要换账号，先退出 GitHub。
+- **改了管理员名单没生效：** 改完 secret 后重新部署一次。已登录的人下次请求时按新名单计算角色。
+
+## 后续步骤
+
+应用已经上线。[下一篇](/blog/2026-12-19-cloudflare-ticket-app-3-change-and-choose/)讲你想改它时怎么指挥 Claude，以及怎么判断这套方案适不适合你自己的场景。
