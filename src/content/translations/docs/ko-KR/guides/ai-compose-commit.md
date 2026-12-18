@@ -1,375 +1,322 @@
 ---
-title: Super Commit 가이드
-description: AI를 사용하여 Git 커밋 메시지를 지능적으로 생성하여 커밋 품질과 일관성을 향상합니다.
+title: Super Commit 사용 가이드
+description: Super Commit의 적용 상황, 실행 방법, 확인 절차와 사용 제한을 알아보고, Git 커밋 메시지의 일관성과 품질을 높이세요.
 ---
 
 ## 개요
 
-Super Commit은 현재 코드 변경 사항을 읽고 기존 커밋 형식으로 커밋 메시지를 생성합니다. 요점은 간단합니다. 기록을 더 명확하게 유지하면서 커밋을 작성하는 데 소요되는 시간을 줄이세요.
+### Super Commit이란
 
-### Super Commit이란 무엇인가요?
+Super Commit은 현재 코드 변경을 읽고, Conventional Commits 규범에 따라 커밋 메시지를 생성합니다. 목표는 간단합니다. 커밋 메시지를 쓰는 데 드는 시간을 줄이고, 히스토리를 더 명확하게 유지하는 것입니다.
 
-Super Commit은 변경 사항을 분석하고 이에 대한 표준화된 커밋 메시지를 작성합니다. 보다 일관된 기록을 위해 수동 커밋 작성을 교환합니다.
+다음과 같은 상황에서 우선적으로 사용할 수 있습니다:
+- 변경 사항이 많아 빠르게 커밋해야 할 때
+- 커밋 메시지의 규범적인 형식을 유지하고 싶을 때
+- 관련된 여러 파일을 묶어 커밋해야 할 때
+- MonoSpecs로 관리하는 다중 저장소 프로젝트를 사용할 때
 
-다음과 같은 경우에 사용하세요:
-- 여러 커밋이 필요한 대규모 코드 변경
-- 변경 사항이 조정된 다중 저장소 프로젝트
-- 표준화된 커밋 형식이 필요한 팀
-- 커밋 품질을 향상시키고 싶은 개발자
+### 기존 수동 커밋과의 비교
+
+| 특성 | 기존 수동 커밋 | Super Commit |
+|------|-------------|-------------------|
+| **커밋 품질** | 개인의 경험과 습관에 따라 품질이 들쭉날쭉함 | 모범 사례를 바탕으로 자동 생성되어 품질이 일정함 |
+| **커밋 속도** | 신중하게 생각하고 문장을 다듬어야 함 | 버튼 한 번으로 실행되며, AI가 자동으로 분석해 생성 |
+| **일관성** | 스타일이 일관되지 않기 쉬움 | 통일된 형식을 따라 스타일이 일관됨 |
+| **다중 저장소 처리** | 저장소마다 따로 커밋해야 함 | 올바른 저장소를 자동으로 식별해 커밋 |
+| **커밋 그룹화** | 어떤 변경을 함께 묶을지 직접 결정 | AI가 지능적으로 분석해 합리적으로 묶어 커밋 |
 
 ### 주요 장점
 
-| 특징 | 전통적인 수동 커밋 | Super Commit |
-|----------|----------------------|------------------|
-| **품질 약속** | 개인의 경험에 따라 다름 | 모범 사례를 바탕으로 일관된 품질 |
-| **커밋 속도** | 사고와 조직이 필요함 | 원클릭, 즉시 생성 |
-| **일관성** | 커밋마다 다를 수 있음 | 표준을 자동으로 따릅니다. |
-| **다중 저장소 지원** | 수동 조정 필요 | 자동 저장소 인식 및 그룹화 |
-| **시간 절약** | 상당한 시간이 걸릴 수 있음 | 커밋당 10~60초 이상 절약 |
+- **시간 절약**: 커밋 메시지를 직접 작성할 필요 없이, 버튼 한 번으로 커밋을 완료할 수 있습니다
+- **품질 향상**: 코드 변경의 맥락을 바탕으로 지능적으로 생성되어 변경 내용을 더 정확하게 반영합니다
+- **스타일 통일**: Conventional Commits 규범을 자동으로 따라 커밋 히스토리를 깔끔하게 유지합니다
+- **지능형 그룹화**: AI가 관련된 변경을 식별해 합리적인 여러 커밋으로 구성합니다
+- **다중 저장소 지원**: MonoSpecs로 관리하는 프로젝트에서 변경을 올바른 하위 저장소에 자동으로 커밋합니다
+- **추적 가능성**: 현재 적용 중인 Co-Authored-By 트레일러를 자동으로 추가하며, 프로젝트 수준과 전역 수준에서 이름과 이메일을 사용자 정의할 수 있습니다
 
 ## 빠른 시작
 
-### 기능 활성화
+### 기능 실행
 
-HagiCode 데스크톱 애플리케이션에서 Super Commit을 사용하려는 프로젝트로 이동하여 이 기능을 활성화합니다.
-
-**중요**: 먼저 프로젝트가 HagiCode에 추가되었는지 확인하세요.
-
-### 트리거 기능
-
-Git 작업 섹션에서 "Super Commit" 버튼을 찾으세요.
+HagiCode의 Git 탭에서 “Super Commit” 버튼을 찾아 클릭합니다.
 
 ![Super Commit 버튼](../../img/screenshots/product/git-super-commit/original.avif)
 
-이 버튼은 일반적으로 Git 작업 섹션의 다른 버전 제어 작업 근처에 눈에 띄게 위치합니다.
+이 버튼은 Git 작업 영역의 눈에 띄는 위치에 있으며, 보통 일반 커밋 작업 옆에 있습니다.
 
-**중요 사항**: 이 버튼을 클릭하면 자동 커밋 메시지 생성이 시작됩니다. 커밋을 롤백하거나 수정해야 하는 경우 표준 Git 명령을 사용하세요.
+**중요**: Super Commit은 선택한 저장소의 커밋되지 않은 모든 변경(스테이징된 파일과 스테이징되지 않은 파일을 모두 포함)을 대상으로 하며, 실제로 커밋을 생성합니다. 취소해야 할 경우 Git으로 직접 처리해야 합니다.
+
+Super Commit은 Git 탭에서 현재 포커스된 저장소를 대상으로 합니다.
 
 ### 실행 전 확인
 
-버튼을 눌러도 바로 실행되지 않습니다. 먼저 Super Commit 확인 서랍이 열려 변경된 저장소 수를 요약하고, 이번 실행의 옵션을 확인할 수 있습니다.
+버튼을 클릭해도 바로 실행되지 않고, 먼저 “Super Commit 확인” 드로어가 열려 변경이 있는 저장소 수를 요약하고 이번 실행의 옵션을 확인하도록 합니다. 저장소에 변경 사항이 없으면 Super Commit은 시작되지 않고, Git 탭에 *No changes to commit* (커밋할 변경 사항 없음)이 표시됩니다.
 
-![Super Commit 확인 서랍](../../img/screenshots/guides/super-commit-confirmation/original.avif)
+![Super Commit 확인 드로어](../../img/screenshots/guides/super-commit-confirmation/original.avif)
 
-서랍에는 다음 옵션이 있습니다.
-- **Git 작성자 프로필**: 저장된 Git ID를 선택합니다. 아직 없다면 먼저 Git 설정에서 만드세요
-- **대상 브랜치 전략**: 현재 브랜치를 유지하거나 현재 브랜치에서 새 브랜치를 만듭니다(직접 지정한 이름 또는 AI가 생성한 이름)
-- **커밋 후 원격에 Push**: 선택 사항입니다. Push 전에 pull --rebase를 실행할 수 있습니다
-- **Co-Authored-By**: 이번 실행의 공동 작성자 표기 방식을 선택합니다
-- **Agent**: 이번 커밋을 수행할 Agent를 선택합니다
-- **확인하고 처리 시작 / 취소**: 확인하면 작업이 백그라운드에서 계속되며 서랍을 닫고 작업을 이어갈 수 있습니다
+드로어에는 다음 옵션이 있습니다:
+- **Git Profile** (Git 작성자 프로필): 필수 항목입니다. 유효한 저장된 Git 신원 정보를 하나 선택하면, 이 값이 AI prompt에 기록되어 이번 커밋의 작성자로 사용됩니다. 유효한 프로필이 없으면 먼저 [Git 설정](/ko-KR/user-guide/settings#git)에서 만들어야 합니다.
+- **Target branch strategy** (대상 브랜치 전략): 현재 브랜치를 계속 사용하거나, 현재 브랜치를 기준으로 새 브랜치를 만들 수 있습니다. 새 브랜치는 입력한 이름을 사용할 수 있으며(이름 사용 가능 여부를 확인합니다), AI가 변경 내용을 바탕으로 kebab-case 이름을 생성하도록 할 수도 있습니다.
+- **Push to remote after commit** (커밋 후 원격으로 푸시): 선택 항목입니다. 현재 브랜치는 fast-forward 안전 검사를 거치며, 새 브랜치는 처음 게시를 시도하고 업스트림 브랜치를 설정합니다.
+- **Git Pull --rebase Before Push** (푸시 전 pull --rebase): 푸시를 선택하고 현재 브랜치를 유지할 때만 사용할 수 있습니다.
+- **Signed-off-by** (이번 실행에만 적용): 켜면 이번 실행에서 선택한 Git 프로필을 기준으로 Git 표준 Signed-off-by 트레일러를 생성합니다. 기본값은 Git 설정에서 지정하며, 여기의 스위치는 이번 실행에만 영향을 줍니다.
+- **Co-Authored-By**: 이번 실행의 서명 방식입니다. 아래 [단일 실행의 공동 작성자 표기](#단일-실행의-공동-작성자-표기)를 참고하세요.
+- **Execution Assignee** (실행 Agent): 이번 실행에 사용할 Agent를 지정할 수 있습니다. 지정하지 않으면 Super Commit의 현재 대체 실행기를 사용합니다.
+- **Confirm and Start Processing** (확인 후 처리 시작): 확인하면 작업이 백그라운드에서 계속 진행되며, 드로어를 닫고 다른 작업을 계속할 수 있습니다.
 
-처음 사용할 때는 저장소 범위와 브랜치 전략을 확인한 뒤 시작하세요.
+처음 사용할 때는 저장소 범위, 대상 브랜치, 푸시 옵션을 먼저 확인한 뒤 처리를 시작하는 것을 권장합니다.
 
-### 결과 보기
+### 결과 확인
 
-AI가 처리를 완료하면 성공 알림이 표시됩니다.
+확인하면 작업이 백그라운드에서 실행됩니다. 완료되면 HagiCode가 알림을 보내며, 이때 커밋은 이미 실행된 상태입니다. Git 탭 상단의 실행 바에서 저장소 확인과 작업 시작 진행 상황을 볼 수 있습니다.
 
-커밋 메시지가 생성되어 준비되었습니다. 필요한 경우 완료하기 전에 검토할 수 있습니다.
+**참고**: Super Commit이 Git 커밋 명령을 자동으로 실행하므로, `git commit`을 따로 실행할 필요가 없습니다. 커밋 결과는 다음 방법으로 확인할 수 있습니다:
 
-## 기능 세부정보
+1. Git 탭에서 생성된 커밋 히스토리를 확인
+2. 터미널에서 `git log` 명령으로 자세한 커밋 정보를 확인
+3. `git show <commit-hash>`로 개별 커밋의 전체 내용을 확인
+
+## 기능 상세
 
 ### AI 분석 로직
 
-Super Commit은 다음 프로세스를 통해 코드 변경 사항을 분석합니다.
+Super Commit은 다음 단계로 코드 변경을 분석합니다:
 
-#### 1. 작업 공간 변경 사항 읽기
+1. **작업 공간 변경 읽기**: 수정, 추가, 삭제된 모든 파일을 수집합니다
+2. **파일 내용 분석**: AI가 각 파일의 변경 내용을 자세히 파악합니다
+3. **변경 간 연관성 파악**: 변경 내용과 파일 경로를 바탕으로 함께 묶어야 할 변경을 식별합니다
+4. **커밋 구조 생성**: 변경을 여러 논리적 커밋으로 묶으며, 각 커밋은 하나의 독립된 기능 또는 수정을 나타냅니다
+5. **커밋 메시지 작성**: 각 커밋에 대해 Conventional Commits 규범을 따르는 설명형 메시지를 생성합니다
 
-시스템은 현재 작업공간에서 수정, 새로 추가, 삭제된 모든 파일을 수집합니다.
+### 커밋 메시지 형식
 
-#### 2. 파일 내용 분석
-
-AI는 변경된 파일의 내용을 심층 분석하여 다음을 이해합니다.
-- 기능 변경 구현
-- 버그 수정 적용됨
-- 사용된 리팩토링 패턴
-- 종속성이 추가되거나 제거되었습니다.
-
-#### 3. 변경 연관성 식별
-
-AI는 어떤 변경 사항을 그룹화해야 하는지 지능적으로 식별합니다.
-- 동일한 기능에 대한 프런트엔드 및 백엔드 변경 사항
-- 관련 구성 파일 수정
-- 구현 변경과 함께 업데이트 테스트
-
-#### 4. 커밋 구조 생성
-
-AI는 기존 커밋 사양에 따라 구조화된 커밋 정보를 생성합니다.
+AI가 생성하는 커밋 메시지는 Conventional Commits 규범을 따르며, 형식은 다음과 같습니다:
 
 ```
-&lt;type&gt;(&lt;scope&gt;): &lt;subject&gt;
-  &lt;body&gt;
-    &lt;footer&gt;
+<type>(<scope>): <subject>
+
+<body>
+
+<footer>
 ```
 
-#### 5. Write Commit Message
+- **type**: 커밋 유형(예: feat, fix, docs, style, refactor, test, chore)
+- **scope**: 영향 범위(선택 사항)
+- **subject**: 간략한 변경 설명
+- **body**: 자세한 변경 설명(선택 사항)
+- **footer**: 호환성이 깨지는 변경 설명 또는 연결된 issues(선택 사항)
 
-Each change is transformed into a clear, descriptive commit message.
-
-### Commit Format Specification
-
-AI-generated commit messages follow the Conventional Commits format:
-
+예시:
 ```
-&lt;유형&gt;(&lt;범위&gt;): &lt;주제&gt;
-  &lt;본문&gt;
-    &lt;바닥글&gt;
-```
+feat(auth): add user login functionality
 
-**type**: Commit type (required)
-- `feat`: New feature
-- `fix`: Bug fix
-- `docs`: Documentation changes
-- `style`: Code style changes (formatting, no code change)
-- `refactor`: Code refactoring
-- `test`: Adding or updating tests
-- `chore`: Build process or auxiliary tool changes
-- `perf`: Performance improvements
+Implemented OAuth2 authentication with Google and GitHub providers.
+The login component now supports:
+- Google OAuth integration
+- GitHub OAuth integration
+- Session management with JWT tokens
 
-**scope**: Scope of the change (optional)
-- Indicates which part of the project is affected
-- Format: `module/name` or `category/name`
-
-**subject**: Short description of the change (required)
-- Imperative mood
-- Max 50 characters
-- Use present tense: "Add" not "Added"
-
-**body**: Detailed description (optional)
-- What was changed and why
-- Can use multiple paragraphs
-- Max 100 characters for first line, 72 for subsequent lines
-
-**footer**: References to related issues (optional)
-- `Closes #123`
-- `BREAKING CHANGE: ...`
-- `Co-Authored-By: &commat;anthropic.com>`
-
-### Example Output
-
-```
-feat(auth): 사용자 로그인 기능 추가
-Google 및 GitHub 공급자를 통해 OAuth2 인증을 구현했습니다.
-
-이제 로그인 구성 요소는 다음을 지원합니다.
-- Google OAuth 통합
-- GitHub OAuth 통합
-- JWT 토큰을 사용한 세션 관리
-
-공동 저작자: Claude Opus 4.6 &lt;noreply@anthropic.com&gt;
+Co-Authored-By: HagiCode <noreply@hagicode.com>
 ```
 
-## Comparison with Traditional Manual Commits
+### 하위 저장소 지원
 
-### Manual Commits
+MonoSpecs로 관리하는 프로젝트에서 Super Commit은 다음을 수행할 수 있습니다:
 
-Traditional Git commits rely on:
-- Developer's experience and mood
-- Individual writing habits
-- Time constraints affecting quality
-- Inconsistent formatting across team
+1. **.hagicode/monospecs.yaml 읽기**: 프로젝트의 모든 하위 저장소 설정을 자동으로 식별합니다
+2. **파일 경로 매칭**: 각 변경 파일을 해당 하위 저장소에 매칭합니다
+3. **지능형 그룹화**: 하위 저장소별로 변경을 묶어, 각 커밋에 하나의 저장소 변경만 포함되도록 합니다
+4. **개별 커밋**: 각 하위 저장소에 독립된 커밋을 만들어 저장소 히스토리의 독립성을 유지합니다
 
-### Super Commit
+예를 들어 변경이 `repos/frontend`와 `repos/backend` 두 하위 저장소에 걸쳐 있다면, AI는 다음과 같이 처리합니다:
 
-Super Commit provides:
-- **Standardized format**: Always follows Conventional Commits specification
-- **Intelligent analysis**: Understands code context and relationships
-- **Quality consistency**: Maintains professional tone and accuracy
-- **Time efficiency**: Reduces commit writing time from 5-30 minutes to seconds
+- 프론트엔드 변경을 분석해 `repos/frontend`에 커밋 하나를 생성합니다
+- 백엔드 변경을 분석해 `repos/backend`에 커밋 하나를 생성합니다
+- 두 저장소의 커밋 메시지가 각자의 변경 내용을 정확히 반영하도록 합니다
 
-### When to Use Each
+### 푸시와 Pull --rebase
 
-**Use Super Commit When:**
-- Large batch changes (multiple files, complex features)
-- Coordinated changes across multiple repositories
-- Need for high-quality, consistent commit messages
-- Team projects with multiple contributors
+확인 드로어의 **Push to remote after commit** 옵션은 커밋 완료 후 푸시할지 여부를 결정합니다:
 
-**Use Manual Commits When:**
-- Small, focused changes (single file, simple bug fix)
-- Personal projects with full control over commit quality
-- When you have time to craft thoughtful, personalized messages
+- **현재 브랜치**: 푸시 전에 fast-forward 안전 검사를 수행합니다. 원격 브랜치가 이미 앞서 있으면 fast-forward 검사가 실패하고 푸시는 실행되지 않습니다.
+- **새로 만든 브랜치**: 처음 게시를 시도하고 업스트림 브랜치를 설정합니다.
+- **Git Pull --rebase Before Push**: 푸시 전에 현재 브랜치를 업스트림 브랜치로 rebase합니다. “푸시”와 “현재 브랜치 유지”를 함께 켰을 때만 사용할 수 있습니다.
 
-## Multi-Repository Support
+Git 탭의 **Push**, **Pull**, **Rebase Upstream** 버튼으로도 이 작업을 개별적으로 실행할 수 있습니다. rebase 전에는 작업 공간이 깨끗한 상태여야 하며, 충돌이 발생하면 HagiCode가 rebase를 중단하고 저장소를 복원합니다.
 
-### monospecs Integration
+### 단일 실행의 공동 작성자 표기
 
-When managing monospecs-based multi-repository projects, Super Commit provides enhanced capabilities:
+Super Commit은 생성되는 각 커밋에 `Co-Authored-By` 트레일러를 추가합니다. 확인 드로어의 **Co-Authored-By** 옵션으로 이번 실행에만 적용할 방식을 임시로 선택할 수 있습니다:
 
-#### Read monospecs.yaml
+| 방식 | 효과 |
+| --- | --- |
+| **Default** (기본값) | 설정의 기본 공동 작성자 표기를 사용합니다. 아래의 해석 규칙을 참고하세요. |
+| **Custom** (사용자 정의) | 이번 실행에서 입력한 이름과 이메일을 사용하며, 어떤 설정도 변경하지 않습니다. |
+| **None** (없음) | 이번 실행의 커밋에는 `Co-Authored-By` 트레일러를 붙이지 않습니다. |
 
-AI automatically reads the `monospecs.yaml` configuration to:
-- Identify all configured sub-repositories
-- Match file paths to corresponding repositories
-- Access display names and icons for UI rendering
+단일 실행에서 Co-Authored-By를 수정하려면 Turbo Engine DLC를 활성화해야 하며, 활성화하지 않으면 이 옵션을 편집할 수 없습니다.
 
-#### Match File Changes
+### Co-Authored-By 트레일러
 
-AI intelligently matches each changed file to the correct sub-repository:
-- Analyzes file path in project structure
-- Matches against monospecs repository configurations
-- Groups related changes together for logical commits
+Super Commit은 생성되는 각 커밋에 현재 적용되는 `Co-Authored-By` 트레일러를 추가합니다. 대화형 Git 커밋과 OpenSpec v1 아카이브 prompt도 같은 해석 규칙을 재사용하므로, 팀은 하나의 설정 규약만 관리하면 됩니다.
 
-#### Separate Commits
+해석 우선순위는 다음과 같이 고정되어 있습니다:
 
-Each sub-repository receives independent commits:
-- Frontend changes committed to `repos/frontend`
-- Backend changes committed to `repos/backend`
-- Maintains independent git history and version control
+1. **프로젝트 수준 설정**: 현재 저장소의 로컬 Git 설정(`git config --local`)
+2. **전역 수준 설정**: 현재 사용자의 전역 Git 설정(`git config --global`)
+3. **내장 기본값**: `Hagicode <noreply@hagicode.com>`
 
-### Co-Authored-By Footer
+어느 한 수준에 `name` 또는 `email`이 없거나 이메일 형식이 올바르지 않으면, 시스템은 바로 다음 수준으로 대체하며 잘못된 트레일러는 생성하지 않습니다.
 
-Super Commit appends the currently effective `Co-Authored-By` trailer to every generated commit. Interactive Git commits and the OpenSpec v1 archive prompt reuse the same resolution rules, so teams only need to maintain one convention.
+기본 출력 형식은 다음과 같습니다:
 
-The precedence order is fixed:
-
-1. **Project-level config**: local Git config in the current repository (`git config --local`)
-2. **Global config**: user-level Git config (`git config --global`)
-3. **Built-in default**: `HagiCode &lt;noreply@hagicode.com&gt;`
-
-If a layer is missing `name`, missing `email`, or contains an invalid email address, HagiCode skips that layer and falls back to the next one instead of emitting a malformed trailer.
-
-Default output:
-
-```text
-공동저자: HagiCode &lt;noreply@hagicode.com&gt;
+```
+Co-Authored-By: HagiCode <noreply@hagicode.com>
 ```
 
-Repository override example:
+현재 저장소에만 기본 공동 작성자 표기를 바꾸려면 저장소 루트 디렉터리에서 다음을 실행할 수 있습니다:
 
 ```bash
-git config --local coAuthoredBy.name "플랫폼 봇"
+git config --local coAuthoredBy.name "Platform Bot"
 git config --local coAuthoredBy.email "platform-bot@example.com"
 ```
 
-Global fallback example:
+모든 저장소에 공통 기본값을 설정하려면 다음을 실행할 수 있습니다:
 
 ```bash
-git config --global coAuthoredBy.name "HagiCode"
+git config --global coAuthoredBy.name "Hagicode"
 git config --global coAuthoredBy.email "noreply@hagicode.com"
 ```
 
-With the local override above, the trailer becomes:
+설정이 적용되면 생성되는 트레일러는 다음과 같이 바뀝니다:
 
 ```text
-공동 저작자: 플랫폼 봇 <platform-bot@example.com>
+Co-Authored-By: Platform Bot <platform-bot@example.com>
 ```
 
-Operational details:
-- If the commit message already contains the same resolved trailer, HagiCode does not append a duplicate.
-- If the message already contains a different `Co-Authored-By` line, HagiCode keeps that line and still appends the resolved AI trailer.
-- Teams should treat repository-level config as the canonical rule and keep global config as a personal fallback.
+이 트레일러의 역할은 다음과 같습니다:
+- **기여자 명확화**: AI가 이 커밋에 참여했음을 분명히 표시합니다
+- **규범 준수**: 여러 사람이 협업할 때의 Git 기여 표기 기준에 맞춥니다
+- **버전 추적**: AI가 생성한 내용의 버전을 추적하기 쉽게 합니다
+- **저작권 고지**: 일부 오픈 소스 프로젝트에서는 이 트레일러가 기여 선언 요건을 충족하는 데 도움이 됩니다
 
-### Advantages for Multi-Repo Projects
+추가 설명:
+- 커밋 메시지에 현재 해석된 것과 같은 `Co-Authored-By`가 이미 있으면, 시스템은 중복으로 추가하지 않습니다
+- 메시지에 다른 공동 작성자의 `Co-Authored-By`가 이미 있어도, 현재 AI의 표기는 계속 추가됩니다
+- 팀은 먼저 저장소 수준의 표기를 정하고, 개인 전역 설정은 대체 값으로만 사용하는 것을 권장합니다. 그래야 같은 저장소에서 충돌하는 규칙을 동시에 관리하지 않게 됩니다
 
-**Traceability**: Clear history of which repository received which changes
-**Coordination**: Changes across multiple repos can be committed simultaneously or sequentially
-**Consistency**: Uniform commit format across all repositories
-**Efficiency**: Reduced coordination overhead for changes spanning multiple repositories
+### Signed-off-by 트레일러
 
-## Usage Guidelines
+확인 드로어의 **Signed-off-by** 스위치는 이번 실행에 Git 표준 `Signed-off-by` 트레일러를 추가하며, 내용은 선택한 Git Profile에서 가져옵니다. 이 트레일러는 `Co-Authored-By`와 서로 독립적이므로, 두 트레일러가 같은 커밋 메시지에 함께 들어갈 수 있습니다.
 
-### Best Practices
+### Vault에서 실행
 
-For optimal Super Commit results:
+Vault 관리 화면에서 Vault의 작업 메뉴에도 **Super Commit**이 있습니다. 이 메뉴를 사용하면 해당 Vault에 대해 제목이 `ACC ·`로 시작하는 세션이 만들어지며, 그 세션에서 커밋이 실행됩니다.
 
-**1. Keep Changes Focused**
-- Each commit should address a single feature or fix
-- Avoid bundling unrelated changes in one commit
-- Make incremental progress with meaningful commit messages
+### 명령줄: hagi commit
 
-**2. Clear Code Comments**
-- Add comments in complex code to help AI understand intent
-- Use descriptive comments for non-obvious implementation details
-- Keep comments updated as code evolves
+HagiCode 화면을 열지 않고 싶거나 스크립트와 Agent로 커밋을 실행하려는 경우 `hagi commit` 명령을 사용할 수 있습니다. 이 명령은 Super Commit과 같은 Git 작업을 수행하지만, Super Commit 세션은 만들지 않습니다:
 
-**3. Reasonable File Naming**
-- Use clear, descriptive file names
-- Follow project naming conventions
-- Avoid overly generic names that don't convey purpose
+| 명령 | 역할 |
+| --- | --- |
+| `hagi commit plan` | 읽기 전용입니다. 커밋되지 않은 변경, 제안된 그룹, 최근 커밋 스타일, 브랜치 정보를 나열합니다. 백엔드를 호출하지 않으며 저장소도 수정하지 않습니다. |
+| `hagi commit apply --commits <file\|->` | 호출자가 제공한 JSON 커밋 계획에 따라 커밋을 만듭니다. 계획을 검증하고, 필요하면 브랜치를 만들며, 계획대로 그룹별로 커밋하고, 필요할 때 푸시합니다. `--dry-run`을 지정하면 검증만 수행합니다. |
+| `hagi commit auto` | 백엔드의 AI 호출 한 번으로 그룹화와 커밋 메시지 작성을 완료한 뒤, `apply`와 같은 검사 및 Git 작업을 실행합니다. 백엔드에서 커밋 계획 인터페이스를 지원해야 합니다. |
 
-**4. Timely Committing**
-- Commit frequently as meaningful changes are completed
-- Don't accumulate large batches of uncommitted work
-- Each commit should represent a logical unit of progress
+`apply`와 `auto`의 결과는 Super Commit 결과 블록 형식으로 출력됩니다. 결과가 `## Commits Incomplete`(커밋 불완전)이면 종료 코드는 30입니다. `apply`의 `--need-push`와 `--pull-rebase`, 그리고 `--target-branch-mode`와 `--target-branch-name`은 각각 위에서 설명한 푸시, Pull --rebase, 대상 브랜치 옵션에 대응합니다.
 
-**5. Leverage Multi-Repo Intelligence**
-- Let AI group related changes across repositories
-- Use descriptive scopes to indicate affected modules
-- Review AI's suggested groupings before committing
+## 주의 사항
 
-## Usage Restrictions
+### 사용 제한
 
-### Limitations
+Super Commit 기능에는 다음과 같은 제한이 있습니다:
 
-Super Commit has the following usage limitations:
+1. **네트워크 의존성**: 사용하려면 AI 서비스에 연결되어야 하므로, 네트워크 연결이 안정적인지 확인해야 합니다
+2. **파일 크기**: 매우 큰 파일이나 대량의 변경은 처리 시간이 길어질 수 있습니다
+3. **복잡한 로직**: 매우 복잡한 비즈니스 로직 변경의 경우 AI가 맥락을 완전히 이해하지 못할 수 있습니다
+4. **Git Profile**: 시작하기 전에 유효한 Git Profile이 하나 이상 있어야 하며, 없으면 확인 버튼을 사용할 수 없습니다
+5. **저장소 상태**: Super Commit은 선택한 저장소의 커밋되지 않은 모든 변경(스테이징된 파일과 스테이징되지 않은 파일 포함)을 처리하며, 그룹화는 AI가 결정합니다
 
-**1. Network Dependency**
-- Requires active connection to AI service
-- Processing time depends on network conditions
-- Large codebases may take longer to analyze
+### 적합하지 않은 상황
 
-**2. File Size Limits**
-- Very large files (>10MB) may exceed processing limits
-- Binary files are not analyzed (only text-based content)
-- Split large changes into smaller commits if needed
+다음과 같은 경우에는 AI 기능 대신 수동으로 커밋하는 것을 권장합니다:
 
-**3. Codebase Complexity**
-- Extremely complex code may be difficult to analyze fully
-- Deeply nested or obfuscated code may have reduced accuracy
-- Results are best-effort based on visible code
+1. **민감한 변경**: 보안, 개인정보 보호 또는 규정 준수와 관련된 핵심 변경
+2. **상세한 설명이 필요한 경우**: 특히 자세한 커밋 설명이 필요하거나 여러 issues를 연결해야 하는 경우
+3. **긴급 수정**: 버그를 빨리 고쳐야 하며 AI 처리를 기다리고 싶지 않은 경우
+4. **코드 리뷰**: 팀의 코드 리뷰 과정에서 특정 커밋 메시지 형식이 필요할 수 있는 경우
+5. **롤백 위험**: AI가 자동으로 커밋하지 않기를 원하며, 롤백을 위해 커밋되지 않은 변경을 남겨 두어야 하는 경우
 
-**4. First Use Considerations**
+### 권장 사례
 
-When using Super Commit for the first time:
-- Start with smaller, safer changes to understand AI behavior
-- Verify generated commits before finalizing
-- Provide clear code comments to improve AI understanding
-- Check that project is properly connected in HagiCode
+Super Commit의 효과를 최대한 얻으려면 다음 사례를 따르는 것을 권장합니다:
 
-## Troubleshooting
+1. **변경을 집중적으로 유지**: 커밋마다 변경의 연관성을 최대한 유지하고, 관련 없는 수정이 섞이지 않도록 합니다
+2. **명확한 코드 주석**: 핵심 코드에 주석을 추가해 AI가 의도를 이해하도록 돕습니다
+3. **적절한 파일 이름**: 명확한 파일 이름 규칙을 사용해 AI가 파일의 용도를 식별하기 쉽게 합니다
+4. **정기적인 리뷰**: AI가 생성한 커밋 메시지를 정기적으로 확인하고, 필요하면 조정합니다
+5. **수동 커밋과 병행**: 중요한 마일스톤 커밋의 경우 커밋 메시지를 직접 작성하는 것도 고려할 수 있습니다
 
-### Feature Not Available
+### 최적의 결과를 위한 제안
 
-If you don't see the Super Commit button:
-- Ensure the project is added to HagiCode
-- Refresh the interface
-- Check if this feature is enabled in your version
-- Verify your network connection to AI service
+- **소량 단위 커밋**: 변경량이 적당할 때 AI 기능을 사용하는 것을 권장하며, 대량의 변경은 여러 차례 나누어 처리할 수 있습니다
+- **제때 커밋**: 기능 단위를 하나 완료한 뒤 제때 커밋해 변경이 쌓이지 않도록 합니다
+- **설명적인 변수 이름 사용**: 명확한 변수와 함수 이름은 AI가 코드의 의도를 이해하는 데 도움이 됩니다
+- **필요한 주석 추가**: 복잡한 비즈니스 로직에는 주석을 추가하면 AI가 더 잘 이해하는 데 도움이 됩니다
 
-### No Response After Clicking
+## 자주 묻는 질문
 
-If nothing happens after clicking the button:
-- Check for notification dialogs (may be hidden behind other windows)
-- Check browser console for error messages
-- Verify network connectivity
-- Try restarting the application
+### FAQ
 
-### Incorrect Generated Messages
+**Q: Super Commit이 제 코드를 수정합니까?**
 
-If AI generates incorrect commit messages:
-- Manually modify using `git commit --amend`
-- Add more descriptive comments to help AI understand
-- Check code changes are accurately represented
-- Re-trigger the feature after making adjustments
+A: 파일 내용은 수정하지 않습니다. 변경을 읽고, 커밋 메시지를 생성하고, 커밋을 만듭니다. 푸시를 선택한 경우 원격으로도 푸시합니다.
 
-### Processing Takes Too Long
+**Q: 생성된 커밋 메시지를 수정할 수 있습니까?**
 
-If processing seems to be taking an unusually long time:
-- Check if there are very large files being analyzed
-- Verify network stability
-- Try splitting changes into smaller batches
-- Check if AI service is experiencing high load
+A: 가능합니다. AI가 커밋을 생성한 뒤에는 `git commit --amend` 또는 `git rebase`로 커밋 메시지를 수정할 수 있습니다.
 
-### Co-Authored-By Footer Missing
+**Q: Super Commit을 사용하려면 비용을 지불해야 합니까?**
 
-If commits don't include the expected footer:
-- This may indicate AI service is unavailable
-- Check your API token configuration in HagiCode settings
-- Verify network connectivity
-- Check whether the local `coAuthoredBy.name` / `coAuthoredBy.email` config is incomplete and therefore falling back to another layer
-- Consider generating commits manually if issue persists
+A: 단일 실행에서 Co-Authored-By를 수정하려면 Turbo Engine DLC를 활성화해야 합니다. 그 밖의 옵션은 화면의 안내를 따릅니다.
 
----
+**Q: 처음 사용할 때 무엇을 준비해야 합니까?**
 
-**For more information**, refer to the HagiCode documentation or check the monospecs repository for configuration examples.
+A: 프로젝트를 HagiCode에 추가했는지 확인하고, [Git 설정](/ko-KR/user-guide/settings#git)에서 Git Profile을 하나 이상 만들며, 저장소에 커밋되지 않은 변경이 있어야 합니다.
+
+**Q: 대량의 변경을 처리하는 데 얼마나 걸립니까?**
+
+A: 처리 시간은 변경 수와 네트워크 상태에 따라 다릅니다. 일반적인 변경은 몇 초에서 수십 초 안에 완료됩니다.
+
+**Q: AI가 생성한 커밋 메시지가 정확하지 않으면 어떻게 합니까?**
+
+A: 커밋 메시지를 직접 수정하거나, 다음에 사용하기 전에 코드의 이름과 주석을 다듬어 AI가 더 잘 이해하도록 할 수 있습니다.
+
+**Q: Super Commit으로 스테이징된 파일을 커밋할 수 있습니까?**
+
+A: 가능합니다. AI는 스테이징된 변경과 스테이징되지 않은 변경을 함께 분석합니다. 더 정확한 그룹화 결과를 얻으려면 커밋 전에 관련 파일을 먼저 스테이징하는 것을 권장합니다.
+
+### 문제 해결
+
+**문제: 버튼을 클릭해도 반응이 없음**
+
+- Git 탭에 *No changes to commit* (커밋할 변경 사항 없음)이 표시됩니다: 선택한 저장소에 커밋되지 않은 변경이 없어 Super Commit이 시작되지 않습니다.
+- *the repository status could not be read* (저장소 상태를 읽을 수 없음)이 표시됩니다: 저장소 경로가 있는지 확인하고, 유효한 Git 저장소인지 확인합니다.
+- 확인 드로어의 확인 버튼을 사용할 수 없습니다: [Git 설정](/ko-KR/user-guide/settings#git)에서 Git Profile을 만들거나 수정합니다.
+
+**문제: 처리 시간이 너무 김**
+
+- 변경 파일의 수와 크기를 확인합니다
+- 네트워크 연결이 안정적인지 확인합니다
+- 작업은 백그라운드에서 실행되므로 드로어를 닫고 다른 작업을 계속할 수 있습니다. 변경이 많을 때는 여러 차례로 나누어 커밋하는 것을 권장합니다
+
+**문제: Git Profile을 만들라는 안내가 표시됨**
+
+- [Git 설정](/ko-KR/user-guide/settings#git)에서 Git Profile을 하나 이상 만들고, 해당 프로필이 *Needs attention* (처리 필요) 상태가 아닌지 확인합니다.
+
+**문제: 커밋 후 Co-Authored-By 트레일러가 보이지 않음**
+
+- `git log --format=full`로 전체 커밋 메시지를 확인합니다
+- 해당 커밋이 AI 기능으로 생성되었는지 확인합니다
+- 직접 수정한 커밋에는 이 트레일러가 포함되지 않습니다
+- 프로젝트 수준 설정이 유효하지 않으면 시스템은 자동으로 전역 설정이나 기본 표기로 대체합니다
