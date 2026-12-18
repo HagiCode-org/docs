@@ -1,5 +1,14 @@
 import { getDocsPromoteFallback } from '@/lib/docs-promote-fallback'
-import { filterActivePromotions, loadPromotions, mapDocsLocaleToPromoteLocale, type LoadPromotionsOptions, type NormalizedPromotion, type PromotionImage } from '@/lib/promotions'
+
+// Blog ads are static. Docs does not read the Index promotion documents at build time:
+// the live promotion is rendered in the browser by PromotoBanner (see DocsPageFrame.astro).
+
+export interface PromotionImage {
+  src: string
+  alt: string
+  width?: number
+  height?: number
+}
 
 export interface ActivePromotion {
   id: string
@@ -10,11 +19,9 @@ export interface ActivePromotion {
   platform: string | null
   badgeText: string
   image: PromotionImage | null
-  source: 'remote' | 'fallback'
+  source: 'fallback'
   payloadSignature: string
 }
-
-export interface LoadBlogPromotionsOptions extends LoadPromotionsOptions {}
 
 export interface BlogAdProps {
   hideAd?: boolean
@@ -26,7 +33,6 @@ export interface ResolveBlogAdPropsOptions {
   isBlogPost: boolean
   hideAd?: boolean
   locale?: string
-  loadPromotions?: (options: LoadBlogPromotionsOptions) => Promise<ActivePromotion[]>
 }
 
 export function resolveBlogPostVisibility(data?: { hideAd?: boolean; hideCta?: boolean }): { hideAd: boolean; hideCta: boolean } {
@@ -36,12 +42,9 @@ export function resolveBlogPostVisibility(data?: { hideAd?: boolean; hideCta?: b
   }
 }
 
-function buildPayloadSignature(source: ActivePromotion['source'], values: string[]): string {
-  return `${source}:${values.map(encodeURIComponent).join('|')}`
-}
-
 function createFallbackPromotion(locale: string | null | undefined): ActivePromotion {
   const fallback = getDocsPromoteFallback(locale)
+  const values = [fallback.id, fallback.badgeText, fallback.title, fallback.description, fallback.ctaLabel, fallback.link]
   return {
     id: fallback.id,
     title: fallback.title,
@@ -52,42 +55,8 @@ function createFallbackPromotion(locale: string | null | undefined): ActivePromo
     badgeText: fallback.badgeText,
     image: null,
     source: 'fallback',
-    payloadSignature: buildPayloadSignature('fallback', [fallback.id, fallback.badgeText, fallback.title, fallback.description, fallback.ctaLabel, fallback.link]),
+    payloadSignature: `fallback:${values.map(encodeURIComponent).join('|')}`,
   }
-}
-
-function createRemotePromotion(promotion: NormalizedPromotion, locale: string | null | undefined): ActivePromotion {
-  const badgeText = promotion.platform ?? (mapDocsLocaleToPromoteLocale(locale) === 'en' ? 'Promoted' : '推荐')
-  return {
-    id: promotion.id,
-    title: promotion.title,
-    description: promotion.description,
-    ctaLabel: promotion.ctaLabel,
-    link: promotion.link,
-    platform: promotion.platform,
-    badgeText,
-    image: promotion.image,
-    source: 'remote',
-    payloadSignature: buildPayloadSignature('remote', [
-      promotion.id,
-      badgeText,
-      promotion.title,
-      promotion.description,
-      promotion.ctaLabel,
-      promotion.link,
-      promotion.image?.src ?? '',
-      promotion.image?.alt ?? '',
-    ]),
-  }
-}
-
-// Blog pages resolve promotions during server render and share one result across regions.
-export async function loadBlogPromotions(options: LoadBlogPromotionsOptions = {}): Promise<ActivePromotion[]> {
-  const promotions = filterActivePromotions(await loadPromotions(options))
-  if (promotions.length > 0) {
-    return promotions.map((promotion) => createRemotePromotion(promotion, options.locale))
-  }
-  return [createFallbackPromotion(options.locale)]
 }
 
 export function getRenderableBlogPromotions(promotions: readonly ActivePromotion[] | null | undefined, locale: string | null | undefined): ActivePromotion[] {
@@ -98,22 +67,12 @@ export function getRenderableBlogPromotions(promotions: readonly ActivePromotion
   return [createFallbackPromotion(locale)]
 }
 
-export async function resolveBlogAdProps(options: ResolveBlogAdPropsOptions): Promise<BlogAdProps> {
-  const { isBlogPost, hideAd = false, locale, loadPromotions = loadBlogPromotions } = options
-
-  if (!isBlogPost || hideAd) {
-    return {
-      hideAd,
-      locale,
-      promotions: [],
-    }
-  }
-
-  const promotions = getRenderableBlogPromotions(await loadPromotions({ locale }), locale)
+export function resolveBlogAdProps(options: ResolveBlogAdPropsOptions): BlogAdProps {
+  const { isBlogPost, hideAd = false, locale } = options
 
   return {
     hideAd,
     locale,
-    promotions,
+    promotions: !isBlogPost || hideAd ? [] : getRenderableBlogPromotions(null, locale),
   }
 }

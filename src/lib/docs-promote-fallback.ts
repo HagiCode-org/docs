@@ -1,4 +1,4 @@
-import { mapDocsLocaleToPromoteLocale } from '@/lib/promotions'
+import { parseDocsLocale } from '@/lib/i18n'
 
 type PromoteLocale = 'zh' | 'en'
 
@@ -28,6 +28,20 @@ const DOCS_PROMOTE_FALLBACKS: Record<PromoteLocale, DocsPromoteFallbackConfig> =
     ctaLabel: 'Open Docs',
     link: '/en-US/product-overview/',
   },
+}
+
+// Only the static fallback card is localised here; anything that is not Chinese reads as English.
+export function mapDocsLocaleToPromoteLocale(locale: string | null | undefined): PromoteLocale {
+  const docsLocale = parseDocsLocale(locale)
+  if (docsLocale === 'root') {
+    return 'zh'
+  }
+
+  if (docsLocale === 'en-US') {
+    return 'en'
+  }
+
+  return locale?.trim().toLowerCase().startsWith('zh') ? 'zh' : 'en'
 }
 
 export function getDocsPromoteFallback(locale: string | null | undefined): DocsPromoteFallbackConfig {

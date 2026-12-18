@@ -1,4 +1,4 @@
-import { loadPromotions, type NormalizedPromotion, type PromotionImage } from '@/lib/promotions'
+import type { PromotionImage } from '@/lib/blog-promotions'
 
 export type SteamProductKey = 'hagicode' | 'turbo-engine' | 'sponsor-pack' | 'hagicode-plus'
 
@@ -11,10 +11,9 @@ export interface DocsSteamProduct {
   platform: string
   kind: 'application' | 'dlc' | 'bundle'
   image: PromotionImage | null
-  promotion: NormalizedPromotion | null
 }
 
-const fallbackProducts: Record<SteamProductKey, Omit<DocsSteamProduct, 'key' | 'promotion'>> = {
+const fallbackProducts: Record<SteamProductKey, Omit<DocsSteamProduct, 'key'>> = {
   hagicode: {
     title: 'HagiCode',
     description: 'Steam edition entry for HagiCode.',
@@ -53,51 +52,16 @@ const fallbackProducts: Record<SteamProductKey, Omit<DocsSteamProduct, 'key' | '
   },
 }
 
-const promotionAliases: Record<SteamProductKey, string[]> = {
-  hagicode: ['main-game-steam-ea-2026-04-29', 'main-game-2026-04-29'],
-  'turbo-engine': ['hagicode-turbo-engine-dlc'],
-  'sponsor-pack': [],
-  'hagicode-plus': ['hagicode-plus-bundle'],
+// Static product data. Docs does not read the Index promotion documents at build time.
+export function getDocsSteamProduct(key: SteamProductKey): DocsSteamProduct {
+  return { key, ...fallbackProducts[key] }
 }
 
-export function resolveSteamProductFromPromotions(key: SteamProductKey, promotions: NormalizedPromotion[]): DocsSteamProduct {
-  const fallback = fallbackProducts[key]
-  const promotion = promotionAliases[key].map((id) => promotions.find((entry) => entry.id === id)).find((entry): entry is NormalizedPromotion => Boolean(entry)) ?? null
-
-  if (!promotion) {
-    return {
-      key,
-      ...fallback,
-      promotion: null,
-    }
-  }
-
+export function getDocsSteamProducts(): Record<SteamProductKey, DocsSteamProduct> {
   return {
-    key,
-    title: promotion.title || fallback.title,
-    description: promotion.description || fallback.description,
-    ctaLabel: promotion.ctaLabel || fallback.ctaLabel,
-    href: promotion.link || fallback.href,
-    platform: promotion.platform || fallback.platform,
-    kind: fallback.kind,
-    image: promotion.image,
-    promotion,
-  }
-}
-
-export async function loadDocsSteamProducts(
-  options: {
-    locale?: string | null
-    fetchImpl?: typeof fetch
-    now?: number
-  } = {},
-): Promise<Record<SteamProductKey, DocsSteamProduct>> {
-  const promotions = await loadPromotions(options)
-
-  return {
-    hagicode: resolveSteamProductFromPromotions('hagicode', promotions),
-    'turbo-engine': resolveSteamProductFromPromotions('turbo-engine', promotions),
-    'sponsor-pack': resolveSteamProductFromPromotions('sponsor-pack', promotions),
-    'hagicode-plus': resolveSteamProductFromPromotions('hagicode-plus', promotions),
+    hagicode: getDocsSteamProduct('hagicode'),
+    'turbo-engine': getDocsSteamProduct('turbo-engine'),
+    'sponsor-pack': getDocsSteamProduct('sponsor-pack'),
+    'hagicode-plus': getDocsSteamProduct('hagicode-plus'),
   }
 }
