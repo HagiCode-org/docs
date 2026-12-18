@@ -44,27 +44,31 @@ Super Commit 会读取当前代码变更，并按 Conventional Commits 生成提
 
 这个按钮位于 Git 操作区域的显著位置，通常在常规提交操作旁边。
 
-**重要提示**：点击此按钮后，系统会自动分析并提交工作区的所有变更。如需回滚，请自行处理。
+**重要提示**：Super Commit 面向所选仓库中全部未提交的变更（已暂存和未暂存的文件都包括在内），并会真正创建提交。如需撤销，请自行使用 Git 处理。
+
+Super Commit 作用于 Git 标签页中当前聚焦的仓库。
 
 ### 启动前确认
 
-点击按钮后不会立刻执行，而是先打开“Super Commit 确认”抽屉，汇总有变更的仓库数量，并让你确认本次运行的选项。
+点击按钮后不会立刻执行，而是先打开“Super Commit 确认”抽屉，汇总有变更的仓库数量，并让你确认本次运行的选项。如果仓库没有任何变更，Super Commit 不会启动，Git 标签页会提示 *No changes to commit*（没有可提交的变更）。
 
 ![Super Commit 确认抽屉](../img/screenshots/guides/super-commit-confirmation/original.avif)
 
 抽屉中包含以下选项：
-- **Git 作者资料**：选择已保存的 Git 身份；还没有资料时，需要先到 Git 设置中创建
-- **目标分支策略**：继续使用当前分支，或基于当前分支新建分支（自定义名称或由 AI 生成名称）
-- **提交后推送到远端**：可选；推送前可先执行 pull --rebase
-- **Co-Authored-By**：选择本次运行的署名方式
-- **执行 Agent**：选择由哪个 Agent 执行本次提交
-- **确认并开始处理 / 取消**：确认后任务在后台继续，可以关闭抽屉继续工作
+- **Git Profile**（Git 作者资料）：必选。选择一个有效的已保存 Git 身份，它会被写入 AI 的提示词，作为本次提交的作者。没有有效资料时，需要先到 [Git 设置](/user-guide/settings#git) 中创建。
+- **Target branch strategy**（目标分支策略）：继续使用当前分支，或基于当前分支新建分支，新分支可以使用你输入的名称（会检查名称是否可用），也可以由 AI 根据变更生成 kebab-case 名称。
+- **Push to remote after commit**（提交后推送到远端）：可选。当前分支会做快进安全检查；新分支会尝试首次发布并设置上游分支。
+- **Git Pull --rebase Before Push**（推送前先 pull --rebase）：仅在推送且保持当前分支时可用。
+- **Signed-off-by**（仅本次运行）：开启后，本次运行会按所选 Git Profile 生成 Git 标准的 Signed-off-by 尾注。默认值在 Git 设置中配置，这里的开关只影响本次运行。
+- **Co-Authored-By**：本次运行的署名方式，见下文[单次运行的署名](#单次运行的署名)。
+- **Execution Assignee**（执行 Agent）：可以为本次运行指定 Agent；不指定时使用 Super Commit 当前的备用执行器。
+- **Confirm and Start Processing**（确认并开始处理）：确认后任务在后台继续，可以关闭抽屉继续工作。
 
-建议首次使用时先确认仓库范围和分支策略，再开始处理。
+建议首次使用时先确认仓库范围、目标分支和推送选项，再开始处理。
 
 ### 查看结果
 
-AI 处理完成后，会显示"✓ 处理完成"的成功提示。此时提交已经执行完成。
+确认后，任务在后台运行。完成后 HagiCode 会通知你，此时提交已经执行完成。Git 标签页顶部的运行条会显示检查仓库和启动任务的进度。
 
 **注意**：Super Commit 会自动执行 Git 提交命令，无需你再手动执行任何 `git commit` 操作。如果需要查看提交结果，可以：
 
@@ -130,6 +134,28 @@ Co-Authored-By: HagiCode <noreply@hagicode.com>
 - 分析后端的变更，生成一个提交提交到 `repos/backend`
 - 确保两个仓库的提交信息都准确反映各自的变更内容
 
+### 推送与 Pull --rebase
+
+确认抽屉中的 **Push to remote after commit** 决定提交完成后是否推送：
+
+- **当前分支**：推送前做快进（fast-forward）安全检查。如果远端分支已经领先，快进检查会失败，推送不会执行。
+- **新建的分支**：尝试首次发布，并设置上游分支。
+- **Git Pull --rebase Before Push**：推送前先把当前分支 rebase 到上游分支，只在“推送”并且“保持当前分支”同时开启时可用。
+
+Git 标签页的 **Push**、**Pull** 和 **Rebase Upstream** 按钮也能单独执行这些操作。Rebase 前工作区必须是干净的；如果出现冲突，HagiCode 会中止 rebase 并恢复仓库。
+
+### 单次运行的署名
+
+Super Commit 为每个生成的提交追加一个 `Co-Authored-By` 标签。确认抽屉中的 **Co-Authored-By** 选项可以为本次运行临时选择方式：
+
+| 方式 | 效果 |
+| --- | --- |
+| **Default**（默认） | 使用设置中的默认署名，见下文的解析规则。 |
+| **Custom**（自定义） | 本次运行使用你填写的名称和邮箱，不改动任何配置。 |
+| **None**（无） | 本次运行的提交不带 `Co-Authored-By` 标签。 |
+
+在单次运行中修改 Co-Authored-By 需要启用 Turbo Engine DLC，未启用时该选项不可编辑。
+
 ### Co-Authored-By 标签
 
 Super Commit 会为每个生成的提交追加当前生效的 `Co-Authored-By` 标签。交互式 Git 提交和 OpenSpec v1 归档提示词也会复用同一套解析规则，因此团队只需要维护一套配置约定。
@@ -179,6 +205,25 @@ Co-Authored-By: Platform Bot <platform-bot@example.com>
 - 如果消息里已经有其他协作者的 `Co-Authored-By`，当前 AI 署名仍会继续追加
 - 建议团队先约定仓库级署名，再把个人全局配置当成回退值，避免同一仓库同时维护冲突规则
 
+### Signed-off-by 尾注
+
+确认抽屉中的 **Signed-off-by** 开关会为本次运行追加 Git 标准的 `Signed-off-by` 尾注，内容来自所选 Git Profile。它与 `Co-Authored-By` 相互独立，两者可以同时出现在同一条提交信息中。
+
+### 在 Vault 中运行
+
+在 Vault 管理界面中，Vault 的操作菜单也提供 **Super Commit**。它会为该 Vault 创建一个标题以 `ACC ·` 开头的会话，并在其中执行提交。
+
+### 命令行：hagi commit
+
+不想打开 HagiCode 界面，或者由脚本与 Agent 驱动提交时，可以使用 `hagi commit` 命令。它完成的是与 Super Commit 相同的 Git 工作，但不创建 Super Commit 会话：
+
+| 命令 | 作用 |
+| --- | --- |
+| `hagi commit plan` | 只读。列出未提交的变更、建议的分组、最近的提交风格以及分支信息。不调用后端，也不修改仓库。 |
+| `hagi commit apply --commits <file\|->` | 按调用方给出的 JSON 提交计划创建提交：校验计划、必要时创建分支、按计划逐组提交，并在需要时推送。支持 `--dry-run` 只做校验。 |
+| `hagi commit auto` | 由后端的一次 AI 调用完成分组与提交信息的编写，然后执行与 `apply` 相同的检查和 Git 操作。需要后端支持提交计划接口。 |
+
+`apply` 与 `auto` 的结果以 Super Commit 结果块的形式输出。结果为 `## Commits Incomplete`（提交不完整）时，退出码为 30。`apply` 的 `--need-push` 和 `--pull-rebase`，以及 `--target-branch-mode` 与 `--target-branch-name`，分别对应上文的推送、Pull --rebase 和目标分支选项。
 
 ## 注意事项
 
@@ -189,8 +234,8 @@ Super Commit 功能存在以下限制：
 1. **网络依赖**：需要连接到 AI 服务才能使用，确保网络连接稳定
 2. **文件大小**：对于特别大的文件或大量变更，处理时间可能较长
 3. **复杂逻辑**：对于极度复杂的业务逻辑变更，AI 可能无法完全理解上下文
-4. **首次使用**：首次使用需要通过风险确认，后续使用更便捷
-5. **仓库状态**：仅分析工作区的已暂存和未暂存变更，不会自动暂存文件
+4. **Git Profile**：开始前需要至少一个有效的 Git Profile，否则确认按钮不可用
+5. **仓库状态**：Super Commit 处理所选仓库中全部未提交的变更，包括已暂存和未暂存的文件；分组由 AI 决定
 
 ### 不适用的场景
 
@@ -225,19 +270,19 @@ Super Commit 功能存在以下限制：
 
 **Q：Super Commit 会修改我的代码吗？**
 
-A：不会。AI 仅分析代码变更并生成提交信息，不会修改任何代码内容。
+A：不会修改文件内容。它读取变更、生成提交信息并创建提交；若勾选了推送，还会推送到远端。
 
 **Q：生成的提交信息可以修改吗？**
 
 A：可以。AI 生成提交后，你可以使用 `git commit --amend` 或 `git rebase` 来修改提交信息。
 
-**Q：AI 功能需要付费吗？**
+**Q：使用 Super Commit 需要付费吗？**
 
-A：Super Commit 是 HagiCode 的免费功能，无需额外付费即可使用。
+A：只有在单次运行中修改 Co-Authored-By 需要启用 Turbo Engine DLC。其他选项以界面中的提示为准。
 
 **Q：首次使用需要准备什么？**
 
-A：确保已将项目添加到 HagiCode，并完成风险确认步骤即可开始使用。
+A：确保已将项目添加到 HagiCode，在 [Git 设置](/user-guide/settings#git) 中创建至少一个 Git Profile，并且仓库中有未提交的变更。
 
 **Q：处理大量变更需要多久？**
 
@@ -255,21 +300,19 @@ A：可以。AI 会同时分析已暂存和未暂存的变更，建议在提交�
 
 **问题：点击按钮后没有反应**
 
-- 检查网络连接是否正常
-- 确认 HagiCode 应用是否正常运行
-- 尝试重启应用后再试
+- Git 标签页会提示 *No changes to commit*（没有可提交的变更）：所选仓库没有未提交的变更，Super Commit 不会启动。
+- 提示 *the repository status could not be read*（无法读取仓库状态）：检查仓库路径是否存在，并确认它是有效的 Git 仓库。
+- 确认抽屉的确认按钮不可用：在 [Git 设置](/user-guide/settings#git) 中创建或修复 Git Profile。
 
 **问题：处理时间过长**
 
 - 检查变更文件的数量和大小
 - 确认网络连接稳定
-- 如果长时间无响应，可以取消操作，分批次提交
+- 任务在后台运行，可以关闭抽屉继续工作；变更很多时，建议分批次提交
 
-**问题：提示"风险确认"但无法找到确认对话框**
+**问题：提示需要创建 Git Profile**
 
-- 检查应用是否有其他窗口遮挡
-- 尝试最小化和恢复应用窗口
-- 查看应用设置中的隐私和权限配置
+- 在 [Git 设置](/user-guide/settings#git) 中创建至少一个 Git Profile，并确认它不处于 *Needs attention*（需要处理）状态。
 
 **问题：提交后看不到 Co-Authored-By 标签**
 
