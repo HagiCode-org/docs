@@ -1,375 +1,322 @@
 ---
 title: Руководство по Super Commit
-description: Используйте искусственный интеллект для интеллектуального создания сообщений о коммитах Git, улучшая качество и согласованность коммитов.
+description: Узнайте, когда стоит использовать Super Commit, как его запустить, как проходит подтверждение и каковы ограничения. Это поможет сделать сообщения коммитов Git единообразными и качественными.
 ---
 
 ## Обзор
 
-Super Commit считывает текущие изменения кода и генерирует сообщения о фиксации в формате обычных коммитов. Суть проста: тратьте меньше времени на написание коммитов, сохраняя при этом историю более понятной.
+### Что такое Super Commit
 
-### Что такое Super Commit?
+Super Commit читает текущие изменения в коде и генерирует сообщение коммита по правилам Conventional Commits. Цель простая: меньше времени на написание коммитов и более понятная история изменений.
 
-Super Commit анализирует ваши изменения и записывает для них стандартизированные сообщения о фиксации. Он заменяет ручное написание коммитов ради более последовательной истории.
+Для этих сценариев Super Commit подходит в первую очередь:
+- нужно быстро закоммитить большой объём изменений
+- нужен единый формат сообщений коммитов
+- нужен комбинированный коммит из нескольких связанных файлов
+- используется многорепозиторный проект, которым управляет monospecs
 
-Используйте его, когда:
-- Большие изменения кода, требующие нескольких коммитов
-- Мультирепозиторийные проекты с скоординированными изменениями
-- Командам, требующим стандартизированных форматов коммитов
-- Разработчики, которые хотят улучшить качество коммитов
+### Сравнение с обычным ручным коммитом
+
+| Характеристика | Обычный ручной коммит | Super Commit |
+|------|-------------|-------------------|
+| **Качество коммита** | Зависит от опыта и привычек, качество неровное | Генерируется по лучшим практикам, качество стабильное |
+| **Скорость коммита** | Нужно тщательно продумывать и подбирать формулировки | Запуск одним нажатием, ИИ анализирует изменения и генерирует сообщение |
+| **Единообразие** | Легко получить разный стиль сообщений | Соблюдается единый формат, стиль остаётся одинаковым |
+| **Работа с несколькими репозиториями** | Нужно коммитить в каждый репозиторий отдельно | Автоматически определяет нужный репозиторий и коммитит в него |
+| **Группировка коммитов** | Вы сами решаете, какие изменения объединить | ИИ интеллектуально анализирует изменения и разумно группирует их |
 
 ### Основные преимущества
 
-| Особенность | Традиционные ручные фиксации | Super Commit |
-|----------|----------------------|------------------|
-| **Обещайте качество** | Зависит от индивидуального опыта | На основе лучших практик, стабильное качество |
-| **Фиксированная скорость** | Требует мысли и организации. | Один клик, мгновенное создание |
-| **Постоянство** | Может варьироваться в зависимости от коммита | Автоматически следует стандартам |
-| **Поддержка нескольких репозиториев** | Требуется ручная координация | Автоматическое распознавание и группировка репо |
-| **Экономия времени** | Может занять значительное время | Экономит 10-60+ секунд на каждый коммит. |
+- **Экономия времени**: не нужно писать сообщение коммита вручную, всё делается одним нажатием
+- **Выше качество**: сообщение строится по контексту изменений и точнее отражает их суть
+- **Единый стиль**: автоматически соблюдается Conventional Commits, история коммитов остаётся аккуратной
+- **Умная группировка**: ИИ распознаёт связанные изменения и организует их в несколько логичных коммитов
+- **Поддержка нескольких репозиториев**: в проектах, которыми управляет monospecs, изменения автоматически коммитятся в нужные субрепозитории
+- **Прослеживаемость**: автоматически добавляется действующий тег Co-Authored-By; имя и адрес электронной почты можно настроить на уровне проекта или глобально
 
 ## Быстрый старт
 
-### Включить функцию
+### Запуск функции
 
-В настольном приложении HagiCode перейдите к проекту, в котором вы хотите использовать Super Commit, и включите эту функцию.
-
-**Важно**: сначала убедитесь, что ваш проект добавлен в HagiCode.
-
-### Функция триггера
-
-Найдите кнопку «Super Commit» в разделе «Операции Git».
+На вкладке Git в HagiCode найдите кнопку «Супер-коммит» (Super Commit) и нажмите её.
 
 ![Кнопка Super Commit](../../img/screenshots/product/git-super-commit/original.avif)
 
-Эта кнопка обычно расположена на видном месте в разделе «Операции Git», рядом с другими действиями по контролю версий.
+Эта кнопка расположена заметно, в области операций Git, обычно рядом с обычной операцией коммита.
 
-**Важное примечание**: нажатие этой кнопки приведет к автоматическому созданию сообщения о фиксации. Если вам нужно откатить или изменить коммиты, используйте стандартные команды Git.
+**Важно**: Super Commit работает со всеми незакоммиченными изменениями выбранного репозитория (включая проиндексированные и непроиндексированные файлы) и действительно создаёт коммит. Если хотите отменить его, сделайте это средствами Git.
+
+Super Commit работает с репозиторием, который сейчас выбран на вкладке Git.
 
 ### Подтверждение перед запуском
 
-Нажатие кнопки ничего не запускает сразу. Сначала открывается панель подтверждения Super Commit: она показывает, в скольких репозиториях есть изменения, и позволяет проверить параметры этого запуска.
+После нажатия кнопки ничего сразу не выполняется: сначала открывается выдвижная панель «Подтверждение Super Commit», которая показывает количество репозиториев с изменениями и позволяет подтвердить параметры запуска. Если в репозитории нет изменений, Super Commit не запускается, а на вкладке Git появляется сообщение *No changes to commit* (нет изменений для коммита).
 
-![Панель подтверждения Super Commit](../../img/screenshots/guides/super-commit-confirmation/original.avif)
+![Выдвижная панель подтверждения Super Commit](../../img/screenshots/guides/super-commit-confirmation/original.avif)
 
-В панели доступны следующие параметры:
-- **Профиль автора Git**: выберите сохранённую Git-личность; если её ещё нет, сначала создайте её в настройках Git
-- **Стратегия целевой ветки**: остаться на текущей ветке или создать из неё новую (своё имя или имя, сгенерированное ИИ)
-- **Push на удалённый репозиторий после коммита**: необязательно; перед push можно выполнить pull --rebase
-- **Co-Authored-By**: определяет, как указывается соавторство в этом запуске
-- **Agent**: выбирает, какой Agent выполнит этот коммит
-- **Подтвердить и начать обработку / Отмена**: после подтверждения задача продолжается в фоне, панель можно закрыть и продолжать работу
+На панели доступны следующие параметры:
+- **Git Profile** (профиль Git): обязательный параметр. Выберите действующий сохранённый профиль Git: он будет записан в промпт ИИ как автор этого коммита. Если действующих профилей нет, сначала создайте его в [настройках Git](/ru-RU/user-guide/settings#git).
+- **Target branch strategy** (стратегия целевой ветки): продолжить работу в текущей ветке или создать новую на её основе. Новой ветке можно дать введённое вами название (проверяется, свободно ли оно) или поручить ИИ сгенерировать название в формате kebab-case по изменениям.
+- **Push to remote after commit** (отправить в удалённый репозиторий после коммита): необязательно. Для текущей ветки выполняется проверка безопасного fast-forward; для новой ветки предпринимается первая публикация с настройкой upstream-ветки.
+- **Git Pull --rebase Before Push** (выполнить pull --rebase перед push): доступно только при отправке с сохранением текущей ветки.
+- **Signed-off-by** (только для этого запуска): если включено, для этого запуска по выбранному профилю Git формируется стандартная строка Signed-off-by. Значение по умолчанию задаётся в настройках Git, а переключатель здесь влияет только на текущий запуск.
+- **Co-Authored-By**: способ указания соавторства для этого запуска, см. ниже в разделе [Подпись для одного запуска](#подпись-для-одного-запуска).
+- **Execution Assignee** (исполнитель): можно назначить Agent для этого запуска; если не указать, используется запасной исполнитель Super Commit.
+- **Confirm and Start Processing** (подтвердить и начать обработку): после подтверждения задача продолжает выполняться в фоне, и можно закрыть панель и продолжить работу.
 
-При первом использовании проверьте охват репозиториев и стратегию веток, прежде чем начинать.
+При первом использовании рекомендуем сначала проверить область репозиториев, целевую ветку и параметры отправки и только потом начинать обработку.
 
-### Посмотреть результаты
+### Просмотр результата
 
-После того, как AI завершит обработку, вы увидите уведомление об успехе.
+После подтверждения задача выполняется в фоне. По завершении HagiCode сообщит вам, что коммит уже выполнен. Полоса наверху вкладки Git показывает ход проверки репозиториев и запуска задачи.
 
-Сообщения о фиксации созданы и готовы. При необходимости вы можете просмотреть их перед завершением.
+**Внимание**: Super Commit сам выполняет команду коммита Git, вам не нужно вручную запускать `git commit`. Чтобы посмотреть результат, можно:
 
-## Подробности функции
+1. Открыть историю коммитов на вкладке Git
+2. Выполнить `git log` в терминале и посмотреть подробности коммитов
+3. Выполнить `git show <commit-hash>` и посмотреть полное содержимое отдельного коммита
+
+## Подробное описание функции
 
 ### Логика анализа ИИ
 
-Super Commit анализирует изменения вашего кода с помощью следующего процесса:
+Super Commit анализирует изменения в вашем коде в несколько шагов:
 
-#### 1. Прочтите изменения в рабочей области
+1. **Чтение изменений в рабочей области**: система собирает все изменённые, добавленные и удалённые файлы
+2. **Анализ содержимого файлов**: ИИ подробно разбирает изменения в каждом файле
+3. **Определение связей между изменениями**: по содержимому изменений и путям к файлам определяет, какие из них стоит объединить
+4. **Формирование структуры коммитов**: группирует изменения в несколько логических коммитов, каждый из которых отвечает за отдельную функцию или исправление
+5. **Написание сообщений коммитов**: для каждого коммита создаёт описательное сообщение по правилам Conventional Commits
 
-Система собирает все измененные, вновь добавленные и удаленные файлы в текущей рабочей области.
+### Формат сообщения коммита
 
-#### 2. Анализ содержимого файла
-
-ИИ глубоко анализирует содержимое измененных файлов, чтобы понять:
-- Функциональные изменения реализованы
-- Исправлены ошибки
-- Используемые шаблоны рефакторинга
-- Зависимости добавлены или удалены
-
-#### 3. Определите ассоциации изменений
-
-ИИ разумно определяет, какие изменения следует сгруппировать:
-- Изменения внешнего и внутреннего интерфейса для одной и той же функции
-- Связанные изменения файла конфигурации
-- Тестируйте обновления вместе с изменениями реализации
-
-#### 4. Создайте структуру фиксации
-
-ИИ генерирует структурированную информацию о фиксации в соответствии со спецификацией обычных коммитов:
+ИИ составляет сообщения коммитов по правилам Conventional Commits, в следующем формате:
 
 ```
-&lt;type&gt;(&lt;scope&gt;): &lt;subject&gt;
-  &lt;body&gt;
-    &lt;footer&gt;
+<type>(<scope>): <subject>
+
+<body>
+
+<footer>
 ```
 
-#### 5. Write Commit Message
+- **type**: тип коммита (например, feat, fix, docs, style, refactor, test, chore)
+- **scope**: затрагиваемая область (необязательно)
+- **subject**: краткое описание изменения
+- **body**: подробное описание изменений (необязательно)
+- **footer**: описание критических изменений или связанные issues (необязательно)
 
-Each change is transformed into a clear, descriptive commit message.
-
-### Commit Format Specification
-
-AI-generated commit messages follow the Conventional Commits format:
-
+Пример:
 ```
-&lt;тип&gt;(&lt;область&gt;): &lt;субъект&gt;
-  &lt;тело&gt;
-    &lt;нижний колонтитул&gt;
-```
+feat(auth): add user login functionality
 
-**type**: Commit type (required)
-- `feat`: New feature
-- `fix`: Bug fix
-- `docs`: Documentation changes
-- `style`: Code style changes (formatting, no code change)
-- `refactor`: Code refactoring
-- `test`: Adding or updating tests
-- `chore`: Build process or auxiliary tool changes
-- `perf`: Performance improvements
+Implemented OAuth2 authentication with Google and GitHub providers.
+The login component now supports:
+- Google OAuth integration
+- GitHub OAuth integration
+- Session management with JWT tokens
 
-**scope**: Scope of the change (optional)
-- Indicates which part of the project is affected
-- Format: `module/name` or `category/name`
-
-**subject**: Short description of the change (required)
-- Imperative mood
-- Max 50 characters
-- Use present tense: "Add" not "Added"
-
-**body**: Detailed description (optional)
-- What was changed and why
-- Can use multiple paragraphs
-- Max 100 characters for first line, 72 for subsequent lines
-
-**footer**: References to related issues (optional)
-- `Closes #123`
-- `BREAKING CHANGE: ...`
-- `Co-Authored-By: &commat;anthropic.com>`
-
-### Example Output
-
-```
-feat(auth): добавить функцию входа пользователя в систему
-Реализована аутентификация OAuth2 с поставщиками Google и GitHub.
-
-Компонент входа в систему теперь поддерживает:
-- Интеграция Google OAuth
-- Интеграция GitHub OAuth
-- Управление сеансами с помощью токенов JWT
-
-Соавтор: Клод Опус 4.6 &lt;noreply@anthropic.com&gt;
+Co-Authored-By: HagiCode <noreply@hagicode.com>
 ```
 
-## Comparison with Traditional Manual Commits
+### Поддержка субрепозиториев
 
-### Manual Commits
+В проектах, которыми управляет monospecs, Super Commit умеет:
 
-Traditional Git commits rely on:
-- Developer's experience and mood
-- Individual writing habits
-- Time constraints affecting quality
-- Inconsistent formatting across team
+1. **Читать .hagicode/monospecs.yaml**: автоматически определяет все субрепозитории проекта по их конфигурации
+2. **Сопоставлять пути файлов**: относит каждый изменённый файл к соответствующему субрепозиторию
+3. **Умно группировать**: группирует изменения по субрепозиториям, так что каждый коммит содержит изменения только одного репозитория
+4. **Коммитить отдельно**: создаёт самостоятельный коммит в каждом субрепозитории, сохраняя независимость их историй
 
-### Super Commit
+Например, ваши изменения затрагивают два субрепозитория, `repos/frontend` и `repos/backend`. ИИ:
 
-Super Commit provides:
-- **Standardized format**: Always follows Conventional Commits specification
-- **Intelligent analysis**: Understands code context and relationships
-- **Quality consistency**: Maintains professional tone and accuracy
-- **Time efficiency**: Reduces commit writing time from 5-30 minutes to seconds
+- проанализирует изменения во фронтенде и создаст один коммит в `repos/frontend`
+- проанализирует изменения в бэкенде и создаст один коммит в `repos/backend`
+- проследит, чтобы сообщения коммитов в обоих репозиториях точно отражали изменения каждого из них
 
-### When to Use Each
+### Push и Pull --rebase
 
-**Use Super Commit When:**
-- Large batch changes (multiple files, complex features)
-- Coordinated changes across multiple repositories
-- Need for high-quality, consistent commit messages
-- Team projects with multiple contributors
+С помощью переключателя **Push to remote after commit** в панели подтверждения вы решаете, отправлять ли изменения после коммита:
 
-**Use Manual Commits When:**
-- Small, focused changes (single file, simple bug fix)
-- Personal projects with full control over commit quality
-- When you have time to craft thoughtful, personalized messages
+- **Текущая ветка**: перед отправкой выполняется проверка fast-forward. Если удалённая ветка уже ушла вперёд, проверка не пройдёт и отправка не выполнится.
+- **Новая ветка**: выполняется первая публикация с настройкой upstream-ветки.
+- **Git Pull --rebase Before Push**: перед отправкой текущая ветка перебазируется на upstream-ветку; доступно только при одновременно включённых «отправке» и «сохранении текущей ветки».
 
-## Multi-Repository Support
+Кнопки **Push**, **Pull** и **Rebase Upstream** на вкладке Git тоже позволяют выполнить эти операции по отдельности. Перед перебазированием рабочая область должна быть чистой; если возникает конфликт, HagiCode прерывает rebase и восстанавливает репозиторий.
 
-### monospecs Integration
+### Подпись для одного запуска
 
-When managing monospecs-based multi-repository projects, Super Commit provides enhanced capabilities:
+Super Commit добавляет к каждому созданному коммиту тег `Co-Authored-By`. Выбор **Co-Authored-By** в панели подтверждения позволяет временно задать способ подписи для текущего запуска:
 
-#### Read monospecs.yaml
+| Способ | Эффект |
+| --- | --- |
+| **Default** (по умолчанию) | Используется подпись по умолчанию из настроек; правила её определения см. ниже. |
+| **Custom** (пользовательский) | В этом запуске используются указанные вами имя и адрес электронной почты; конфигурация не меняется. |
+| **None** (нет) | Коммиты этого запуска создаются без тега `Co-Authored-By`. |
 
-AI automatically reads the `monospecs.yaml` configuration to:
-- Identify all configured sub-repositories
-- Match file paths to corresponding repositories
-- Access display names and icons for UI rendering
+Чтобы изменить Co-Authored-By для отдельного запуска, нужно включить Turbo Engine DLC; без него этот параметр недоступен для редактирования.
 
-#### Match File Changes
+### Тег Co-Authored-By
 
-AI intelligently matches each changed file to the correct sub-repository:
-- Analyzes file path in project structure
-- Matches against monospecs repository configurations
-- Groups related changes together for logical commits
+Super Commit добавляет к каждому созданному коммиту действующий тег `Co-Authored-By`. Интерактивный коммит Git и промпт архивации OpenSpec v1 используют те же правила определения, поэтому команде достаточно поддерживать одну общую конфигурацию.
 
-#### Separate Commits
+Приоритет определения фиксирован:
 
-Each sub-repository receives independent commits:
-- Frontend changes committed to `repos/frontend`
-- Backend changes committed to `repos/backend`
-- Maintains independent git history and version control
+1. **Конфигурация уровня проекта**: локальная конфигурация Git текущего репозитория (`git config --local`)
+2. **Конфигурация глобального уровня**: глобальная конфигурация Git текущего пользователя (`git config --global`)
+3. **Встроенное значение по умолчанию**: `Hagicode <noreply@hagicode.com>`
 
-### Co-Authored-By Footer
+Если на каком-то уровне отсутствует `name` или `email` либо адрес электронной почты имеет неверный формат, система сразу переходит к следующему уровню и не создаёт некорректный trailer.
 
-Super Commit appends the currently effective `Co-Authored-By` trailer to every generated commit. Interactive Git commits and the OpenSpec v1 archive prompt reuse the same resolution rules, so teams only need to maintain one convention.
+Формат по умолчанию:
 
-The precedence order is fixed:
-
-1. **Project-level config**: local Git config in the current repository (`git config --local`)
-2. **Global config**: user-level Git config (`git config --global`)
-3. **Built-in default**: `HagiCode &lt;noreply@hagicode.com&gt;`
-
-If a layer is missing `name`, missing `email`, or contains an invalid email address, HagiCode skips that layer and falls back to the next one instead of emitting a malformed trailer.
-
-Default output:
-
-```text
-Соавтор: HagiCode &lt;noreply@hagicode.com&gt;
+```
+Co-Authored-By: HagiCode <noreply@hagicode.com>
 ```
 
-Repository override example:
+Если вы хотите переопределить подпись по умолчанию для текущего репозитория, выполните в корне репозитория:
 
 ```bash
-git config --local coAuthoredBy.name «Платформенный бот»
+git config --local coAuthoredBy.name "Platform Bot"
 git config --local coAuthoredBy.email "platform-bot@example.com"
 ```
 
-Global fallback example:
+Если хотите задать единое значение по умолчанию для всех репозиториев, выполните:
 
 ```bash
-git config --global coAuthoredBy.name "HagiCode"
+git config --global coAuthoredBy.name "Hagicode"
 git config --global coAuthoredBy.email "noreply@hagicode.com"
 ```
 
-With the local override above, the trailer becomes:
+После применения конфигурации trailer будет выглядеть так:
 
 ```text
-Соавтор: Platform Bot <platform-bot@example.com>
+Co-Authored-By: Platform Bot <platform-bot@example.com>
 ```
 
-Operational details:
-- If the commit message already contains the same resolved trailer, HagiCode does not append a duplicate.
-- If the message already contains a different `Co-Authored-By` line, HagiCode keeps that line and still appends the resolved AI trailer.
-- Teams should treat repository-level config as the canonical rule and keep global config as a personal fallback.
+Этот тег нужен для того, чтобы:
+- **явно указать участников**: ясно отмечено, что в коммите участвовал ИИ;
+- **соблюдать правила**: соответствие стандарту Git для указания соавторов при совместной работе;
+- **отслеживать версии**: упрощает отслеживание версий содержимого, созданного ИИ;
+- **пояснить авторство**: в некоторых open source проектах этот тег помогает выполнить требования к заявлению о вкладе.
 
-### Advantages for Multi-Repo Projects
+Дополнительно:
+- если в сообщении коммита уже есть тот же `Co-Authored-By`, который определён сейчас, система не добавляет его повторно;
+- если в сообщении уже есть `Co-Authored-By` других соавторов, подпись ИИ всё равно будет добавлена;
+- рекомендуем сначала договориться о подписи на уровне репозитория и только затем использовать глобальную конфигурацию как запасной вариант, чтобы в одном репозитории не действовали конфликтующие правила.
 
-**Traceability**: Clear history of which repository received which changes
-**Coordination**: Changes across multiple repos can be committed simultaneously or sequentially
-**Consistency**: Uniform commit format across all repositories
-**Efficiency**: Reduced coordination overhead for changes spanning multiple repositories
+### Завершающая строка Signed-off-by
 
-## Usage Guidelines
+Переключатель **Signed-off-by** в панели подтверждения добавляет к коммиту этого запуска стандартную строку `Signed-off-by` Git; данные для неё берутся из выбранного профиля Git. Он не зависит от `Co-Authored-By`, и обе строки могут присутствовать в одном сообщении коммита.
 
-### Best Practices
+### Запуск в Vault
 
-For optimal Super Commit results:
+В интерфейсе управления Vault в меню действий Vault тоже есть **Super Commit**. Оно создаёт для этого Vault сессию, заголовок которой начинается с `ACC ·`, и выполняет коммит в ней.
 
-**1. Keep Changes Focused**
-- Each commit should address a single feature or fix
-- Avoid bundling unrelated changes in one commit
-- Make incremental progress with meaningful commit messages
+### Командная строка: hagi commit
 
-**2. Clear Code Comments**
-- Add comments in complex code to help AI understand intent
-- Use descriptive comments for non-obvious implementation details
-- Keep comments updated as code evolves
+Если вы не хотите открывать интерфейс HagiCode или коммиты запускают скрипты и Agent, используйте команду `hagi commit`. Она выполняет ту же работу с Git, что и Super Commit, но не создаёт сессию Super Commit:
 
-**3. Reasonable File Naming**
-- Use clear, descriptive file names
-- Follow project naming conventions
-- Avoid overly generic names that don't convey purpose
+| Команда | Назначение |
+| --- | --- |
+| `hagi commit plan` | Только чтение. Выводит незакоммиченные изменения, предлагаемую группировку, недавний стиль коммитов и сведения о ветке. Не обращается к бэкенду и не меняет репозиторий. |
+| `hagi commit apply --commits <file\|->` | Создаёт коммиты по переданному вызывающей стороной JSON-плану коммитов: проверяет план, при необходимости создаёт ветку, коммитит по группам согласно плану и при необходимости отправляет изменения. Поддерживает `--dry-run` для одной только проверки. |
+| `hagi commit auto` | Одним вызовом ИИ на стороне бэкенда выполняет группировку и составляет сообщения коммитов, затем выполняет те же проверки и операции Git, что и `apply`. Требует, чтобы бэкенд поддерживал интерфейс планов коммитов. |
 
-**4. Timely Committing**
-- Commit frequently as meaningful changes are completed
-- Don't accumulate large batches of uncommitted work
-- Each commit should represent a logical unit of progress
+Результаты `apply` и `auto` выводятся в виде блока результата Super Commit. Если результат — `## Commits Incomplete` (коммиты не завершены), команда завершается с кодом выхода 30. Параметры `--need-push` и `--pull-rebase` команды `apply`, а также `--target-branch-mode` и `--target-branch-name` соответствуют описанным выше параметрам отправки, Pull --rebase и целевой ветки.
 
-**5. Leverage Multi-Repo Intelligence**
-- Let AI group related changes across repositories
-- Use descriptive scopes to indicate affected modules
-- Review AI's suggested groupings before committing
+## Важные замечания
 
-## Usage Restrictions
+### Ограничения
 
-### Limitations
+Функция Super Commit имеет следующие ограничения:
 
-Super Commit has the following usage limitations:
+1. **Зависимость от сети**: для работы нужно подключение к сервису ИИ, поэтому убедитесь, что сеть стабильна
+2. **Размер файлов**: для особенно больших файлов или большого объёма изменений обработка может занять много времени
+3. **Сложная логика**: при крайне сложных изменениях бизнес-логики ИИ может не полностью понять контекст
+4. **Профиль Git**: для начала нужен хотя бы один действующий профиль Git, иначе кнопка подтверждения недоступна
+5. **Состояние репозитория**: Super Commit обрабатывает все незакоммиченные изменения выбранного репозитория, включая проиндексированные и непроиндексированные файлы; группировку определяет ИИ
 
-**1. Network Dependency**
-- Requires active connection to AI service
-- Processing time depends on network conditions
-- Large codebases may take longer to analyze
+### Сценарии, для которых лучше не использовать
 
-**2. File Size Limits**
-- Very large files (>10MB) may exceed processing limits
-- Binary files are not analyzed (only text-based content)
-- Split large changes into smaller commits if needed
+В следующих случаях лучше коммитить вручную, а не использовать функцию ИИ:
 
-**3. Codebase Complexity**
-- Extremely complex code may be difficult to analyze fully
-- Deeply nested or obfuscated code may have reduced accuracy
-- Results are best-effort based on visible code
+1. **Чувствительные изменения**: ключевые изменения, связанные с безопасностью, конфиденциальностью или соответствием требованиям
+2. **Нужно подробное описание**: требуется особенно подробное пояснение к коммиту или связь с несколькими issues
+3. **Срочное исправление**: нужно быстро исправить ошибку и не хочется ждать обработки ИИ
+4. **Код-ревью**: в процессе командного код-ревью может требоваться определённый формат сообщения коммита
+5. **Риск отката**: если не хотите, чтобы ИИ коммитил автоматически, оставьте изменения незакоммиченными, чтобы их можно было откатить
 
-**4. First Use Considerations**
+### Рекомендации по использованию
 
-When using Super Commit for the first time:
-- Start with smaller, safer changes to understand AI behavior
-- Verify generated commits before finalizing
-- Provide clear code comments to improve AI understanding
-- Check that project is properly connected in HagiCode
+Чтобы получить наилучший результат от Super Commit, рекомендуем следующие практики:
 
-## Troubleshooting
+1. **Сохраняйте сфокусированность изменений**: каждый коммит держите связанным и не смешивайте в нём не относящиеся к делу правки
+2. **Понятные комментарии в коде**: добавляйте комментарии к ключевым участкам кода, чтобы помочь ИИ понять ваш замысел
+3. **Разумные имена файлов**: используйте понятные соглашения об именовании файлов, чтобы ИИ мог определить их назначение
+4. **Регулярный review**: периодически проверяйте сообщения коммитов, составленные ИИ, и при необходимости дорабатывайте их
+5. **Сочетание с ручным коммитом**: для важных вех можно писать сообщение коммита вручную
 
-### Feature Not Available
+### Советы для лучшего результата
 
-If you don't see the Super Commit button:
-- Ensure the project is added to HagiCode
-- Refresh the interface
-- Check if this feature is enabled in your version
-- Verify your network connection to AI service
+- **Небольшие пакеты изменений**: используйте функцию ИИ при умеренном объёме изменений; большие объёмы лучше обрабатывать несколькими заходами
+- **Своевременные коммиты**: коммитьте сразу после завершения функциональной единицы, чтобы изменения не накапливались
+- **Описательные имена переменных**: понятные имена переменных и функций помогают ИИ понять назначение кода
+- **Необходимые комментарии**: для сложной бизнес-логики комментарии помогают ИИ лучше её понять
 
-### No Response After Clicking
+## Частые проблемы
 
-If nothing happens after clicking the button:
-- Check for notification dialogs (may be hidden behind other windows)
-- Check browser console for error messages
-- Verify network connectivity
-- Try restarting the application
+### FAQ
 
-### Incorrect Generated Messages
+**Вопрос:** Super Commit изменяет содержимое моих файлов?
 
-If AI generates incorrect commit messages:
-- Manually modify using `git commit --amend`
-- Add more descriptive comments to help AI understand
-- Check code changes are accurately represented
-- Re-trigger the feature after making adjustments
+**Ответ:** Нет. Он читает изменения, генерирует сообщение коммита и создаёт коммит; если включена отправка, он также отправляет изменения в удалённый репозиторий.
 
-### Processing Takes Too Long
+**Вопрос:** Можно ли изменить сообщение коммита, сгенерированное ИИ?
 
-If processing seems to be taking an unusually long time:
-- Check if there are very large files being analyzed
-- Verify network stability
-- Try splitting changes into smaller batches
-- Check if AI service is experiencing high load
+**Ответ:** Можно. После того как ИИ создал коммит, вы можете изменить сообщение с помощью `git commit --amend` или `git rebase`.
 
-### Co-Authored-By Footer Missing
+**Вопрос:** Нужно ли платить за использование Super Commit?
 
-If commits don't include the expected footer:
-- This may indicate AI service is unavailable
-- Check your API token configuration in HagiCode settings
-- Verify network connectivity
-- Check whether the local `coAuthoredBy.name` / `coAuthoredBy.email` config is incomplete and therefore falling back to another layer
-- Consider generating commits manually if issue persists
+**Ответ:** Только для изменения Co-Authored-By в отдельном запуске требуется Turbo Engine DLC. По остальным параметрам ориентируйтесь на подсказки в интерфейсе.
 
----
+**Вопрос:** Что нужно подготовить для первого использования?
 
-**For more information**, refer to the HagiCode documentation or check the monospecs repository for configuration examples.
+**Ответ:** Убедитесь, что проект добавлен в HagiCode, что в [настройках Git](/ru-RU/user-guide/settings#git) создан хотя бы один профиль Git и что в репозитории есть незакоммиченные изменения.
+
+**Вопрос:** Сколько времени занимает обработка большого объёма изменений?
+
+**Ответ:** Время зависит от объёма изменений и состояния сети. Обычно обработка занимает от нескольких секунд до нескольких десятков секунд.
+
+**Вопрос:** Что делать, если сообщение коммита, составленное ИИ, неточно?
+
+**Ответ:** Вы можете исправить его вручную или перед следующим запуском улучшить именование и комментарии в коде, чтобы помочь ИИ лучше понять изменения.
+
+**Вопрос:** Можно ли с помощью Super Commit закоммитить уже проиндексированные файлы?
+
+**Ответ:** Можно. ИИ анализирует и проиндексированные, и непроиндексированные изменения, но перед коммитом полезно проиндексировать нужные файлы, чтобы группировка была точнее.
+
+### Устранение неполадок
+
+**Проблема: после нажатия кнопки ничего не происходит**
+
+- На вкладке Git появляется сообщение *No changes to commit* (нет изменений для коммита): в выбранном репозитории нет незакоммиченных изменений, поэтому Super Commit не запускается.
+- Появляется сообщение *the repository status could not be read* (не удалось прочитать состояние репозитория): проверьте, существует ли путь к репозиторию и является ли он действующим репозиторием Git.
+- Кнопка подтверждения на панели недоступна: создайте или исправьте профиль Git в [настройках Git](/ru-RU/user-guide/settings#git).
+
+**Проблема: обработка занимает слишком много времени**
+
+- Проверьте количество и размер изменённых файлов
+- Убедитесь, что сеть стабильна
+- Задача выполняется в фоне, поэтому можно закрыть панель и продолжить работу; при большом объёме изменений лучше коммитить несколькими партиями
+
+**Проблема: появляется просьба создать профиль Git**
+
+- Создайте хотя бы один профиль Git в [настройках Git](/ru-RU/user-guide/settings#git) и убедитесь, что он не находится в состоянии *Needs attention* (требует внимания).
+
+**Проблема: после коммита не видно тега Co-Authored-By**
+
+- Посмотрите полное сообщение коммита командой `git log --format=full`
+- Убедитесь, что коммит создан функцией ИИ
+- Коммиты, изменённые вручную, этот тег не содержат
+- Если конфигурация уровня проекта некорректна, система автоматически переходит к глобальной конфигурации или подписи по умолчанию
