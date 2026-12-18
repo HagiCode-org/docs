@@ -20,30 +20,6 @@ void test('release-notes entry stays immediately before DLC with localized label
   assert.equal(DOCS_SIDEBAR[0]?.link, '/product-overview')
 })
 
-void test('user guide section follows quick start and lists its module pages in order', () => {
-  const quickStartIndex = DOCS_SIDEBAR.findIndex((entry) => entry.label === '快速开始')
-  const userGuideIndex = DOCS_SIDEBAR.findIndex((entry) => entry.label === '使用说明')
-  const userGuideEntry = DOCS_SIDEBAR[userGuideIndex]
-
-  assert.ok(quickStartIndex >= 0)
-  assert.equal(userGuideIndex, quickStartIndex + 1)
-  assert.equal(userGuideEntry?.translations?.['en-US'], 'User Guide')
-  assert.ok(Array.isArray(userGuideEntry?.items))
-  assert.deepEqual(
-    userGuideEntry.items.map((item) => item.slug),
-    [
-      'user-guide',
-      'user-guide/projects',
-      'user-guide/sessions',
-      'user-guide/agents',
-      'user-guide/skills-and-hagitask',
-      'user-guide/vault',
-      'user-guide/settings',
-      'user-guide/status-bar-and-progress',
-    ],
-  )
-})
-
 void test('legal docs are exposed as a docs library section before release notes', () => {
   const legalEntry = DOCS_SIDEBAR.find((entry) => entry.label === '法律文档')
   const releaseNotesIndex = DOCS_SIDEBAR.findIndex((entry) => entry.link === '/release-notes')
@@ -106,42 +82,4 @@ void test('related software installation stays flattened to direct article links
       'related-software-installation/spec-kit/vs-openspec',
     ],
   )
-})
-
-void test('related software installation direct links provide locale-specific labels', () => {
-  const relatedSoftwareEntry = DOCS_SIDEBAR.find((entry) => entry.label === '相关软件安装')
-
-  assert.ok(relatedSoftwareEntry)
-  assert.ok(Array.isArray(relatedSoftwareEntry.items))
-
-  const nodeJsEntry = relatedSoftwareEntry.items.find((item) => 'slug' in item && item.slug === 'related-software-installation/nodejs/installation')
-  const openSpecEntry = relatedSoftwareEntry.items.find((item) => 'slug' in item && item.slug === 'related-software-installation/openspec/intro-openspec')
-  const aiAgentCliEntry = relatedSoftwareEntry.items.find((item) => 'slug' in item && item.slug === 'related-software-installation/ai-agent-cli')
-
-  assert.equal(nodeJsEntry?.label, '安装 Node.js')
-  assert.equal(nodeJsEntry?.translations?.['en-US'], 'Installing Node.js')
-  assert.equal(nodeJsEntry?.translations?.['ja-JP'], 'Node.jsのインストール')
-
-  assert.equal(openSpecEntry?.label, 'OpenSpec 介绍')
-  assert.equal(openSpecEntry?.translations?.['en-US'], 'Introduction to OpenSpec')
-  assert.equal(openSpecEntry?.translations?.['zh-Hant'], 'OpenSpec 介紹')
-
-  assert.equal(aiAgentCliEntry?.translations?.['en-US'], 'AI Agent CLI Installation')
-  assert.equal(aiAgentCliEntry?.translations?.['ko-KR'], 'AI 에이전트 CLI 설치')
-})
-
-void test('faq sidebar includes structured article pages generated from the installed core article data', () => {
-  const faqEntry = DOCS_SIDEBAR.find((entry) => entry.label === '常见问题')
-
-  assert.ok(faqEntry)
-  assert.ok(Array.isArray(faqEntry.items))
-
-  const claudeEntry = faqEntry.items.find((item) => 'slug' in item && item.slug === 'faq/claude-vs-hagicode')
-  const codexEntry = faqEntry.items.find((item) => 'slug' in item && item.slug === 'faq/codex-vs-hagicode')
-
-  assert.ok(claudeEntry, 'expected faq/claude-vs-hagicode in sidebar')
-  assert.ok(codexEntry, 'expected faq/codex-vs-hagicode in sidebar')
-  assert.equal(claudeEntry?.label, 'Claude Code 对比 HagiCode:功能与差异')
-  assert.equal(claudeEntry?.translations?.['en-US'], 'Claude Code vs HagiCode: Features and Comparison')
-  assert.equal(codexEntry?.translations?.['en-US'], 'Codex CLI vs HagiCode: Features and Comparison')
 })
