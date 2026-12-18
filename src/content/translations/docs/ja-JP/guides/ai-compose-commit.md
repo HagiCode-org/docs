@@ -1,375 +1,322 @@
 ---
-title: Super Commit ガイド
-description: AI を使用して Git コミット メッセージをインテリジェントに生成し、コミットの品質と一貫性を向上させます。
+title: Super Commit の使い方ガイド
+description: Super Commit の適用場面、トリガー方法、確認フロー、利用上の制限を理解し、Git コミットメッセージの一貫性と品質を高めます。
 ---
 
 ## 概要
 
-Super Commit は、現在のコード変更を読み取り、従来のコミット形式でコミット メッセージを生成します。ポイントは簡単です。履歴をより明確に保ちながら、コミットの書き込みに費やす時間を短縮します。
+### Super Commit とは
 
-### Super Commit とは何ですか?
+Super Commit は現在のコード変更を読み取り、Conventional Commits に従ってコミットメッセージを生成します。目的はシンプルです。コミットの作成にかかる時間を減らしつつ、履歴をより分かりやすく保つことです。
 
-Super Commit は変更を分析し、標準化されたコミット メッセージを書き込みます。手動によるコミットの書き込みと引き換えに、より一貫性のある履歴が得られます。
+次のような場面では、優先して利用するとよいでしょう。
+- 大量のコード変更を素早くコミットしたい
+- コミットメッセージを規範的な形式に保ちたい
+- 関連する複数のファイルをまとめてコミットする必要がある
+- monospecs で管理されているマルチリポジトリ構成のプロジェクトを使っている
 
-次の場合に使用します。
-- 複数のコミットを必要とする大規模なコード変更
-- 調整された変更を伴うマルチリポジトリ プロジェクト
-- 標準化されたコミット形式を必要とするチーム
-- コミットの品質を向上させたい開発者
+### 従来の手動コミットとの比較
+
+| 特性 | 従来の手動コミット | Super Commit |
+|------|-------------|-------------------|
+| **コミットの品質** | 個人の経験や習慣に左右され、品質にばらつきが出る | ベストプラクティスに基づいて自動生成され、品質が安定している |
+| **コミットの速度** | 慎重に考え、言葉を選んで組み立てる必要がある | ワンクリックで開始でき、AI が変更を分析して生成する |
+| **一貫性** | スタイルが揃わないことが起こりやすい | 統一された形式に従い、スタイルを一定に保てる |
+| **マルチリポジトリの扱い** | 各リポジトリに個別にコミットする必要がある | 正しいリポジトリを自動で識別してコミットする |
+| **コミットのグループ化** | どの変更をまとめるかを手動で決める | AI が分析し、適切にまとめてコミットする |
 
 ### 主な利点
 
-| 特徴 | 従来の手動コミット | Super Commit |
-|----------|----------------------|------------------|
-| **品質へのこだわり** | 個人の経験による | ベストプラクティスに基づく、一貫した品質 |
-| **コミット速度** | 思考と組織化が必要 | ワンクリックで瞬時に生成 |
-| **一貫性** | コミットごとに異なる場合があります | 自動的に標準に従う |
-| **マルチリポジトリのサポート** | 手動調整が必要 | リポジトリの自動認識とグループ化 |
-| **時間の節約** | かなりの時間がかかる場合があります | コミットごとに 10 ～ 60 秒以上を節約 |
+- **時間の節約**: コミットメッセージを手で書く必要がなく、ワンクリックでコミットが完了します
+- **品質の向上**: コード変更の文脈に基づいて生成されるため、変更内容をより正確に反映します
+- **スタイルの統一**: Conventional Commits の規約に自動で従い、コミット履歴を整然と保ちます
+- **スマートなグループ化**: AI が関連する変更を見分け、適切な複数のコミットに整理します
+- **マルチリポジトリ対応**: monospecs で管理されたプロジェクトでは、変更を正しいサブリポジトリへ自動的にコミットします
+- **追跡可能性**: 現在有効な Co-Authored-By タグを自動で追加し、プロジェクト単位・グローバル単位の設定で名前とメールアドレスをカスタマイズできます
 
 ## クイックスタート
 
-### 機能を有効にする
+### 機能を起動する
 
-HagiCode デスクトップ アプリケーションで、Super Commit を使用するプロジェクトに移動し、この機能を有効にします。
-
-**重要**: 最初にプロジェクトがHagiCodeに追加されていることを確認してください。
-
-### トリガー機能
-
-Git 操作セクションで [Super Commit] ボタンを見つけます。
+HagiCode の Git タブで「超級提交」（Super Commit）ボタンを見つけてクリックします。
 
 ![Super Commit ボタン](../../img/screenshots/product/git-super-commit/original.avif)
 
-このボタンは通常、Git 操作セクションの他のバージョン管理アクションの近くの目立つ場所にあります。
+このボタンは Git 操作エリアの目立つ位置にあり、通常は通常のコミット操作の横に並んでいます。
 
-**重要な注意**: このボタンをクリックすると、コミット メッセージの自動生成がトリガーされます。コミットをロールバックまたは変更する必要がある場合は、標準の Git コマンドを使用します。
+**重要**: Super Commit は、選択したリポジトリ内のコミットされていないすべての変更（ステージ済みと未ステージのファイルの両方を含む）を対象とし、実際にコミットを作成します。取り消したい場合は、Git を使って自分で対応してください。
 
-### 実行前の確認
+Super Commit は Git タブで現在フォーカスされているリポジトリに対して動作します。
 
-ボタンを押してもすぐには実行されません。まず Super Commit の確認ドロワーが開き、変更のあるリポジトリ数が表示され、この実行のオプションを確認できます。
+### 開始前の確認
 
-![Super Commit の確認ドロワー](../../img/screenshots/guides/super-commit-confirmation/original.avif)
+ボタンをクリックしても即座には実行されません。まず「Super Commit 確認」ドロワーが開き、変更のあるリポジトリ数が集計され、今回の実行オプションを確認できます。リポジトリに変更が一切ない場合、Super Commit は起動せず、Git タブに *No changes to commit*（コミット可能な変更がありません）と表示されます。
 
-ドロワーには次のオプションがあります。
-- **Git 作成者プロファイル**: 保存済みの Git ID を選びます。まだない場合は、先に Git 設定で作成します
-- **ターゲットブランチの方針**: 現在のブランチを使い続けるか、現在のブランチから新しいブランチを作成します（任意の名前または AI が生成した名前）
-- **コミット後にリモートへ Push**: 任意です。Push の前に pull --rebase を実行できます
-- **Co-Authored-By**: この実行の署名方法を選びます
-- **Agent**: このコミットを実行する Agent を選びます
-- **確認して処理を開始 / キャンセル**: 確認するとジョブはバックグラウンドで続行され、ドロワーを閉じて作業を続けられます
+![Super Commit 確認ドロワー](../../img/screenshots/guides/super-commit-confirmation/original.avif)
 
-初回は、リポジトリの範囲とブランチの方針を確認してから開始することをお勧めします。
+ドロワーには以下のオプションがあります。
+- **Git Profile**（Git 作成者プロファイル）：必須です。有効な保存済みの Git ID を 1 つ選択します。これは AI のプロンプトに書き込まれ、今回のコミットの作成者として使われます。有効なプロファイルがない場合は、先に [Git 設定](/ja-JP/user-guide/settings#git) で作成してください。
+- **Target branch strategy**（対象ブランチの戦略）：現在のブランチを継続使用するか、現在のブランチを基に新しいブランチを作成するかを選びます。新しいブランチには、入力した名前を使うこともできます（名前が利用可能かどうかはチェックされます）。あるいは、AI に変更内容から kebab-case の名前を生成させることもできます。
+- **Push to remote after commit**（コミット後にリモートへプッシュ）：任意です。現在のブランチではファストフォワードの安全性チェックが行われます。新しいブランチでは初回公開を試み、アップストリームブランチを設定します。
+- **Git Pull --rebase Before Push**（プッシュ前に pull --rebase）：プッシュを行い、かつ現在のブランチを維持する場合にのみ利用できます。
+- **Signed-off-by**（今回の実行のみ）：有効にすると、今回の実行では選択した Git Profile に基づき、Git 標準の Signed-off-by フッターが生成されます。既定値は Git 設定で指定でき、ここでのスイッチは今回の実行にのみ影響します。
+- **Co-Authored-By**：今回の実行における署名の方法です。詳しくは下記の[単一実行の署名](#単一実行の署名)を参照してください。
+- **Execution Assignee**（実行 Agent）：今回の実行に Agent を指定できます。指定しない場合は、Super Commit が現在使用している fallback 実行器を使います。
+- **Confirm and Start Processing**（確認して処理を開始）：確認すると、タスクはバックグラウンドで続行されます。ドロワーを閉じて、別の作業を続けられます。
 
-### 結果を見る
+初めて使うときは、リポジトリの範囲、対象ブランチ、プッシュのオプションを確認してから処理を開始することをおすすめします。
 
-AI が処理を完了すると、成功の通知が表示されます。
+### 結果を確認する
 
-コミットメッセージが生成され、準備が整いました。必要に応じて、最終決定する前にそれらを確認できます。
+確認後、タスクはバックグラウンドで実行されます。完了すると HagiCode から通知が届き、その時点でコミットは実行済みです。Git タブ上部の実行バーに、リポジトリの確認とタスクの開始の進捗が表示されます。
+
+**注意**: Super Commit は Git のコミットコマンドを自動で実行するため、`git commit` を手動で実行する必要はありません。コミットの結果を確認するには、次の方法があります。
+
+1. Git タブで、生成されたコミット履歴を確認する
+2. ターミナルで `git log` を使い、コミットの詳細を確認する
+3. `git show <commit-hash>` で個々のコミットの全内容を確認する
 
 ## 機能の詳細
 
-### AI分析ロジック
+### AI の分析ロジック
 
-Super Commit は、次のプロセスを通じてコードの変更を分析します。
+Super Commit は次の手順でコード変更を分析します。
 
-#### 1. ワークスペースの変更を読み取る
+1. **ワークスペースの変更を読み取る**: 変更、追加、削除されたすべてのファイルを収集します
+2. **ファイルの内容を分析する**: AI が各ファイルの変更内容を深く理解します
+3. **変更の関連性を特定する**: 変更内容とファイルパスに基づき、どの変更をまとめるべきかを特定します
+4. **コミット構造を生成する**: 変更を複数の論理的なコミットにグループ化し、それぞれが独立した機能または修正を表すようにします
+5. **コミットメッセージを書く**: 各コミットに、Conventional Commits 規約に沿った説明的なメッセージを生成します
 
-システムは、現在のワークスペースで変更されたファイル、新しく追加されたファイル、および削除されたファイルをすべて収集します。
+### コミットメッセージの形式
 
-#### 2. ファイルの内容を分析する
-
-AI は変更されたファイルの内容を深く分析して、以下を理解します。
-- 実装された機能変更
-- バグ修正が適用されました
-- 使用されるリファクタリングパターン
-- 依存関係の追加または削除
-
-#### 3. 変更の関連付けを特定する
-
-AI は、どの変更をグループ化する必要があるかをインテリジェントに識別します。
-- 同じ機能のフロントエンドとバックエンドの変更
-- 関連する構成ファイルの変更
-- 実装の変更に伴うテストの更新
-
-#### 4. コミット構造の生成
-
-AI は、従来のコミット仕様に従って構造化されたコミット情報を生成します。
+AI が生成するコミットメッセージは Conventional Commits 規約に従い、次の形式になります。
 
 ```
-&lt;type&gt;(&lt;scope&gt;): &lt;subject&gt;
-  &lt;body&gt;
-    &lt;footer&gt;
+<type>(<scope>): <subject>
+
+<body>
+
+<footer>
 ```
 
-#### 5. Write Commit Message
+- **type**: コミットの種類（feat、fix、docs、style、refactor、test、chore など）
+- **scope**: 影響範囲（任意）
+- **subject**: 変更の簡潔な説明
+- **body**: 変更の詳細な説明（任意）
+- **footer**: 破壊的変更の説明や関連する issue（任意）
 
-Each change is transformed into a clear, descriptive commit message.
-
-### Commit Format Specification
-
-AI-generated commit messages follow the Conventional Commits format:
-
+例：
 ```
-&lt;タイプ&gt;(&lt;スコープ&gt;): &lt;件名&gt;
-  &lt;本文&gt;
-    &lt;フッター&gt;
-```
+feat(auth): add user login functionality
 
-**type**: Commit type (required)
-- `feat`: New feature
-- `fix`: Bug fix
-- `docs`: Documentation changes
-- `style`: Code style changes (formatting, no code change)
-- `refactor`: Code refactoring
-- `test`: Adding or updating tests
-- `chore`: Build process or auxiliary tool changes
-- `perf`: Performance improvements
+Implemented OAuth2 authentication with Google and GitHub providers.
+The login component now supports:
+- Google OAuth integration
+- GitHub OAuth integration
+- Session management with JWT tokens
 
-**scope**: Scope of the change (optional)
-- Indicates which part of the project is affected
-- Format: `module/name` or `category/name`
-
-**subject**: Short description of the change (required)
-- Imperative mood
-- Max 50 characters
-- Use present tense: "Add" not "Added"
-
-**body**: Detailed description (optional)
-- What was changed and why
-- Can use multiple paragraphs
-- Max 100 characters for first line, 72 for subsequent lines
-
-**footer**: References to related issues (optional)
-- `Closes #123`
-- `BREAKING CHANGE: ...`
-- `Co-Authored-By: &commat;anthropic.com>`
-
-### Example Output
-
-```
-feat(auth): ユーザーログイン機能を追加
-Google および GitHub プロバイダーによる OAuth2 認証を実装しました。
-
-ログイン コンポーネントは以下をサポートするようになりました。
-- Google OAuth の統合
-- GitHub OAuth の統合
-- JWTトークンによるセッション管理
-
-共著: Claude Opus 4.6 &lt;noreply@anthropic.com&gt;
+Co-Authored-By: HagiCode <noreply@hagicode.com>
 ```
 
-## Comparison with Traditional Manual Commits
+### サブリポジトリのサポート
 
-### Manual Commits
+monospecs で管理されているプロジェクトでは、Super Commit は次のことを行います。
 
-Traditional Git commits rely on:
-- Developer's experience and mood
-- Individual writing habits
-- Time constraints affecting quality
-- Inconsistent formatting across team
+1. **.hagicode/monospecs.yaml を読み取る**: プロジェクト内のすべてのサブリポジトリの設定を自動で識別します
+2. **ファイルパスを照合する**: 変更された各ファイルを対応するサブリポジトリに割り当てます
+3. **スマートにグループ化する**: サブリポジトリごとに変更をまとめ、各コミットが単一のリポジトリの変更だけを含むようにします
+4. **個別にコミットする**: 各サブリポジトリで独立したコミットを作成し、リポジトリ履歴の独立性を保ちます
 
-### Super Commit
+例えば、変更が `repos/frontend` と `repos/backend` の 2 つのサブリポジトリにまたがる場合、AI は次のように処理します。
 
-Super Commit provides:
-- **Standardized format**: Always follows Conventional Commits specification
-- **Intelligent analysis**: Understands code context and relationships
-- **Quality consistency**: Maintains professional tone and accuracy
-- **Time efficiency**: Reduces commit writing time from 5-30 minutes to seconds
+- フロントエンドの変更を分析し、1 つのコミットを生成して `repos/frontend` にコミットする
+- バックエンドの変更を分析し、1 つのコミットを生成して `repos/backend` にコミットする
+- 両方のリポジトリのコミットメッセージが、それぞれの変更内容を正確に反映していることを確認する
 
-### When to Use Each
+### プッシュと Pull --rebase
 
-**Use Super Commit When:**
-- Large batch changes (multiple files, complex features)
-- Coordinated changes across multiple repositories
-- Need for high-quality, consistent commit messages
-- Team projects with multiple contributors
+確認ドロワーの **Push to remote after commit** は、コミット完了後にプッシュするかどうかを決めます。
 
-**Use Manual Commits When:**
-- Small, focused changes (single file, simple bug fix)
-- Personal projects with full control over commit quality
-- When you have time to craft thoughtful, personalized messages
+- **現在のブランチ**: プッシュ前にファストフォワード（fast-forward）の安全性チェックを行います。リモートのブランチが先行している場合、このチェックは失敗し、プッシュは実行されません。
+- **新しく作成したブランチ**: 初回公開を試み、アップストリームブランチを設定します。
+- **Git Pull --rebase Before Push**: プッシュ前に現在のブランチをアップストリームブランチに rebase します。これは「プッシュ」と「現在のブランチを維持」の両方が有効な場合にのみ利用できます。
 
-## Multi-Repository Support
+Git タブの **Push**、**Pull**、**Rebase Upstream** ボタンでも、これらの操作を単独で実行できます。rebase の前にワークスペースがクリーンである必要があります。競合が発生した場合、HagiCode は rebase を中止し、リポジトリを元の状態に戻します。
 
-### monospecs Integration
+### 単一実行の署名
 
-When managing monospecs-based multi-repository projects, Super Commit provides enhanced capabilities:
+Super Commit は、生成された各コミットに `Co-Authored-By` タグを追加します。確認ドロワーの **Co-Authored-By** オプションでは、今回の実行に限って方式を選択できます。
 
-#### Read monospecs.yaml
+| 方式 | 効果 |
+| --- | --- |
+| **Default**（既定） | 設定の既定の署名を使います。解決ルールは下記を参照してください。 |
+| **Custom**（カスタム） | 今回の実行では、入力した名前とメールアドレスを使います。設定は一切変更されません。 |
+| **None**（なし） | 今回の実行によるコミットには `Co-Authored-By` タグを付けません。 |
 
-AI automatically reads the `monospecs.yaml` configuration to:
-- Identify all configured sub-repositories
-- Match file paths to corresponding repositories
-- Access display names and icons for UI rendering
+単一の実行で Co-Authored-By を変更するには、Turbo Engine DLC の有効化が必要です。有効でない場合、このオプションは編集できません。
 
-#### Match File Changes
+### Co-Authored-By タグ
 
-AI intelligently matches each changed file to the correct sub-repository:
-- Analyzes file path in project structure
-- Matches against monospecs repository configurations
-- Groups related changes together for logical commits
+Super Commit は、生成された各コミットに現在有効な `Co-Authored-By` タグを追加します。対話型の Git コミットおよび OpenSpec v1 アーカイブのpromptも同じ解決ルールを使うため、チームで維持する設定の取り決めは 1 つで済みます。
 
-#### Separate Commits
+解決の優先順位は次のとおり固定です。
 
-Each sub-repository receives independent commits:
-- Frontend changes committed to `repos/frontend`
-- Backend changes committed to `repos/backend`
-- Maintains independent git history and version control
+1. **プロジェクトレベルの設定**: 現在のリポジトリのローカル Git 設定（`git config --local`）
+2. **グローバルレベルの設定**: 現在のユーザーのグローバル Git 設定（`git config --global`）
+3. **組み込みの既定値**: `Hagicode <noreply@hagicode.com>`
 
-### Co-Authored-By Footer
+いずれかの階層で `name` または `email` が欠けている場合、あるいはメールアドレスの形式が無効な場合、システムは次の階層に自動的にフォールバックし、不正な形式のトレーラーは生成しません。
 
-Super Commit appends the currently effective `Co-Authored-By` trailer to every generated commit. Interactive Git commits and the OpenSpec v1 archive prompt reuse the same resolution rules, so teams only need to maintain one convention.
+既定の出力形式は次のとおりです。
 
-The precedence order is fixed:
-
-1. **Project-level config**: local Git config in the current repository (`git config --local`)
-2. **Global config**: user-level Git config (`git config --global`)
-3. **Built-in default**: `HagiCode &lt;noreply@hagicode.com&gt;`
-
-If a layer is missing `name`, missing `email`, or contains an invalid email address, HagiCode skips that layer and falls back to the next one instead of emitting a malformed trailer.
-
-Default output:
-
-```text
-共著者: はぎコード &lt;noreply@hagicode.com&gt;
+```
+Co-Authored-By: HagiCode <noreply@hagicode.com>
 ```
 
-Repository override example:
+リポジトリ単位で既定の署名を上書きしたい場合は、リポジトリのルートディレクトリで次を実行します。
 
 ```bash
-git config --local coAuthoredBy.name "プラットフォーム ボット"
+git config --local coAuthoredBy.name "Platform Bot"
 git config --local coAuthoredBy.email "platform-bot@example.com"
 ```
 
-Global fallback example:
+すべてのリポジトリで統一された既定値を設定したい場合は、次を実行します。
 
 ```bash
-git config --global coAuthoredBy.name "HagiCode"
+git config --global coAuthoredBy.name "Hagicode"
 git config --global coAuthoredBy.email "noreply@hagicode.com"
 ```
 
-With the local override above, the trailer becomes:
+設定が有効になると、生成されるトレーラーは次のようになります。
 
 ```text
-共著者: プラットフォーム ボット <platform-bot@example.com>
+Co-Authored-By: Platform Bot <platform-bot@example.com>
 ```
 
-Operational details:
-- If the commit message already contains the same resolved trailer, HagiCode does not append a duplicate.
-- If the message already contains a different `Co-Authored-By` line, HagiCode keeps that line and still appends the resolved AI trailer.
-- Teams should treat repository-level config as the canonical rule and keep global config as a personal fallback.
+このタグの役割は次のとおりです。
+- **貢献者の明示**: AI がこのコミットに関与したことを明確に示します
+- **規約への準拠**: 複数人での協業における貢献表記に関する Git の標準に沿います
+- **バージョンの追跡**: AI が生成した内容のバージョンを追跡しやすくします
+- **著作権の表示**: 一部のオープンソースプロジェクトでは、このタグが貢献の宣言に関する要件を満たす助けになります
 
-### Advantages for Multi-Repo Projects
+補足：
+- コミットメッセージに、現在解決された同一の `Co-Authored-By` が既に含まれている場合、システムは重複して追加しません
+- メッセージに他の共同作成者の `Co-Authored-By` が既に含まれている場合でも、現在の AI の署名は引き続き追加されます
+- チームでは先にリポジトリ単位の署名を取り決め、個人のグローバル設定は fallback 値として扱うことをおすすめします。同じリポジトリで競合するルールを同時に管理することを避けられます
 
-**Traceability**: Clear history of which repository received which changes
-**Coordination**: Changes across multiple repos can be committed simultaneously or sequentially
-**Consistency**: Uniform commit format across all repositories
-**Efficiency**: Reduced coordination overhead for changes spanning multiple repositories
+### Signed-off-by フッター
 
-## Usage Guidelines
+確認ドロワーの **Signed-off-by** スイッチを有効にすると、今回の実行に Git 標準の `Signed-off-by` フッターが追加されます。内容は選択した Git Profile に由来します。`Co-Authored-By` とは独立しており、同じコミットメッセージに両方が含まれることもあります。
 
-### Best Practices
+### Vault での実行
 
-For optimal Super Commit results:
+Vault の管理画面では、Vault の操作メニューにも **Super Commit** があります。これにより、その Vault 用にタイトルが `ACC ·` で始まるセッションが作成され、そのセッション内でコミットが実行されます。
 
-**1. Keep Changes Focused**
-- Each commit should address a single feature or fix
-- Avoid bundling unrelated changes in one commit
-- Make incremental progress with meaningful commit messages
+### コマンドライン：hagi commit
 
-**2. Clear Code Comments**
-- Add comments in complex code to help AI understand intent
-- Use descriptive comments for non-obvious implementation details
-- Keep comments updated as code evolves
+HagiCode の画面を開きたくない場合や、スクリプトや Agent からコミットを実行する場合は、`hagi commit` コマンドを使えます。Super Commit と同じ Git の処理を行いますが、Super Commit セッションは作成しません：
 
-**3. Reasonable File Naming**
-- Use clear, descriptive file names
-- Follow project naming conventions
-- Avoid overly generic names that don't convey purpose
+| コマンド | 役割 |
+| --- | --- |
+| `hagi commit plan` | 読み取り専用。未コミットの変更、提案されるグループ分け、最近のコミットのスタイル、ブランチ情報を一覧表示します。バックエンドは呼び出さず、リポジトリも変更しません。 |
+| `hagi commit apply --commits <file\|->` | 呼び出し元が指定した JSON のコミット計画に従ってコミットを作成します。計画を検証し、必要に応じてブランチを作成し、計画どおりにグループごとにコミットし、必要であればプッシュします。`--dry-run` を指定すると検証のみを行います。 |
+| `hagi commit auto` | バックエンドへの 1 回の AI 呼び出しでグループ分けとコミットメッセージの作成を行い、その後 `apply` と同じチェックと Git 操作を実行します。バックエンドがコミット計画のインターフェースに対応している必要があります。 |
 
-**4. Timely Committing**
-- Commit frequently as meaningful changes are completed
-- Don't accumulate large batches of uncommitted work
-- Each commit should represent a logical unit of progress
+`apply` と `auto` の結果は、Super Commit の結果ブロックの形式で出力されます。結果が `## Commits Incomplete`（コミット不完全）の場合、終了コードは 30 になります。`apply` の `--need-push` と `--pull-rebase`、および `--target-branch-mode` と `--target-branch-name` は、それぞれ上記のプッシュ、Pull --rebase、対象ブランチのオプションに対応します。
 
-**5. Leverage Multi-Repo Intelligence**
-- Let AI group related changes across repositories
-- Use descriptive scopes to indicate affected modules
-- Review AI's suggested groupings before committing
+## 注意事項
 
-## Usage Restrictions
+### 利用上の制限
 
-### Limitations
+Super Commit には次の制限があります。
 
-Super Commit has the following usage limitations:
+1. **ネットワークへの依存**: AI サービスへの接続が必要です。ネットワーク接続が安定していることを確認してください
+2. **ファイルサイズ**: 特に大きなファイルや大量の変更がある場合、処理に時間がかかることがあります
+3. **複雑なロジック**: 極端に複雑なビジネスロジックの変更では、AI が文脈を完全には理解できない場合があります
+4. **Git Profile**: 開始前に、有効な Git Profile が少なくとも 1 つ必要です。ない場合、確認ボタンは利用できません
+5. **リポジトリの状態**: Super Commit は、ステージ済みと未ステージのファイルを含め、選択したリポジトリのコミットされていないすべての変更を処理します。グループ分けは AI が決定します
 
-**1. Network Dependency**
-- Requires active connection to AI service
-- Processing time depends on network conditions
-- Large codebases may take longer to analyze
+### 不向きな場面
 
-**2. File Size Limits**
-- Very large files (>10MB) may exceed processing limits
-- Binary files are not analyzed (only text-based content)
-- Split large changes into smaller commits if needed
+次のような場合は、AI の機能を使わず手動でコミットすることをおすすめします。
 
-**3. Codebase Complexity**
-- Extremely complex code may be difficult to analyze fully
-- Deeply nested or obfuscated code may have reduced accuracy
-- Results are best-effort based on visible code
+1. **機微な変更**: セキュリティ、プライバシー、またはコンプライアンスに関わる重要な変更
+2. **詳細な説明が必要**: 特に詳細なコミット説明が必要な場合や、複数の issue を関連付ける必要がある場合
+3. **緊急の修正**: 急いでバグを修正する必要があり、AI の処理を待ちたくない場合
+4. **コードレビュー**: チームのコードレビュー手順で、特定のコミットメッセージ形式が求められる場合
+5. **ロールバックのリスク**: AI に自動でコミットさせたくない場合や、ロールバック用に未コミットの変更を残しておく必要がある場合
 
-**4. First Use Considerations**
+### ベストプラクティス
 
-When using Super Commit for the first time:
-- Start with smaller, safer changes to understand AI behavior
-- Verify generated commits before finalizing
-- Provide clear code comments to improve AI understanding
-- Check that project is properly connected in HagiCode
+Super Commit の効果を最大限に得るため、次の方法をおすすめします。
 
-## Troubleshooting
+1. **変更を集中させる**: 1 回のコミットでは、変更の関連性をできるだけ保ち、無関係な変更を混在させないようにします
+2. **分かりやすいコードコメント**: 重要なコードにコメントを付け、AI が意図を理解しやすくします
+3. **適切なファイル命名**: 明確なファイル命名規則を使い、AI がファイルの用途を識別しやすくします
+4. **定期的なレビュー**: AI が生成したコミットメッセージを定期的に確認し、必要に応じて微調整します
+5. **手動コミットとの併用**: 重要なマイルストーンのコミットは、手動でコミットメッセージを書くことも検討してください
 
-### Feature Not Available
+### より良い結果を得るための提案
 
-If you don't see the Super Commit button:
-- Ensure the project is added to HagiCode
-- Refresh the interface
-- Check if this feature is enabled in your version
-- Verify your network connection to AI service
+- **小さな単位でコミットする**: 変更量が適度なときに AI 機能を使うことをおすすめします。大量の変更は複数回に分けて処理してください
+- **こまめにコミットする**: 機能の単位が完成したら速やかにコミットし、変更を溜め込まないようにします
+- **説明的な変数名を使う**: 明確な変数名や関数名は、AI がコードの意図を理解する助けになります
+- **必要なコメントを追加する**: 複雑なビジネスロジックにはコメントを付けると、AI がより正しく理解できます
 
-### No Response After Clicking
+## よくある問題
 
-If nothing happens after clicking the button:
-- Check for notification dialogs (may be hidden behind other windows)
-- Check browser console for error messages
-- Verify network connectivity
-- Try restarting the application
+### FAQ
 
-### Incorrect Generated Messages
+**Q：Super Commit はコードを変更しますか？**
 
-If AI generates incorrect commit messages:
-- Manually modify using `git commit --amend`
-- Add more descriptive comments to help AI understand
-- Check code changes are accurately represented
-- Re-trigger the feature after making adjustments
+A：いいえ、ファイルの内容は変更しません。変更を読み取り、コミットメッセージを生成してコミットを作成します。プッシュを選択している場合は、リモートへのプッシュも行います。
 
-### Processing Takes Too Long
+**Q：生成されたコミットメッセージは変更できますか？**
 
-If processing seems to be taking an unusually long time:
-- Check if there are very large files being analyzed
-- Verify network stability
-- Try splitting changes into smaller batches
-- Check if AI service is experiencing high load
+A：はい。AI がコミットを作成した後も、`git commit --amend` や `git rebase` を使ってコミットメッセージを変更できます。
 
-### Co-Authored-By Footer Missing
+**Q：Super Commit の利用には料金がかかりますか？**
 
-If commits don't include the expected footer:
-- This may indicate AI service is unavailable
-- Check your API token configuration in HagiCode settings
-- Verify network connectivity
-- Check whether the local `coAuthoredBy.name` / `coAuthoredBy.email` config is incomplete and therefore falling back to another layer
-- Consider generating commits manually if issue persists
+A：単一の実行で Co-Authored-By を変更するには Turbo Engine DLC の有効化が必要です。その他のオプションについては、画面上の案内に従ってください。
 
----
+**Q：初めて使うときに必要な準備は何ですか？**
 
-**For more information**, refer to the HagiCode documentation or check the monospecs repository for configuration examples.
+A：プロジェクトを HagiCode に追加済みであることを確認し、[Git 設定](/ja-JP/user-guide/settings#git) で Git Profile を少なくとも 1 つ作成してください。また、リポジトリにコミットされていない変更があることも必要です。
+
+**Q：大量の変更の処理にはどのくらい時間がかかりますか？**
+
+A：処理時間は変更の量とネットワーク状況によって異なります。一般的な変更であれば、数秒から数十秒で完了します。
+
+**Q：AI が生成したコミットメッセージが正確でない場合はどうすればよいですか？**
+
+A：コミットメッセージを手動で修正するか、次回の利用前にコードの命名やコメントを見直し、AI がより正しく理解できるようにしてください。
+
+**Q：ステージ済みのファイルを Super Commit でコミットできますか？**
+
+A：できます。AI はステージ済みと未ステージの両方の変更を分析します。より正確なグループ分けを得るため、コミットの前に関連するファイルをステージしておくことをおすすめします。
+
+### トラブルシューティング
+
+**問題：ボタンをクリックしても反応がない**
+
+- Git タブに *No changes to commit*（コミット可能な変更がありません）と表示される：選択したリポジトリにコミットされていない変更がないため、Super Commit は起動しません。
+- *the repository status could not be read*（リポジトリの状態を読み取れません）と表示される：リポジトリのパスが存在するか確認し、有効な Git リポジトリであることを確かめてください。
+- 確認ドロワーの確認ボタンが利用できない：[Git 設定](/ja-JP/user-guide/settings#git) で Git Profile を作成するか、修復してください。
+
+**問題：処理時間が長すぎる**
+
+- 変更ファイルの数とサイズを確認する
+- ネットワーク接続が安定していることを確認する
+- タスクはバックグラウンドで実行されるため、ドロワーを閉じて作業を続けられます。変更が多い場合は、複数回に分けてコミットすることをおすすめします
+
+**問題：Git Profile の作成を求められる**
+
+- [Git 設定](/ja-JP/user-guide/settings#git) で Git Profile を少なくとも 1 つ作成し、*Needs attention*（要対応）の状態になっていないことを確認してください。
+
+**問題：コミット後に Co-Authored-By タグが見当たらない**
+
+- `git log --format=full` で完全なコミットメッセージを確認する
+- そのコミットが AI 機能によって生成されたものか確認する
+- 手動で変更したコミットにはこのタグは含まれません
+- プロジェクトレベルの設定が無効な場合、システムは自動的にグローバル設定または既定の署名にフォールバックします
