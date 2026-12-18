@@ -167,7 +167,7 @@ function normalizeComparableMarkdown(raw) {
 }
 
 // A page whose body is only imports plus self-closing components that take a `locale` prop
-// (e.g. `<TipsArticle locale="en-US" />`) renders per-locale content at build time, so its
+// (e.g. `<LocaleArticle locale="en-US" />`) renders per-locale content at build time, so its
 // MDX body is identical across locales by design and must not count as an untranslated copy.
 export function isLocaleWrapperBody(raw) {
   const body = stripFrontmatter(raw)

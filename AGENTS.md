@@ -60,8 +60,6 @@ pnpm run test:release-notes
 
 Comparison article data (`*-vs-hagicode`) is not synced; it comes from the installed `@hagicode/hagilight-core` package.
 
-The tips snapshot `src/data/tips.snapshot.json` is committed data. Builds never fetch it from Index; refresh it by hand and commit the result when the tips article should change.
-
 ### Screenshots
 
 ```bash

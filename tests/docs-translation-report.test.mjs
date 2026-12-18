@@ -156,8 +156,8 @@ void test('fail-on-findings exits non-zero when findings remain', async () => {
 
 void test('does not report locale-prop component wrapper pages as duplicates', async () => {
   await withFixture(async (root) => {
-    const importLine = "import TipsArticle from '@/components/TipsArticle.astro';"
-    const bodyByLocale = Object.fromEntries(REQUIRED_DOCS_LOCALES.map((locale) => [locale.code, `${importLine}\n\n<TipsArticle locale="${locale.routeLocale || locale.code}" />`]))
+    const importLine = "import LocaleArticle from '@/components/LocaleArticle.astro';"
+    const bodyByLocale = Object.fromEntries(REQUIRED_DOCS_LOCALES.map((locale) => [locale.code, `${importLine}\n\n<LocaleArticle locale="${locale.routeLocale || locale.code}" />`]))
     await writeCompleteSet(root, 'faq/wrapper.mdx', bodyByLocale)
 
     const report = await generateDocsTranslationReport({
