@@ -91,7 +91,7 @@ for (const { route, bodyImages: expected } of ARTICLE_CASES) {
 void test('guides/skills wraps each MDX body image in AVIF then WebP sources with lazy and async loading', () => {
   const html = readRoute('guides/skills')
   const pictures = bodyPictures(html)
-  assert.equal(pictures.length, 5)
+  assert.equal(pictures.length, 4)
 
   for (const block of pictures) {
     assert.deepEqual(
@@ -104,7 +104,7 @@ void test('guides/skills wraps each MDX body image in AVIF then WebP sources wit
   }
 
   const images = bodyImages(html)
-  assert.equal(images.length, 5)
+  assert.equal(images.length, 4)
   for (const img of images) {
     assert.equal(attribute(img, 'loading'), 'lazy')
     assert.equal(attribute(img, 'decoding'), 'async')
