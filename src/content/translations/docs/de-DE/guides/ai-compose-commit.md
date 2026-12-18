@@ -1,373 +1,322 @@
 ---
-title: Super Commit-Leitfaden
-description: Nutzen Sie KI, um Git-Commit-Nachrichten intelligent zu generieren und so die Commit-Qualität und -Konsistenz zu verbessern.
+title: Super Commit: Nutzungsanleitung
+description: Erfahren Sie, wann sich Super Commit eignet, wie es ausgelöst wird, welcher Bestätigungsablauf gilt und welche Einschränkungen bestehen, damit Git-Commit-Nachrichten einheitlicher und besser werden.
 ---
 
-## Übersicht
+## Überblick
 
-Super Commit liest die aktuellen Codeänderungen und generiert Commit-Nachrichten im herkömmlichen Commits-Format. Der Punkt ist einfach: Verbringen Sie weniger Zeit mit dem Schreiben von Commits und halten Sie gleichzeitig den Verlauf klarer.
+### Was ist Super Commit
 
-### Was ist Super Commit?
+Super Commit liest die aktuellen Codeänderungen und erstellt daraus Commit-Nachrichten nach Conventional Commits. Das Ziel ist einfach: weniger Zeit für das Schreiben von Commits, dafür ein übersichtlicherer Verlauf.
 
-Super Commit analysiert Ihre Änderungen und schreibt dafür standardisierte Commit-Nachrichten. Es tauscht manuelles Commit-Schreiben gegen einen konsistenteren Verlauf ein.
+Diese Szenarien eignen sich besonders dafür:
+- Viele Codeänderungen müssen schnell committet werden
+- Das einheitliche Format der Commit-Nachrichten soll erhalten bleiben
+- Mehrere zusammenhängende Dateien sollen in kombinierten Commits verarbeitet werden
+- Multi-Repository-Projekte, die mit MonoSpecs verwaltet werden
 
-Verwenden Sie es, wenn:
-- Große Codeänderungen, die mehrere Commits erfordern
-- Multi-Repository-Projekte mit koordinierten Änderungen
-- Teams, die standardisierte Commit-Formate benötigen
-- Entwickler, die die Commit-Qualität verbessern möchten
+### Vergleich mit dem manuellen Commit
+
+| Merkmal | Manueller Commit | Super Commit |
+|------|-------------|-------------------|
+| **Commit-Qualität** | Hängt von persönlicher Erfahrung und Gewohnheit ab, die Qualität schwankt | Auf Basis bewährter Praktiken automatisch erzeugt, gleichbleibende Qualität |
+| **Geschwindigkeit** | Erfordert sorgfältiges Nachdenken und Formulieren | Ein Klick startet den Vorgang, die KI analysiert und erstellt die Nachricht |
+| **Konsistenz** | Stilistische Abweichungen treten leicht auf | Folgt einem einheitlichen Format und hält den Stil konsistent |
+| **Verarbeitung mehrerer Repositories** | Jedes Repository muss einzeln committet werden | Erkennt das richtige Repository automatisch und committet dort |
+| **Gruppierung von Commits** | Sie entscheiden manuell, welche Änderungen zusammengehören | Die KI analysiert die Änderungen und gruppiert sie sinnvoll |
 
 ### Hauptvorteile
 
-| Funktion | Traditionelle manuelle Commits | Super Commit |
-|----------|----------------------|------------------|
-| **Qualität garantieren** | Hängt von der individuellen Erfahrung ab | Basierend auf Best Practices, gleichbleibende Qualität |
-| **Commit-Geschwindigkeit** | Erfordert Überlegung und Organisation | Ein Klick, sofortige Generierung |
-| **Konsistenz** | Kann zwischen den Commits variieren | Folgt automatisch den Standards |
-| **Multi-Repo-Unterstützung** | Manuelle Koordination erforderlich | Automatische Repo-Erkennung und -Gruppierung |
-| **Zeitersparnis** | Kann viel Zeit in Anspruch nehmen | Spart 10–60+ Sekunden pro Commit |
+- **Zeitersparnis**: Keine manuell geschriebenen Commit-Nachrichten, ein Klick genügt
+- **Bessere Qualität**: Wird aus dem Kontext der Codeänderungen erzeugt und bildet die Änderungen genauer ab
+- **Einheitlicher Stil**: Folgt automatisch der Conventional-Commits-Spezifikation und hält den Commit-Verlauf übersichtlich
+- **Intelligente Gruppierung**: Die KI erkennt zusammengehörige Änderungen und ordnet sie in sinnvolle Commits
+- **Unterstützung mehrerer Repositories**: In Projekten mit MonoSpecs werden Änderungen automatisch im richtigen Unterrepository committet
+- **Nachvollziehbarkeit**: Hängt automatisch den derzeit gültigen Co-Authored-By-Eintrag an und lässt Name und E-Mail auf Projekt- und globaler Ebene anpassen
 
 ## Schnellstart
 
-### Funktion aktivieren
+### Funktion auslösen
 
-Navigieren Sie in der HagiCode-Desktopanwendung zu dem Projekt, in dem Sie Super Commit verwenden möchten, und aktivieren Sie diese Funktion.
+Finden Sie im Git-Tab von HagiCode die Schaltfläche „Super Commit“ und klicken Sie darauf.
 
-**Wichtig**: Stellen Sie sicher, dass Ihr Projekt zuerst zu HagiCode hinzugefügt wurde.
+![Schaltfläche Super Commit](../../img/screenshots/product/git-super-commit/original.avif)
 
-### Trigger-Funktion
+Diese Schaltfläche befindet sich im Git-Aktionsbereich an gut sichtbarer Stelle, meist neben der üblichen Commit-Aktion.
 
-Suchen Sie die Schaltfläche „Super Commit“ im Abschnitt „Git-Operationen“.
+**Wichtiger Hinweis**: Super Commit betrifft alle nicht committeten Änderungen im ausgewählten Repository (sowohl gestagte als auch ungestagte Dateien) und erstellt tatsächlich einen Commit. Zum Rückgängigmachen verwenden Sie bitte Git selbst.
 
-![Super-Commit-Schaltfläche](../../img/screenshots/product/git-super-commit/original.avif)
-
-Diese Schaltfläche befindet sich normalerweise gut sichtbar im Abschnitt „Git-Operationen“ neben anderen Versionskontrollaktionen.
-
-**Wichtiger Hinweis**: Durch Klicken auf diese Schaltfläche wird die automatische Generierung von Commit-Nachrichten ausgelöst. Wenn Sie Commits zurücksetzen oder ändern müssen, verwenden Sie Standard-Git-Befehle.
+Super Commit wirkt auf das Repository, das im Git-Tab gerade fokussiert ist.
 
 ### Bestätigung vor dem Start
 
-Ein Klick auf die Schaltfläche startet nichts sofort. Zuerst öffnet sich die Super-Commit-Bestätigung, die zusammenfasst, wie viele Repositories Änderungen haben, und in der du die Optionen für diesen Lauf prüfst.
+Nach dem Klick startet der Vorgang nicht sofort. Zuerst öffnet sich die Bestätigungsschublade „Super Commit-Bestätigung“. Sie fasst die Anzahl der Repositories mit Änderungen zusammen und zeigt die Optionen für diesen Lauf zur Bestätigung. Hat ein Repository keine Änderungen, startet Super Commit nicht, und der Git-Tab zeigt *No changes to commit* (keine Änderungen zum Committen) an.
 
-![Super-Commit-Bestätigungs-Drawer](../../img/screenshots/guides/super-commit-confirmation/original.avif)
+![Bestätigungsschublade von Super Commit](../../img/screenshots/guides/super-commit-confirmation/original.avif)
 
-Der Drawer enthält diese Optionen:
-- **Git-Autorenprofil**: Wähle eine gespeicherte Git-Identität; gibt es noch keine, lege zuerst eine in den Git-Einstellungen an
-- **Zielbranch-Strategie**: aktuellen Branch behalten oder daraus einen neuen Branch erstellen (eigener Name oder KI-generierter Name)
-- **Nach dem Commit zum Remote pushen**: optional; vor dem Push kann pull --rebase laufen
-- **Co-Authored-By**: legt fest, wie dieser Lauf ausgewiesen wird
-- **Agent**: wählt, welcher agent diesen Commit ausführt
-- **Bestätigen und Verarbeitung starten / Abbrechen**: Nach der Bestätigung läuft der Auftrag im Hintergrund weiter; du kannst den Drawer schließen und weiterarbeiten
+Die Schublade enthält folgende Optionen:
+- **Git Profile** (Git-Autorenprofil): Pflichtfeld. Wählen Sie ein gültiges, gespeichertes Git-Profil. Es wird in den Prompt der KI geschrieben und dient als Autor dieses Commits. Ohne gültiges Profil müssen Sie es zuerst unter [Git-Einstellungen](/de-DE/user-guide/settings#git) anlegen.
+- **Target branch strategy** (Strategie für den Zielbranch): Entweder bleiben Sie beim aktuellen Branch oder Sie erstellen auf Basis des aktuellen Branches einen neuen. Der neue Branch kann den von Ihnen eingegebenen Namen erhalten (die Verfügbarkeit wird geprüft) oder die KI erzeugt anhand der Änderungen einen Namen im kebab-case.
+- **Push to remote after commit** (nach dem Commit an das Remote pushen): Optional. Beim aktuellen Branch wird eine Fast-Forward-Sicherheitsprüfung durchgeführt. Ein neuer Branch wird beim ersten Veröffentlichen gepusht und mit einem Upstream-Branch verknüpft.
+- **Git Pull --rebase Before Push** (vor dem Push pull --rebase ausführen): Nur verfügbar, wenn gepusht wird und der aktuelle Branch beibehalten wird.
+- **Signed-off-by** (nur für diesen Lauf): Ist die Option aktiviert, erzeugt dieser Lauf gemäß dem gewählten Git-Profil den Git-Standard-Trailer Signed-off-by. Der Standardwert wird in den Git-Einstellungen konfiguriert, der Schalter hier wirkt nur auf diesen Lauf.
+- **Co-Authored-By**: Die Signaturart für diesen Lauf, siehe unten [Signatur bei einzelnen Läufen](#signatur-bei-einzelnen-läufen).
+- **Execution Assignee** (ausführender Agent): Sie können für diesen Lauf einen Agent festlegen. Ohne Angabe wird der aktuelle Ersatz-Executor von Super Commit verwendet.
+- **Confirm and Start Processing** (Bestätigen und Verarbeitung starten): Nach der Bestätigung läuft die Aufgabe im Hintergrund weiter. Sie können die Schublade schließen und weiterarbeiten.
 
-Prüfe bei der ersten Nutzung Repository-Umfang und Branch-Strategie, bevor du startest.
+Prüfen Sie bei der ersten Verwendung zuerst den Repository-Umfang, den Zielbranch und die Push-Optionen, bevor Sie die Verarbeitung starten.
 
-### Ergebnisse anzeigen
+### Ergebnis ansehen
 
-Nachdem AI die Verarbeitung abgeschlossen hat, wird eine Erfolgsmeldung angezeigt.
+Nach der Bestätigung läuft die Aufgabe im Hintergrund. Wenn sie fertig ist, benachrichtigt Sie HagiCode. Dann ist der Commit bereits ausgeführt. Die Laufleiste oben im Git-Tab zeigt den Fortschritt beim Prüfen der Repositories und beim Starten der Aufgabe.
 
-Commit-Nachrichten wurden generiert und sind bereit. Sie können sie bei Bedarf vor der Fertigstellung überprüfen.
+**Hinweis**: Super Commit führt den Git-Commit automatisch aus, Sie müssen keinen `git commit` mehr manuell ausführen. Um das Ergebnis anzusehen, können Sie:
 
-## Funktionsdetails
+1. Im Git-Tab den erzeugten Commit-Verlauf ansehen
+2. Im Terminal mit `git log` die Details der Commits anzeigen
+3. Mit `git show <commit-hash>` den vollständigen Inhalt eines einzelnen Commits anzeigen
 
-### KI-Analyselogik
+## Funktionsweise im Detail
 
-Super Commit analysiert Ihre Codeänderungen durch den folgenden Prozess:
+### Ablauf der KI-Analyse
 
-#### 1. Arbeitsbereichsänderungen lesen
+Super Commit analysiert Ihre Codeänderungen in folgenden Schritten:
 
-Das System sammelt alle geänderten, neu hinzugefügten und gelöschten Dateien im aktuellen Arbeitsbereich.
+1. **Arbeitsbereich auslesen**: Das System sammelt alle geänderten, neu hinzugefügten und gelöschten Dateien
+2. **Dateiinhalte analysieren**: Die KI erfasst die Änderungen in jeder Datei genau
+3. **Zusammenhänge erkennen**: Anhand von Inhalt und Dateipfaden wird ermittelt, welche Änderungen zusammengehören
+4. **Commit-Struktur erzeugen**: Die Änderungen werden in mehrere logische Commits gruppiert, wobei jeder Commit eine eigenständige Funktion oder Korrektur darstellt
+5. **Commit-Nachrichten schreiben**: Für jeden Commit wird eine beschreibende Nachricht nach Conventional Commits erstellt
 
-#### 2. Analysieren Sie den Dateiinhalt
+### Format der Commit-Nachrichten
 
-KI analysiert den Inhalt geänderter Dateien gründlich, um Folgendes zu verstehen:
-- Funktionale Änderungen umgesetzt
-- Fehlerbehebungen angewendet
-- Verwendete Refactoring-Muster
-- Abhängigkeiten hinzugefügt oder entfernt
-
-#### 3. Identifizieren Sie Änderungsassoziationen
-
-KI erkennt auf intelligente Weise, welche Änderungen zusammengefasst werden sollten:
-- Frontend- und Backend-Änderungen für dieselbe Funktion
-- Zugehörige Änderungen an der Konfigurationsdatei
-- Testen Sie Updates neben Implementierungsänderungen
-
-#### 4. Commit-Struktur generieren
-
-KI generiert strukturierte Commit-Informationen gemäß der Spezifikation für konventionelle Commits:
+Die KI erzeugt Commit-Nachrichten nach Conventional Commits im folgenden Format:
 
 ```
-&lt;type&gt;(&lt;scope&gt;): &lt;subject&gt;
-  &lt;body&gt;
-    &lt;footer&gt;
-#### 5. Write Commit Message
+<type>(<scope>): <subject>
 
-Each change is transformed into a clear, descriptive commit message.
+<body>
 
-### Commit Format Specification
-
-AI-generated commit messages follow the Conventional Commits format:
-
-```
-&lt;Typ&gt;(&lt;Bereich&gt;): &lt;Betreff&gt;
-  &lt;Körper&gt;
-    &lt;Fußzeile&gt;
+<footer>
 ```
 
-**type**: Commit type (required)
-- `feat`: New feature
-- `fix`: Bug fix
-- `docs`: Documentation changes
-- `style`: Code style changes (formatting, no code change)
-- `refactor`: Code refactoring
-- `test`: Adding or updating tests
-- `chore`: Build process or auxiliary tool changes
-- `perf`: Performance improvements
+- **type**: Commit-Typ (z. B. feat, fix, docs, style, refactor, test, chore)
+- **scope**: Geltungsbereich (optional)
+- **subject**: kurze Beschreibung der Änderung
+- **body**: ausführliche Erläuterung der Änderung (optional)
+- **footer**: Hinweise zu Breaking Changes oder verknüpften Issues (optional)
 
-**scope**: Scope of the change (optional)
-- Indicates which part of the project is affected
-- Format: `module/name` or `category/name`
-
-**subject**: Short description of the change (required)
-- Imperative mood
-- Max 50 characters
-- Use present tense: "Add" not "Added"
-
-**body**: Detailed description (optional)
-- What was changed and why
-- Can use multiple paragraphs
-- Max 100 characters for first line, 72 for subsequent lines
-
-**footer**: References to related issues (optional)
-- `Closes #123`
-- `BREAKING CHANGE: ...`
-- `Co-Authored-By: &commat;anthropic.com>`
-
-### Example Output
-
+Beispiel:
 ```
-feat(auth): Benutzeranmeldefunktion hinzufügen
-OAuth2-Authentifizierung mit Google- und GitHub-Anbietern implementiert.
+feat(auth): add user login functionality
 
-Die Login-Komponente unterstützt jetzt:
-- Google OAuth-Integration
-- GitHub OAuth-Integration
-- Sitzungsverwaltung mit JWT-Tokens
+Implemented OAuth2 authentication with Google and GitHub providers.
+The login component now supports:
+- Google OAuth integration
+- GitHub OAuth integration
+- Session management with JWT tokens
 
-Mitautor: Claude Opus 4.6 &lt;noreply@anthropic.com&gt;
+Co-Authored-By: HagiCode <noreply@hagicode.com>
 ```
 
-## Comparison with Traditional Manual Commits
+### Unterstützung für Unterrepositories
 
-### Manual Commits
+In Projekten, die mit MonoSpecs verwaltet werden, kann Super Commit:
 
-Traditional Git commits rely on:
-- Developer's experience and mood
-- Individual writing habits
-- Time constraints affecting quality
-- Inconsistent formatting across team
+1. **.hagicode/monospecs.yaml lesen**: Alle Unterrepository-Konfigurationen des Projekts werden automatisch erkannt
+2. **Dateipfade zuordnen**: Jede geänderte Datei wird dem passenden Unterrepository zugeordnet
+3. **Intelligent gruppieren**: Änderungen werden nach Unterrepository gruppiert, sodass jeder Commit nur Änderungen eines einzigen Repositories enthält
+4. **Getrennt committen**: In jedem Unterrepository wird ein eigener Commit erstellt, damit die Historien unabhängig bleiben
 
-### Super Commit
+Betreffen Ihre Änderungen zum Beispiel die Unterrepositories `repos/frontend` und `repos/backend`, geht die KI so vor:
 
-Super Commit provides:
-- **Standardized format**: Always follows Conventional Commits specification
-- **Intelligent analysis**: Understands code context and relationships
-- **Quality consistency**: Maintains professional tone and accuracy
-- **Time efficiency**: Reduces commit writing time from 5-30 minutes to seconds
+- Sie analysiert die Frontend-Änderungen und erstellt einen Commit in `repos/frontend`
+- Sie analysiert die Backend-Änderungen und erstellt einen Commit in `repos/backend`
+- Sie stellt sicher, dass die Commit-Nachrichten beider Repositories die jeweiligen Änderungen genau wiedergeben
 
-### When to Use Each
+### Push und Pull --rebase
 
-**Use Super Commit When:**
-- Large batch changes (multiple files, complex features)
-- Coordinated changes across multiple repositories
-- Need for high-quality, consistent commit messages
-- Team projects with multiple contributors
+Die Option **Push to remote after commit** in der Bestätigungsschublade entscheidet, ob nach dem Commit gepusht wird:
 
-**Use Manual Commits When:**
-- Small, focused changes (single file, simple bug fix)
-- Personal projects with full control over commit quality
-- When you have time to craft thoughtful, personalized messages
+- **Aktueller Branch**: Vor dem Push erfolgt eine Fast-Forward-Sicherheitsprüfung. Ist der Remote-Branch bereits weiter, schlägt die Prüfung fehl und es wird nicht gepusht.
+- **Neu erstellter Branch**: Es wird versucht, ihn erstmals zu veröffentlichen und einen Upstream-Branch festzulegen.
+- **Git Pull --rebase Before Push**: Vor dem Push wird der aktuelle Branch auf den Upstream-Branch rebased. Diese Option ist nur verfügbar, wenn Push und das Beibehalten des aktuellen Branches gleichzeitig aktiviert sind.
 
-## Multi-Repository Support
+Die Schaltflächen **Push**, **Pull** und **Rebase Upstream** im Git-Tab führen diese Aktionen auch einzeln aus. Vor einem Rebase muss das Arbeitsverzeichnis sauber sein. Kommt es zu Konflikten, bricht HagiCode den Rebase ab und stellt das Repository wieder her.
 
-### monospecs Integration
+### Signatur bei einzelnen Läufen
 
-When managing monospecs-based multi-repository projects, Super Commit provides enhanced capabilities:
+Super Commit hängt an jeden erzeugten Commit einen `Co-Authored-By`-Trailer an. Über die Option **Co-Authored-By** in der Bestätigungsschublade können Sie die Art für diesen Lauf vorübergehend wählen:
 
-#### Read monospecs.yaml
+| Art | Wirkung |
+| --- | --- |
+| **Default** (Standard) | Verwendet die Standardsignatur aus den Einstellungen, siehe die Auflösungsregeln unten. |
+| **Custom** (benutzerdefiniert) | Dieser Lauf verwendet den von Ihnen eingetragenen Namen und die E-Mail-Adresse, ohne Konfigurationen zu ändern. |
+| **None** (keine) | Die Commits dieses Laufs erhalten keinen `Co-Authored-By`-Trailer. |
 
-AI automatically reads the `monospecs.yaml` configuration to:
-- Identify all configured sub-repositories
-- Match file paths to corresponding repositories
-- Access display names and icons for UI rendering
+Das Ändern von Co-Authored-By in einem einzelnen Lauf erfordert die Aktivierung des Turbo Engine DLC. Ist sie nicht aktiviert, ist die Option nicht bearbeitbar.
 
-#### Match File Changes
+### Co-Authored-By-Trailer
 
-AI intelligently matches each changed file to the correct sub-repository:
-- Analyzes file path in project structure
-- Matches against monospecs repository configurations
-- Groups related changes together for logical commits
+Super Commit hängt an jeden erzeugten Commit den aktuell gültigen `Co-Authored-By`-Trailer an. Interaktive Git-Commits und die OpenSpec-v1-Archivierungs-Prompts verwenden dieselben Auflösungsregeln, sodass ein Team nur eine Konfigurationskonvention pflegen muss.
 
-#### Separate Commits
+Die Prioritätsreihenfolge ist fest:
 
-Each sub-repository receives independent commits:
-- Frontend changes committed to `repos/frontend`
-- Backend changes committed to `repos/backend`
-- Maintains independent git history and version control
+1. **Projektebene**: Die lokale Git-Konfiguration des aktuellen Repositorys (`git config --local`)
+2. **Globale Ebene**: Die globale Git-Konfiguration des aktuellen Benutzers (`git config --global`)
+3. **Eingebauter Standardwert**: `Hagicode <noreply@hagicode.com>`
 
-### Co-Authored-By Footer
+Fehlt auf einer Ebene `name` oder `email`, oder ist die E-Mail-Adresse ungültig, greift das System direkt auf die nächste Ebene zurück und erzeugt keinen fehlerhaften Trailer.
 
-Super Commit appends the currently effective `Co-Authored-By` trailer to every generated commit. Interactive Git commits and the OpenSpec v1 archive prompt reuse the same resolution rules, so teams only need to maintain one convention.
+Das Standardausgabeformat lautet:
 
-The precedence order is fixed:
-
-1. **Project-level config**: local Git config in the current repository (`git config --local`)
-2. **Global config**: user-level Git config (`git config --global`)
-3. **Built-in default**: `HagiCode &lt;noreply@hagicode.com&gt;`
-
-If a layer is missing `name`, missing `email`, or contains an invalid email address, HagiCode skips that layer and falls back to the next one instead of emitting a malformed trailer.
-
-Default output:
-
-```text
-Mitautor: HagiCode &lt;noreply@hagicode.com&gt;
+```
+Co-Authored-By: HagiCode <noreply@hagicode.com>
 ```
 
-Repository override example:
+Um die Standardsignatur für das aktuelle Repository zu überschreiben, führen Sie im Wurzelverzeichnis des Repositorys aus:
 
 ```bash
-git config --local coAuthoredBy.name „Platform Bot“
-git config --local coAuthoredBy.email „platform-bot@example.com“
+git config --local coAuthoredBy.name "Platform Bot"
+git config --local coAuthoredBy.email "platform-bot@example.com"
 ```
 
-Global fallback example:
+Um für alle Repositories einen einheitlichen Standardwert festzulegen, führen Sie aus:
 
 ```bash
-git config --global coAuthoredBy.name „HagiCode“
-git config --global coAuthoredBy.email „noreply@hagicode.com“
+git config --global coAuthoredBy.name "Hagicode"
+git config --global coAuthoredBy.email "noreply@hagicode.com"
 ```
 
-With the local override above, the trailer becomes:
+Nach der Konfiguration sieht der erzeugte Trailer so aus:
 
 ```text
-Mitautor: Platform Bot <platform-bot@example.com>
+Co-Authored-By: Platform Bot <platform-bot@example.com>
 ```
 
-Operational details:
-- If the commit message already contains the same resolved trailer, HagiCode does not append a duplicate.
-- If the message already contains a different `Co-Authored-By` line, HagiCode keeps that line and still appends the resolved AI trailer.
-- Teams should treat repository-level config as the canonical rule and keep global config as a personal fallback.
+Die Funktion dieses Trailers umfasst:
+- **Beitragende kenntlich machen**: Klar kennzeichnen, dass die KI an diesem Commit mitgewirkt hat
+- **Konventionen einhalten**: Entspricht dem Git-Standard zur Kennzeichnung von Beiträgen bei Zusammenarbeit mehrerer Personen
+- **Versionsnachverfolgung**: Erleichtert das Nachverfolgen der Versionen KI-erzeugter Inhalte
+- **Urheberrechtshinweis**: In manchen Open-Source-Projekten hilft dieser Trailer, Anforderungen an Beitragserklärungen zu erfüllen
 
-### Advantages for Multi-Repo Projects
+Ergänzende Hinweise:
+- Ist der aufgelöste `Co-Authored-By`-Eintrag bereits in der Commit-Nachricht enthalten, wird er nicht erneut angehängt
+- Enthält die Nachricht bereits `Co-Authored-By`-Einträge anderer Mitwirkender, wird die KI-Signatur trotzdem angehängt
+- Es empfiehlt sich, im Team zuerst eine Signatur auf Repository-Ebene zu vereinbaren und die persönliche globale Konfiguration nur als Fallback zu nutzen, damit im selben Repository keine widersprüchlichen Regeln gepflegt werden
 
-**Traceability**: Clear history of which repository received which changes
-**Coordination**: Changes across multiple repos can be committed simultaneously or sequentially
-**Consistency**: Uniform commit format across all repositories
-**Efficiency**: Reduced coordination overhead for changes spanning multiple repositories
+### Signed-off-by-Fußzeile
 
-## Usage Guidelines
+Der Schalter **Signed-off-by** in der Bestätigungsschublade fügt für diesen Lauf den Git-Standard-Trailer `Signed-off-by` mit den Angaben aus dem gewählten Git-Profil hinzu. Er ist unabhängig von `Co-Authored-By`, beide können in derselben Commit-Nachricht stehen.
 
-### Best Practices
+### Ausführung im Vault
 
-For optimal Super Commit results:
+In der Vault-Verwaltungsoberfläche bietet das Vault-Aktionsmenü ebenfalls **Super Commit**. Dafür wird eine Sitzung angelegt, deren Titel mit `ACC ·` beginnt, und der Commit wird darin ausgeführt.
 
-**1. Keep Changes Focused**
-- Each commit should address a single feature or fix
-- Avoid bundling unrelated changes in one commit
-- Make incremental progress with meaningful commit messages
+### Kommandozeile: hagi commit
 
-**2. Clear Code Comments**
-- Add comments in complex code to help AI understand intent
-- Use descriptive comments for non-obvious implementation details
-- Keep comments updated as code evolves
+Wenn Sie die HagiCode-Oberfläche nicht öffnen möchten oder Skripte bzw. Agents das Committen übernehmen, verwenden Sie den Befehl `hagi commit`. Er führt dieselbe Git-Arbeit wie Super Commit aus, legt aber keine Super-Commit-Sitzung an:
 
-**3. Reasonable File Naming**
-- Use clear, descriptive file names
-- Follow project naming conventions
-- Avoid overly generic names that don't convey purpose
+| Befehl | Wirkung |
+| --- | --- |
+| `hagi commit plan` | Nur lesend. Listet die nicht committeten Änderungen, vorgeschlagene Gruppierungen, den jüngsten Commit-Stil und Branch-Informationen auf. Ruft kein Backend auf und verändert das Repository nicht. |
+| `hagi commit apply --commits <file\|->` | Erstellt Commits aus einem vom Aufrufer gelieferten JSON-Commit-Plan: prüft den Plan, legt bei Bedarf Branches an, committet gruppenweise gemäß Plan und pusht bei Bedarf. Mit `--dry-run` wird nur geprüft. |
+| `hagi commit auto` | Gruppierung und Verfassen der Commit-Nachrichten übernimmt ein einzelner KI-Aufruf im Backend. Danach laufen dieselben Prüfungen und Git-Operationen wie bei `apply`. Erfordert Backend-Unterstützung für die Commit-Plan-Schnittstelle. |
 
-**4. Timely Committing**
-- Commit frequently as meaningful changes are completed
-- Don't accumulate large batches of uncommitted work
-- Each commit should represent a logical unit of progress
+Das Ergebnis von `apply` und `auto` wird als Ergebnisblock von Super Commit ausgegeben. Lautet das Ergebnis `## Commits Incomplete` (Commits unvollständig), ist der Exit-Code 30. Bei `apply` entsprechen `--need-push` und `--pull-rebase` sowie `--target-branch-mode` und `--target-branch-name` den oben beschriebenen Optionen für Push, Pull --rebase und Zielbranch.
 
-**5. Leverage Multi-Repo Intelligence**
-- Let AI group related changes across repositories
-- Use descriptive scopes to indicate affected modules
-- Review AI's suggested groupings before committing
+## Hinweise
 
-## Usage Restrictions
+### Einschränkungen
 
-### Limitations
+Super Commit hat folgende Einschränkungen:
 
-Super Commit has the following usage limitations:
+1. **Netzwerkabhängigkeit**: Für die Nutzung ist eine Verbindung zu einem KI-Dienst nötig, sorgen Sie also für eine stabile Netzwerkverbindung
+2. **Dateigröße**: Bei sehr großen Dateien oder umfangreichen Änderungen kann die Verarbeitung länger dauern
+3. **Komplexe Logik**: Bei äußerst komplexen fachlichen Änderungen erfasst die KI den Kontext möglicherweise nicht vollständig
+4. **Git Profile**: Vor dem Start ist mindestens ein gültiges Git-Profil nötig, sonst ist die Bestätigungsschaltfläche nicht verfügbar
+5. **Repository-Status**: Super Commit verarbeitet alle nicht committeten Änderungen im ausgewählten Repository, einschließlich gestagter und ungestagter Dateien. Die Gruppierung legt die KI fest.
 
-**1. Network Dependency**
-- Requires active connection to AI service
-- Processing time depends on network conditions
-- Large codebases may take longer to analyze
+### Nicht geeignete Szenarien
 
-**2. File Size Limits**
-- Very large files (>10MB) may exceed processing limits
-- Binary files are not analyzed (only text-based content)
-- Split large changes into smaller commits if needed
+In folgenden Fällen empfiehlt sich ein manueller Commit statt der KI-Funktion:
 
-**3. Codebase Complexity**
-- Extremely complex code may be difficult to analyze fully
-- Deeply nested or obfuscated code may have reduced accuracy
-- Results are best-effort based on visible code
+1. **Sensible Änderungen**: Kritische Änderungen mit Bezug zu Sicherheit, Datenschutz oder Compliance
+2. **Ausführliche Erläuterung nötig**: Wenn besonders detaillierte Commit-Beschreibungen erforderlich sind oder mehrere Issues verknüpft werden müssen
+3. **Dringende Korrekturen**: Wenn ein Bug schnell behoben werden muss und man nicht auf die KI warten möchte
+4. **Code-Review**: Im Team-Review-Prozess kann ein bestimmtes Commit-Nachrichtenformat vorgeschrieben sein
+5. **Rollback-Risiko**: Wenn die KI nicht automatisch committen soll, müssen nicht committete Änderungen für ein Rollback erhalten bleiben
 
-**4. First Use Considerations**
+### Bewährte Vorgehensweisen
 
-When using Super Commit for the first time:
-- Start with smaller, safer changes to understand AI behavior
-- Verify generated commits before finalizing
-- Provide clear code comments to improve AI understanding
-- Check that project is properly connected in HagiCode
+Für ein optimales Ergebnis mit Super Commit empfiehlt sich Folgendes:
 
-## Troubleshooting
+1. **Änderungen fokussiert halten**: Beschränken Sie jeden Commit möglichst auf zusammenhängende Änderungen und vermeiden Sie unzusammenhängende Modifikationen
+2. **Klare Code-Kommentare**: Ergänzen Sie wichtige Codestellen um Kommentare, damit die KI Ihre Absicht versteht
+3. **Sinnvolle Dateinamen**: Verwenden Sie klare Namenskonventionen, damit die KI den Zweck einer Datei erkennt
+4. **Regelmäßig prüfen**: Kontrollieren Sie die von der KI erzeugten Commit-Nachrichten und passen Sie sie bei Bedarf an
+5. **Manuell ergänzen**: Bei wichtigen Meilenstein-Commits können Sie die Commit-Nachricht auch selbst schreiben
 
-### Feature Not Available
+### Empfehlungen für bessere Ergebnisse
 
-If you don't see the Super Commit button:
-- Ensure the project is added to HagiCode
-- Refresh the interface
-- Check if this feature is enabled in your version
-- Verify your network connection to AI service
+- **Kleine Stapel committen**: Setzen Sie die KI-Funktion bei moderatem Änderungsumfang ein. Große Änderungsmengen lassen sich auf mehrere Durchgänge verteilen.
+- **Zeitnah committen**: Committen Sie nach Abschluss einer Funktionseinheit, damit sich keine Änderungen ansammeln
+- **Beschreibende Variablennamen verwenden**: Klare Variablen- und Funktionsnamen helfen der KI, die Absicht des Codes zu verstehen
+- **Notwendige Kommentare hinzufügen**: Bei komplexer Geschäftslogik helfen Kommentare der KI, den Code besser zu verstehen
 
-### No Response After Clicking
+## Häufige Fragen
 
-If nothing happens after clicking the button:
-- Check for notification dialogs (may be hidden behind other windows)
-- Check browser console for error messages
-- Verify network connectivity
-- Try restarting the application
+### FAQ
 
-### Incorrect Generated Messages
+**F: Ändert Super Commit meinen Code?**
 
-If AI generates incorrect commit messages:
-- Manually modify using `git commit --amend`
-- Add more descriptive comments to help AI understand
-- Check code changes are accurately represented
-- Re-trigger the feature after making adjustments
+A: Nein, der Inhalt der Dateien wird nicht verändert. Es liest die Änderungen, erzeugt die Commit-Nachricht und legt den Commit an. Ist das Pushen aktiviert, wird außerdem an das Remote gepusht.
 
-### Processing Takes Too Long
+**F: Kann ich die erzeugte Commit-Nachricht ändern?**
 
-If processing seems to be taking an unusually long time:
-- Check if there are very large files being analyzed
-- Verify network stability
-- Try splitting changes into smaller batches
-- Check if AI service is experiencing high load
+A: Ja. Nachdem die KI den Commit erzeugt hat, können Sie die Nachricht mit `git commit --amend` oder `git rebase` ändern.
 
-### Co-Authored-By Footer Missing
+**F: Kostet die Nutzung von Super Commit etwas?**
 
-If commits don't include the expected footer:
-- This may indicate AI service is unavailable
-- Check your API token configuration in HagiCode settings
-- Verify network connectivity
-- Check whether the local `coAuthoredBy.name` / `coAuthoredBy.email` config is incomplete and therefore falling back to another layer
-- Consider generating commits manually if issue persists
+A: Nur das Ändern von Co-Authored-By in einem einzelnen Lauf erfordert die Aktivierung des Turbo Engine DLC. Für alle anderen Optionen gelten die Hinweise in der Oberfläche.
 
----
+**F: Was brauche ich für die erste Verwendung?**
 
-**For more information**, refer to the HagiCode documentation or check the monospecs repository for configuration examples.
+A: Stellen Sie sicher, dass das Projekt zu HagiCode hinzugefügt wurde, dass Sie unter [Git-Einstellungen](/de-DE/user-guide/settings#git) mindestens ein Git-Profil angelegt haben und dass im Repository nicht committete Änderungen vorliegen.
+
+**F: Wie lange dauert die Verarbeitung vieler Änderungen?**
+
+A: Die Dauer hängt von der Menge der Änderungen und der Netzwerkverbindung ab. Üblicherweise sind die Änderungen in wenigen Sekunden bis einigen Dutzend Sekunden verarbeitet.
+
+**F: Was tun, wenn die KI-Commit-Nachricht ungenau ist?**
+
+A: Sie können die Commit-Nachricht manuell anpassen oder vor der nächsten Verwendung Namen und Kommentare im Code optimieren, damit die KI sie besser versteht.
+
+**F: Kann ich mit Super Commit gestagte Dateien committen?**
+
+A: Ja. Die KI analysiert gestagte und ungestagte Änderungen gleichermaßen. Empfehlenswert ist, vor dem Commit die zusammengehörenden Dateien zu stagen, damit die Gruppierung genauer wird.
+
+### Fehlerbehebung
+
+**Problem: Nach dem Klick auf die Schaltfläche passiert nichts**
+
+- Der Git-Tab zeigt *No changes to commit* (keine Änderungen zum Committen) an: Im ausgewählten Repository gibt es keine nicht committeten Änderungen, Super Commit startet nicht.
+- Die Meldung *the repository status could not be read* (Repository-Status konnte nicht gelesen werden) erscheint: Prüfen Sie, ob der Repository-Pfad existiert und ob es sich um ein gültiges Git-Repository handelt.
+- Die Bestätigungsschaltfläche der Schublade ist nicht verfügbar: Legen Sie unter [Git-Einstellungen](/de-DE/user-guide/settings#git) ein Git-Profil an oder reparieren Sie es.
+
+**Problem: Die Verarbeitung dauert zu lange**
+
+- Prüfen Sie Anzahl und Größe der geänderten Dateien
+- Stellen Sie sicher, dass die Netzwerkverbindung stabil ist
+- Die Aufgabe läuft im Hintergrund. Sie können die Schublade schließen und weiterarbeiten. Bei sehr vielen Änderungen empfiehlt es sich, in mehreren Schritten zu committen.
+
+**Problem: Es wird aufgefordert, ein Git-Profil anzulegen**
+
+- Legen Sie unter [Git-Einstellungen](/de-DE/user-guide/settings#git) mindestens ein Git-Profil an und vergewissern Sie sich, dass es sich nicht im Status *Needs attention* (Aufmerksamkeit erforderlich) befindet.
+
+**Problem: Nach dem Commit ist kein Co-Authored-By-Trailer sichtbar**
+
+- Mit `git log --format=full` die vollständige Commit-Nachricht anzeigen
+- Prüfen, ob der Commit von der KI-Funktion erzeugt wurde
+- Manuell geänderte Commits enthalten diesen Trailer nicht
+- Ist die Projektebene ungültig, greift das System automatisch auf die globale Konfiguration oder die Standardsignatur zurück
