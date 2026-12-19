@@ -7,6 +7,7 @@
 //   /user-guide/agents#创建-agent        -> /<locale>/user-guide/agents#<slug of the translated heading>
 //   ../../installation/windows-store#x   -> unchanged path (still valid under the locale route), fragment mapped
 //   ../img/x.png  ./img/x.png            -> ../../img/x.png  ../img/x.png          (relative assets gain one "../")
+//   import X from '../../../components/X' -> import X from '../../../../components/X'   (relative imports gain one "../", as assets do)
 // Locale parameters (locale="zh-CN", { locale: 'zh-CN' }) follow the target locale; the product video uses "en".
 // openspec/omniroute.hagicode.com links switch from /zh-CN/ to /<locale>/. Other http(s)/mailto links, bare "#fragment" links, absolute asset links and anything inside code are left alone.
 // Cross-document fragments are mapped by heading position (same index in the source and the translation).
@@ -22,6 +23,16 @@ const GithubSlugger = (await import(require.resolve('github-slugger'))).default
 const ASSET = /\.(png|jpe?g|gif|svg|webp|avif|mp4|webm|pdf|zip)$/iu
 const SCHEME = /^(?:[a-z][a-z\d+.-]*:|\/\/)/iu
 const FENCE = /^ {0,3}(`{3,}|~{3,})/u
+// `import X from '…'`, `import '…'`, `export … from '…'` at the start of a line, with a relative specifier.
+const IMPORT_LINE = /^(\s*(?:import|export)\s+(?:[^'"\n]*?\s+from\s+)?)(['"])(\.{1,2}\/[^'"]*)\2/u
+
+/**
+ * A relative asset or component import gains one "../": a translated page sits one directory deeper than its source
+ * under the locale route, so every relative path from it has one more level to climb.
+ */
+export function deepenRelativePath(target) {
+  return path.posix.normalize(`../${target}`)
+}
 
 export function stripFrontmatter(text) {
   const m = text.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/u)
@@ -81,7 +92,7 @@ export function rewriteTarget(target, ctx) {
   const frag = hash === -1 ? '' : target.slice(hash + 1)
   if (ASSET.test(pathPart)) {
     if (pathPart.startsWith('/')) return target
-    return `${path.posix.normalize(`../${pathPart}`)}${hash === -1 ? '' : `#${frag}`}`
+    return `${deepenRelativePath(pathPart)}${hash === -1 ? '' : `#${frag}`}`
   }
   const absolute = pathPart.startsWith('/')
   // Relative page links keep working unchanged (translated pages sit under the same locale route); only absolute
@@ -132,6 +143,7 @@ export function rewriteDocument(text, ctx) {
       open = f[1]
       return line
     }
+    if (IMPORT_LINE.test(line)) return line.replace(IMPORT_LINE, (_, pre, q, t) => `${pre}${q}${deepenRelativePath(t)}${q}`)
     return line
       .split(/(`+[^`]*`+)/u)
       .map((part, i) => (i % 2 ? part : localize(fix(part))))
