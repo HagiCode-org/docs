@@ -25,6 +25,8 @@ const SCHEME = /^(?:[a-z][a-z\d+.-]*:|\/\/)/iu
 const FENCE = /^ {0,3}(`{3,}|~{3,})/u
 // `import X from '…'`, `import '…'`, `export … from '…'` at the start of a line, with a relative specifier.
 const IMPORT_LINE = /^(\s*(?:import|export)\s+(?:[^'"\n]*?\s+from\s+)?)(['"])(\.{1,2}\/[^'"]*)\2/u
+// The closing line of a multi-line `import {\n  A,\n} from '…'` or `export {\n …\n} from '…'`: it has no leading keyword.
+const IMPORT_CLOSE_LINE = /^(\s*\}\s*from\s+)(['"])(\.{1,2}\/[^'"]*)\2/u
 
 /**
  * A relative asset or component import gains one "../": a translated page sits one directory deeper than its source
@@ -144,6 +146,7 @@ export function rewriteDocument(text, ctx) {
       return line
     }
     if (IMPORT_LINE.test(line)) return line.replace(IMPORT_LINE, (_, pre, q, t) => `${pre}${q}${deepenRelativePath(t)}${q}`)
+    if (IMPORT_CLOSE_LINE.test(line)) return line.replace(IMPORT_CLOSE_LINE, (_, pre, q, t) => `${pre}${q}${deepenRelativePath(t)}${q}`)
     return line
       .split(/(`+[^`]*`+)/u)
       .map((part, i) => (i % 2 ? part : localize(fix(part))))

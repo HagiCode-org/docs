@@ -71,6 +71,41 @@ test('every relative import form is rewritten', () => {
   )
 })
 
+test('multi-line relative imports and re-exports take the same extra ../', () => {
+  const { out, warnings } = publish(
+    [
+      'import {',
+      '  A,',
+      '  B',
+      "} from '../../../components/Multi';",
+      'export {',
+      '  C',
+      '} from "../../components/C";',
+      "import type {",
+      "  Props",
+      "} from './types';",
+      '',
+    ].join('\n'),
+  )
+  assert.equal(
+    out,
+    [
+      'import {',
+      '  A,',
+      '  B',
+      "} from '../../../../components/Multi';",
+      'export {',
+      '  C',
+      '} from "../../../components/C";',
+      "import type {",
+      "  Props",
+      "} from '../types';",
+      '',
+    ].join('\n'),
+  )
+  assert.deepEqual(warnings, [])
+})
+
 test('non-relative imports are left alone', () => {
   const text = [
     "import Card from '@/components/Card.astro';",
