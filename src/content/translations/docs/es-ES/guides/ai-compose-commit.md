@@ -142,7 +142,7 @@ La opción **Push to remote after commit** del cajón de confirmación decide si
 - **Rama nueva**: se intenta la primera publicación y se configura la rama upstream.
 - **Git Pull --rebase Before Push**: antes de enviar, rebasa la rama actual sobre su rama upstream; solo está disponible cuando están activadas a la vez las opciones de enviar y de mantener la rama actual.
 
-Los botones **Push**, **Pull** y **Rebase Upstream** de la pestaña Git también permiten ejecutar estas operaciones por separado. Antes de hacer rebase, el espacio de trabajo debe estar limpio; si surge un conflicto, HagiCode cancela el rebase y restaura el repositorio.
+Los botones **Push**, **Pull** y **Rebase Upstream** de la pestaña Git también permiten ejecutar estas operaciones por separado. Antes de hacer rebase, el espacio de trabajo debe estar limpio. Si surge un conflicto durante **Rebase Upstream**, HagiCode cancela el rebase y restaura el repositorio. El **Pull --rebase** de Super Commit funciona de otra manera: cuando el rebase falla, esa ejecución no envía nada y el resultado indica que el remoto no se publicó. Super Commit **no** cancela el rebase, así que el repositorio puede quedarse con un rebase en curso. Resuelva el conflicto en una terminal o ejecute `git rebase --abort`. Para el flujo completo de la pestaña Git, consulte [Panel de Git](/es-ES/user-guide/git).
 
 ### Atribución por ejecución
 
@@ -211,7 +211,7 @@ El interruptor **Signed-off-by** del cajón de confirmación añade a esta ejecu
 
 ### Ejecutar en un Vault
 
-En la interfaz de gestión de Vault, el menú de operaciones del Vault también ofrece **Super Commit**. Crea para ese Vault una sesión con un título que empieza por `ACC ·` y ejecuta el commit en ella.
+En la interfaz de gestión de [Vault](/es-ES/user-guide/vault), el menú de operaciones del Vault también ofrece **Super Commit**. Crea para ese Vault una sesión con un título que empieza por `ACC ·` y ejecuta el commit en ella.
 
 ### Línea de comandos: hagi commit
 
