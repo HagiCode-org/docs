@@ -144,7 +144,7 @@ With **Primary Database** selected, the **Data Cleanup** card shows:
 Note two of these numbers:
 
 - **Database Size** counts only the `hagicode.db` file. It does not include companion files such as `-wal` and `-shm` in the same folder, so it may not match what is on disk exactly.
-- **Archived Sessions** counts the sessions you archived by hand, meaning sessions whose status is Archived. See [Sessions](/en-US/user-guide/sessions). It does not include sessions the system handles because they have been idle for a while.
+- **Archived Sessions** counts the sessions you archived by hand, meaning sessions whose status is Archived. See [Sessions](/en-US/user-guide/sessions). It does not include [sessions the system handles because they have been idle for a while](#automatic-archiving).
 
 ### Clean Message Data
 
@@ -183,9 +183,99 @@ After cleanup, if the data folder is still large or HagiCode is still slow, see 
 
 Session messages are assigned to shard files according to the last two hexadecimal characters of the session ID. Each shard is a separate database file. The **Message Database** workspace lets you inspect and manage these shards.
 
-**Automatic archiving**: The system checks message shards on a schedule. A session whose last message is more than **14 days** old is archived automatically: it is compressed into a subfolder of `messages/archive/`, separated by shard. The check runs every **6 hours**, and the first check runs about 10 minutes after the app starts. This is on by default and needs no manual action.
+**Automatic archiving** compresses sessions that have had no new messages for a while into `messages/archive/`. It starts after a session has been idle for **14 days**, scans every **6 hours**, and makes its first scan about 10 minutes after the HagiCode server starts. It is on by default and needs no manual action. For the full explanation, see [Automatic archiving](#automatic-archiving) below.
 
 If the data folder keeps growing and HagiCode slows down, see [Troubleshooting · HagiCode is slow or uses too much memory](/en-US/faq/troubleshooting#hagicode-is-slow-or-uses-too-much-memory).
+
+### Automatic archiving
+
+**Automatic archiving** is a background task of the HagiCode server. It moves sessions that have had no new messages for a long time out of the message shards and into compressed files under `messages/archive/`. This keeps the shards smaller and makes reading active sessions lighter. It does not delete sessions or message content: when you open an archived session again, its messages appear as usual.
+
+#### What problem this solves
+
+Session messages are stored in message shards. A session you have not used for a long time keeps taking up space in its shard. The bigger a shard is, the slower it is to read and write, and the tighter disk space becomes. Automatic archiving compresses these sessions into separate archive files. You do not need to decide which sessions to clean up, and no session is lost.
+
+#### What gets archived
+
+- The system looks at the **write time of the last message event** of each session. If that time is more than **14 days** ago, the session is archived.
+- The check uses only the write time of message events. It does not use the last time you opened the session.
+- Only sessions that have event records in a message shard are archived. A session that exists only in the legacy message tables is not archived.
+- If a session gets a new message, the 14-day count starts again.
+
+#### When the scan runs
+
+- After the server starts, the first scan runs about **10 minutes** later.
+- After that, a scan runs every **6 hours**.
+- Scans run only while the HagiCode server is running. Nothing is scanned while the app is closed. After a restart, the wait of about 10 minutes begins again. (This is inferred from the startup delay and timer logic in the source. We did not verify it in a running environment.)
+- The number of shards processed at the same time in one scan defaults to about a quarter of the machine's logical CPU cores, and at least 1. There is no setting for it in the interface.
+
+#### What happens when a session is archived
+
+1. The system merges all messages of the session into one JSON document, compresses it with Brotli, and writes it under `messages/archive/<xx>/`. The file name looks like `<session ID>.<timestamp>-<random string>.json.br`.
+2. After the new file is written, the shard's index points to the new file, and the session's events and legacy message rows are deleted from the shard. Any earlier archive file for the session is then deleted.
+3. The session's status in the list does not change. Automatic archiving does not mark the session as Archived.
+4. The shard file does not shrink right away. Deleted data first becomes free pages. The system runs `VACUUM` on a shard only when it has at least 16 free pages and at least 25% of its pages are free. That return of space to disk also happens automatically during a scan.
+
+#### Reopening an archived session
+
+You do not need to do anything. When you open the session, the server first reads the archive file as the base, then applies the events written to the shard after archiving. The messages you see match what they were before archiving.
+
+- Keep chatting in the session as usual. New messages are written to the shard.
+- When the session has been idle for 14 days again, the next scan merges the archive file and the new events into a new archive file, then deletes the old one.
+- Reading an archive file only decompresses it. It does not rewrite the file.
+- We did not find any code in the message storage that writes archived content back into the shards, so this page has no "unarchive" step.
+
+:::note[Not yet verified in a running environment]
+We confirmed the merge logic when reading from the source code. We did not measure how long it takes to open a very large archived session.
+:::
+
+#### Can it be configured?
+
+- The interface has no switch, day count, or scan interval setting.
+- In the source code, these values come from the `MessageStorage` configuration section of the server. They include `ArchiveEnabled` (default `true`; set to off to stop archiving), `ArchiveIdleDays` (default `14`), `ArchiveScanIntervalMinutes` (default `360`), `ArchiveStartupDelayMinutes` (default `10`), and `ArchiveMaxConcurrency`.
+- We did not verify which configuration file, or how, an ordinary user would change these values, and we did not test the effect of a change. For that reason this page gives no steps to change them. If you need an adjustment, report it first, and do not edit files in the data folder directly.
+
+#### Compared with archived sessions
+
+The two names are easy to confuse.
+
+| Item | Automatic archiving | Archived sessions (manual archiving) |
+| --- | --- | --- |
+| Who triggers it | A background task, run automatically based on idle time | You archive the session on the session page |
+| What it is based on | The write time of the last message event is more than 14 days ago | The session is marked as Archived |
+| What it changes | Moves the messages into a compressed file under `archive/`. The record in the shard becomes an index that points to that file | The session's status |
+| Does the session stay in the list? | Yes, and its status does not change | Yes, with the status Archived |
+| Counted in "Archived Sessions"? | No | Yes |
+
+#### Numbers on the Data Management page
+
+- **Files** and **Total Size** in the **Message Database** count only the top-level `.db` files in `messages/`. They do not include the `archive/` folder. So the total size shown can be smaller than the space actually used. Check archive files in your file manager.
+- **Archived Sessions** and **Clean Message Data** in the **Primary Database** only involve sessions you archived by hand. They do not include archive files created by automatic archiving.
+- The page has no status or statistic for automatic archiving.
+- When you delete a shard (see [Delete File](#delete-file)), the shard's `archive/<xx>/` folder is deleted too. All messages of every session in that shard are lost.
+
+#### Limits and cautions
+
+- **Do not move, rename, or delete files in `archive/` by hand.** The messages of a session exist only in the shard and in its archive file. If the archive file is missing, opening that session fails, and the backend reports that the archive file cannot be found. It does not show an empty session.
+- **Disk space does not drop immediately.** Archive files are new files, and a shard shrinks only after `VACUUM`. One local measurement recorded in the `hagicode-core` design notes (it does not represent your data) took a roughly 12.6 MB shard down to about 0.35 MB, with an archive file of about 0.53 MB. The messages read back were the same before and after archiving.
+- **Include the whole `messages/` folder, including `archive/`, when you back up.** Copying only the shard files loses the messages of archived sessions. See [Backup and migration](/en-US/user-guide/backup-and-migration).
+- **Nothing is scanned while the app is closed.** See [When the scan runs](#when-the-scan-runs) above.
+
+#### How to check that it is working
+
+1. Let the app run for a while. The first scan comes at least 10 minutes after startup, and then one scan runs every 6 hours.
+2. Open `messages/archive/` in the data folder with your file manager.
+3. Look for `.json.br` files in the subfolders. Only sessions idle for more than 14 days appear here.
+4. If none appear, see [Troubleshooting automatic archiving](#troubleshooting-automatic-archiving) below.
+
+#### Troubleshooting automatic archiving
+
+| Symptom | Likely cause | What to do |
+| --- | --- | --- |
+| An old session you have not used does not appear in `archive/` | The session has been idle for less than 14 days; the session exists only in the legacy message tables; the app has not reached the next scan yet | Check that the time of the session's last message is more than 14 days ago, and let the app run until after the next scan before checking again. |
+| Opening an archived session fails with an error that the archive file cannot be found | The matching `.json.br` file in `archive/` was deleted, moved, or damaged | Stop operating on that shard, and restore the whole `messages/` folder from a backup (see [Backup and migration](/en-US/user-guide/backup-and-migration)). If you have no backup, send the error text to the maintainers. |
+| The shard file did not get smaller | The free pages have not reached the condition for compaction, or the archive files themselves take up space | This is normal. To see overall usage, see [What to Do When HagiCode Takes Up a Lot of Disk Space](/en-US/faq/disk-usage). |
+| The log shows `Session archive pass failed` | One scan failed. In the source, a failed scan rolls back and deletes the new file it just wrote, so the session stays in the shard, and the next scan tries again | If it appears once, you can ignore it. If it keeps appearing, send the error text from the log to the maintainers. |
 
 ### Overview
 
