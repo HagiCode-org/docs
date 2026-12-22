@@ -142,7 +142,7 @@ Co-Authored-By: HagiCode <noreply@hagicode.com>
 - **新建的分支**：尝试首次发布，并设置上游分支。
 - **Git Pull --rebase Before Push**：推送前先把当前分支 rebase 到上游分支，只在“推送”并且“保持当前分支”同时开启时可用。
 
-Git 标签页的 **Push**、**Pull** 和 **Rebase Upstream** 按钮也能单独执行这些操作。Rebase 前工作区必须是干净的；如果出现冲突，HagiCode 会中止 rebase 并恢复仓库。
+Git 标签页的 **Push**、**Pull** 和 **Rebase Upstream** 按钮也能单独执行这些操作。Rebase 前工作区必须是干净的。在 **Rebase Upstream** 中如果出现冲突，HagiCode 会中止 rebase 并恢复仓库。超级提交中的 Pull --rebase 不同：rebase 失败时本次不推送，结果会说明远程未发布；超级提交不会自动中止 rebase，仓库可能停留在 rebase 进行中的状态，需要你在终端里解决冲突，或执行 `git rebase --abort`。Git 面板的完整操作见 [Git 面板](/user-guide/git)。
 
 ### 单次运行的署名
 
