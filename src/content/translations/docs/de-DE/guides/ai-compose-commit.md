@@ -142,7 +142,7 @@ Die Option **Push to remote after commit** in der Bestätigungsschublade entsche
 - **Neu erstellter Branch**: Es wird versucht, ihn erstmals zu veröffentlichen und einen Upstream-Branch festzulegen.
 - **Git Pull --rebase Before Push**: Vor dem Push wird der aktuelle Branch auf den Upstream-Branch rebased. Diese Option ist nur verfügbar, wenn Push und das Beibehalten des aktuellen Branches gleichzeitig aktiviert sind.
 
-Die Schaltflächen **Push**, **Pull** und **Rebase Upstream** im Git-Tab führen diese Aktionen auch einzeln aus. Vor einem Rebase muss das Arbeitsverzeichnis sauber sein. Kommt es zu Konflikten, bricht HagiCode den Rebase ab und stellt das Repository wieder her.
+Die Schaltflächen **Push**, **Pull** und **Rebase Upstream** im Git-Tab führen diese Aktionen auch einzeln aus. Vor einem Rebase muss das Arbeitsverzeichnis sauber sein. Kommt es bei **Rebase Upstream** zu Konflikten, bricht HagiCode den Rebase ab und stellt das Repository wieder her. Das **Pull --rebase** von Super Commit arbeitet anders: Schlägt der Rebase fehl, wird in diesem Lauf nicht gepusht, und das Ergebnis meldet, dass das Remote-Repository nicht veröffentlicht wurde. Super Commit bricht den Rebase jedoch nicht ab, sodass das Repository mitten im Rebase stehen bleiben kann. Lösen Sie den Konflikt dann im Terminal oder führen Sie `git rebase --abort` aus. Die vollständige Bedienung des Git-Tabs finden Sie im [Git-Panel](/de-DE/user-guide/git).
 
 ### Signatur bei einzelnen Läufen
 
@@ -211,7 +211,7 @@ Der Schalter **Signed-off-by** in der Bestätigungsschublade fügt für diesen L
 
 ### Ausführung im Vault
 
-In der Vault-Verwaltungsoberfläche bietet das Vault-Aktionsmenü ebenfalls **Super Commit**. Dafür wird eine Sitzung angelegt, deren Titel mit `ACC ·` beginnt, und der Commit wird darin ausgeführt.
+In der [Vault](/de-DE/user-guide/vault)-Verwaltungsoberfläche bietet das Vault-Aktionsmenü ebenfalls **Super Commit**. Dafür wird eine Sitzung angelegt, deren Titel mit `ACC ·` beginnt, und der Commit wird darin ausgeführt.
 
 ### Kommandozeile: hagi commit
 
