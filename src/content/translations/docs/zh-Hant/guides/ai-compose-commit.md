@@ -142,7 +142,7 @@ Co-Authored-By: HagiCode <noreply@hagicode.com>
 - **新建的分支**：嘗試首次發布，並設定上游分支。
 - **Git Pull --rebase Before Push**：推送前先把目前分支 rebase 到上游分支，只在「推送」並且「保持目前分支」同時開啟時可用。
 
-Git 分頁的 **Push**、**Pull** 和 **Rebase Upstream** 按鈕也能單獨執行這些操作。Rebase 前工作區必須是乾淨的；如果出現衝突，HagiCode 會中止 rebase 並復原儲存庫。Git 面板的完整操作見 [Git 面板](/zh-Hant/user-guide/git)。
+Git 分頁的 **Push**、**Pull** 和 **Rebase Upstream** 按鈕也能單獨執行這些操作。Rebase 前工作區必須是乾淨的。在 **Rebase Upstream** 中如果出現衝突，HagiCode 會中止 rebase 並復原儲存庫。**Super Commit** 中的 Pull --rebase 不同：rebase 失敗時本次不推送，結果會說明遠端未發布；**Super Commit** 不會中止 rebase，儲存庫可能停留在 rebase 進行中的狀態，需要你在終端機中解決衝突，或執行 `git rebase --abort`。Git 面板的完整操作見 [Git 面板](/zh-Hant/user-guide/git)。
 
 ### 單次執行的署名
 
@@ -211,7 +211,7 @@ Co-Authored-By: Platform Bot <platform-bot@example.com>
 
 ### 在 Vault 中執行
 
-在 Vault 管理介面中，Vault 的操作選單也提供 **Super Commit**。它會為該 Vault 建立一個標題以 `ACC ·` 開頭的會話，並在其中執行提交。
+在 [Vault](/zh-Hant/user-guide/vault) 管理介面中，Vault 的操作選單也提供 **Super Commit**。它會為該 Vault 建立一個標題以 `ACC ·` 開頭的會話，並在其中執行提交。
 
 ### 命令列：hagi commit
 
