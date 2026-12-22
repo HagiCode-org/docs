@@ -1,0 +1,319 @@
+---
+title: Hacer que varios agentes trabajen en paralelo
+description: Avanzar varias tareas a la vez con varias sesiones o agentes. Cómo dividir el trabajo, definir permisos de escritura por sesión para evitar conflictos, seguir el progreso en el tablero y las vistas de sesiones, orquestar tareas de varios pasos con Saga, proteger recursos compartidos con hagi agent lock, vigilar la cuota y reunir los resultados.
+sidebar:
+  order: 2
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+**Destinatarios:** usuarios que tienen varias tareas independientes, quieren encargarlas a distintos agentes a la vez y revisarlas juntas al final.
+
+**Requisitos previos:** saber crear una sesión desde el tablero de sesiones (ver [Sesiones](/es-ES/user-guide/sessions)); tener al menos un agente disponible (ver [Agentes](/es-ES/user-guide/agents)); saber qué repositorios modificará cada tarea.
+
+## Qué problema resuelve este escenario
+
+Un agente solo puede concentrarse en una cosa a la vez. Cuando las tareas no dependen unas de otras, hacer que varios agentes avancen a la vez ahorra tiempo de espera. Pero el paralelismo también trae tres problemas:
+
+- **Pisarse entre sí.** Dos sesiones modifican el mismo archivo y el conflicto solo aparece al fusionar.
+- **Perder de vista el progreso.** Con muchas sesiones, no se sabe cuál espera tu respuesta y cuál ya ha terminado.
+- **Competir por recursos.** Varias sesiones necesitan el mismo entorno de pruebas, el mismo puerto o el mismo dispositivo, y se interfieren.
+
+Además, todas las sesiones comparten la misma cuota. Cuanto más paralelismo, más rápido se consume.
+
+HagiCode propone lo siguiente: primero dividir las tareas y delimitar con los permisos de escritura el alcance de cada sesión; seguir el progreso en las distintas vistas del tablero de sesiones; usar Saga para las tareas de varios pasos con dependencias de orden; usar `hagi agent lock` para hacer cola al acceder a recursos compartidos; y, al final, reunir los resultados de cada sesión en un solo lugar.
+
+:::caution[Los permisos de escritura no son un aislamiento completo]
+El modo de solo lectura de una sesión limita las herramientas de edición que puede usar el agente, y esa restricción sí es efectiva. Pero los "editable / referencia" de los repositorios en una propuesta o en HagiTask son solo indicaciones para el agente, y la interfaz indica explícitamente que no son un aislamiento obligatorio. Por tanto, **la forma más fiable de aislar tareas en paralelo es que no modifiquen el mismo conjunto de archivos**. Los permisos son solo una segunda protección.
+:::
+
+## Cuándo sí y cuándo no
+
+Recomendado:
+
+- Tres o más tareas pequeñas e independientes, por ejemplo, corregir la documentación, corregir una API y hacer una investigación.
+- Tareas que tardan mucho y que quieres que avancen mientras haces otra cosa.
+- Partes de una misma petición que se pueden separar con claridad, por ejemplo, una sesión para el backend y otra para el frontend, con la interfaz ya acordada.
+
+No recomendado:
+
+- Dos tareas que modifican el mismo archivo o el mismo fragmento de lógica. Hazlas en serie o combínalas en una sola tarea.
+- Una tarea que depende del resultado de otra y que no quieres encadenar a mano. Para esto usa [Saga](/es-ES/user-guide/sagas), que las ordena según sus dependencias.
+- Una sola tarea. Usa directamente una sola sesión.
+
+## Visión general del flujo
+
+| Paso | Dónde se hace | Señal de que está completo |
+| --- | --- | --- |
+| 1. Dividir la tarea | Antes de empezar, en papel o en un elemento de Backlog | Cada tarea tiene su objetivo, sus repositorios y su entregable |
+| 2. Definir permisos de escritura por sesión | Al crear la sesión, y al cambiar el modo en el cuadro de entrada | Las tareas de solo lectura y las editables están separadas, y los repositorios editables no se solapan |
+| 3. Iniciar varias sesiones a la vez | **New Session** en el tablero de sesiones | Cada sesión empieza a ejecutarse o se indica que está en cola |
+| 4. Seguir el progreso | Selector de vista, barra de estado, barra lateral de la sesión | Puedes ver de un vistazo quién espera tu respuesta y quién ha terminado |
+| 5. Orquestar tareas dependientes con Saga | Preajuste **Crear sesión Saga** del tablero | El contrato se revisa y los elementos en ejecución se completan uno a uno |
+| 6. Proteger recursos compartidos con bloqueos | Ejecutar `hagi agent lock` en la sesión | Un recurso compartido lo tiene una sola sesión a la vez |
+| 7. Vigilar la cuota | Zona de cuota de la barra de estado | El consumo en paralelo es aceptable dentro de la ventana de cuota |
+| 8. Reunir los resultados | Informe diario, elementos de Backlog, resultados por lotes de Git | Todos los resultados se encuentran en un solo lugar |
+
+## Paso 1: dividir la tarea
+
+**Principios para dividir:**
+
+- **Sin interferencias.** Dos tareas no modifican el mismo archivo y, idealmente, tampoco el mismo directorio del mismo repositorio.
+- **Límites claros.** Cada tarea tiene un objetivo que se puede explicar en una frase y un resultado que se puede comprobar.
+- **Verificable por separado.** Puedes revisar el resultado de cada tarea sin esperar a las demás.
+
+**Qué contenedor usar para la tarea:**
+
+| Contenedor | Adecuado para | Notas |
+| --- | --- | --- |
+| **Sesión normal** | Tareas puntuales, con objetivo claro y cambios pequeños | La opción más rápida; sirve para la mayoría de tareas en paralelo |
+| **Propuesta** | Funcionalidades que conviene planificar y revisar antes de ejecutar | Ver [Desarrollar una funcionalidad en varios repositorios](/es-ES/guides/scenarios/multi-repo-feature) |
+| **Saga** | Tareas largas, de varios pasos, con dependencias y con revisión del contrato a mitad | Ver [Paso 5](#paso-5-orquestar-tareas-de-varios-pasos-con-saga) |
+| **Cadencia** | Tareas repetitivas que se inician por tiempo o por eventos | Ver [Cadencia](/es-ES/user-guide/cadence) |
+
+**Error común al dividir:** separar "modificar el módulo de usuarios" en dos sesiones, una que cambia el modelo y otra que cambia la interfaz. Ambas modificarán los mismos archivos y será difícil fusionarlas. Es mejor dividir por repositorio o por límite funcional, por ejemplo, una sesión para la API del backend y otra para la página del frontend, dejando escrito en ambas el contrato acordado.
+
+## Paso 2: definir permisos de escritura por sesión
+
+**Dónde se configura:**
+
+- **Modo de una sesión normal:** en el cuadro de entrada hay dos modos, **Editable** y **Solo lectura**. En solo lectura, el agente solo puede consultar información y explorar archivos, no modificarlos. En el código fuente, la lista de herramientas de solo lectura de Claude no incluye herramientas de edición ni de escritura, así que esta restricción es efectiva.
+- **Modo por defecto al crear una sesión normal:** en **Configuración** hay una opción para que las sesiones normales usen el modo editable por defecto (ver [Configuración](/es-ES/user-guide/settings)). Si la desactivas, las sesiones nuevas empiezan en solo lectura y cambias a editable cuando haga falta.
+- **Alcance de repositorios de propuestas y de HagiTask:** en **Alcance**, pestaña **Repositorios**, elige para cada repositorio si es **Editable** o **Referencia** (ver [Alcance y campos obligatorios](/es-ES/user-guide/scope-and-checklist)). Estos permisos son indicaciones para el agente, no son obligatorios.
+
+**Forma sugerida de repartir los permisos:**
+
+- **Sesiones de análisis, investigación o redacción de propuestas:** modo de solo lectura. No modificarán código por error.
+- **Sesiones de implementación:** modo editable, abriendo solo los repositorios y directorios que vayan a cambiar.
+- **Sesiones de implementación en paralelo:** que sus repositorios y directorios editables no se solapen. Si inevitablemente se solapan, hazlas en serie o encárgalas a una sola Saga.
+
+**Decisión clave: quién ejecuta**
+
+Al crear una sesión hay que elegir un agente (en la interfaz puede aparecer como Agente, Hero o Workhorse, según el tema). En paralelo, puedes asignar distintos agentes a distintas tareas para que su reparto y sus capacidades encajen. La configuración de agentes y sus escenarios de ejecución están en [Agentes](/es-ES/user-guide/agents).
+
+**Problemas posibles:**
+
+- **Una sesión de solo lectura recibe la petición de modificar archivos y no lo hace.** Es el comportamiento esperado. Cambia al modo editable y vuelve a enviar.
+- **Olvidaste que un repositorio no es editable y el agente lo modificó.** Los permisos de la propuesta son solo indicaciones. Tras el cambio, revisa cada repositorio en el panel de Git (ver [Desarrollar una funcionalidad en varios repositorios](/es-ES/guides/scenarios/multi-repo-feature#paso-6-revisar-cada-repositorio-en-el-panel-de-git)).
+
+## Paso 3: iniciar varias sesiones a la vez
+
+**Dónde:** **New Session** (Nueva sesión) en la barra de herramientas del tablero de sesiones.
+
+**Qué verás:** crear sesiones no tiene límite de cantidad, pero la interfaz indica "la creación de sesiones no está limitada, pero sí el número de sesiones activas a la vez". Lo que tiene tope es el número de sesiones **activas simultáneamente**. Al alcanzarlo, la interfaz muestra "Se alcanzó el límite de concurrencia; cuando termine una sesión podrás crear una nueva".
+
+**Cifras del límite de concurrencia (según el código fuente):**
+
+- El plan gratuito de la versión de producción tiene como base **3** sesiones activas simultáneas. Ver la constante `ProductionFreeTierMaxSessions` en el código fuente.
+- Al llegar al límite, la interfaz puede ofrecer **sobrefrecuencia**: añade temporalmente **3** plazas durante **15 minutos**. Después hay un enfriamiento de **4 horas** antes de poder volver a usarla.
+- El indicador de concurrencia de la barra de estado muestra la cantidad actual y el límite. Para diagnosticar, ejecuta `hagi system diagnostics concurrency` en la línea de comandos.
+
+**Cómo actuar:**
+
+- Ajusta el paralelismo a la cantidad que puedas revisar a la vez. Si abres demasiadas, las últimas quedarán en cola mientras no tienes tiempo de revisarlas.
+- Al llegar al límite, no crees sesiones repetidamente. Espera a que una termine y abre la siguiente.
+- Para tareas que deben ejecutarse cuando no estás, usa [Cadencia](/es-ES/user-guide/cadence) para iniciarlas por tiempo o por eventos. Ojo: las sesiones de Cadencia también ocupan plaza de concurrencia, así que no evitan el límite.
+
+## Paso 4: seguir el progreso en las vistas y en la barra de estado
+
+**Dónde:** el **selector de modo de diseño** en el extremo izquierdo de la barra de herramientas de sesiones. Se cambia desde el cajón **Choose a view** (Elegir una vista).
+
+**Cinco vistas de sesión** (descripción completa en [Vistas](/es-ES/user-guide/views)):
+
+| Vista | Qué muestra | Adecuada para |
+| --- | --- | --- |
+| **Clásica** (Classic) | Una sola sesión en foco a la vez | Seguir a fondo una tarea |
+| **Tablero de flujo de ejecución** (Execution Flow Kanban) | Carriles y un panel lateral derecho, para ver la fase de cada sesión | Avanzar sesión por sesión en paralelo |
+| **Tablero del panel de control** (Dashboard Kanban) | Carriles sin barra lateral, con una disposición más compacta | Ver de un vistazo la distribución de todas las sesiones |
+| **Matriz proyecto × estado** (Project × Status Matrix) | Cuenta lo que requiere atención por proyecto | Gestionar varios proyectos a la vez |
+| **Vista de comando** (Command View) | Sesiones en ejecución como tarjetas, con una zona **Requiere tu atención** | Vigilar solo las sesiones que necesitan tu intervención |
+
+**Los tres carriles del tablero compacto** son **Pendiente**, **En curso** y **Archivado**. El tablero completo los agrupa en propuesta y revisión, ejecución y archivo.
+
+**Además hay dos disposiciones:** **Backlog** organiza el trabajo por elementos, lo que sirve para relacionar tareas en paralelo con sus responsables (ver [Backlog](/es-ES/user-guide/backlog)); **Cadencia** muestra las tareas que se activan por temporizador.
+
+**Textos de estado de la sesión:**
+
+- **Esperando respuesta** (Waiting for Reply): el agente espera tu contestación. Atiéndela primero.
+- Las sesiones en marcha muestran **En ejecución**, **Pausada**, **Completada** o **Inicializando**.
+- Las propuestas se dividen en **Propuesta y revisión**, **Ejecución** y **Archivo**. El significado de cada fase está en [Propuestas](/es-ES/user-guide/proposals#resumen-de-fases).
+
+**Seguir una sesión desde dentro:**
+
+- La **barra lateral de la sesión** tiene **Agents**, **Files** y **Processes**. **Files** muestra los archivos modificados en la sesión y **Processes** gestiona sus procesos (ver [Sesiones](/es-ES/user-guide/sessions#barra-lateral-de-la-sesión-agents-files-y-processes)).
+- **Mensajes en cola:** si el agente está ocupado, puedes encolar un mensaje para que se envíe cuando quede libre (ver [Cola y envío diferido](/es-ES/user-guide/sessions#cola-y-envío-diferido)).
+- La **barra de estado**, con el indicador de concurrencia y la zona de cuota, muestra en todo momento cuántas sesiones puedes abrir y cuánta cuota queda.
+
+**Decisión clave: qué vista usar**
+
+- Con menos de 4 sesiones en paralelo, **Clásica** o **Tablero de flujo de ejecución** bastan.
+- Con muchas sesiones, si solo quieres atender las que te necesitan, usa la **Vista de comando**.
+- Si gestionas varios proyectos a la vez, usa la **Matriz proyecto × estado**.
+
+**Problemas posibles:**
+
+- **Una sesión lleva sin moverse.** Primero mira si está en **Esperando respuesta**; luego revisa en **Processes** si hay algún proceso bloqueado.
+- **No sabes qué sesiones han terminado.** El carril **Archivado** del tablero y el estado de los elementos de Backlog reflejan la finalización.
+
+## Paso 5: orquestar tareas de varios pasos con Saga
+
+**Cuándo usarlo:** una tarea larga se divide en muchos pasos con dependencias entre ellos, y quieres revisar un contrato antes de ejecutar. Frente a abrir muchas sesiones a mano, Saga deja que un **orquestador** reparta el trabajo según las dependencias.
+
+**Cómo crearla:** en el grupo de botones de nueva sesión del tablero, pulsa el preajuste **Crear sesión Saga**. Tiene dos comandos:
+
+- **new**: inicia una nueva Saga. El agente explora el proyecto, confirma contigo el objetivo y el alcance, escribe el contrato y se detiene a esperar tu revisión. En este paso no se modifica código.
+- **execute**: continúa o ejecuta una Saga ya planificada. Elige este comando después de aprobar la revisión.
+
+El contrato de una Saga se compone de cuatro archivos Markdown: `goal.md` (objetivo), `research.md` (investigación), `acceptance.md` (criterios de aceptación) y `progress.md` (elementos del plan). Los estados y las operaciones detalladas están en [Saga](/es-ES/user-guide/sagas).
+
+**Cómo se produce el paralelismo:**
+
+- El orquestador asigna un **Worker** (subsesión) a cada elemento del plan, con el rol de implementación (implementation) o de verificación (verification).
+- Por defecto se ejecutan como máximo **3** Workers a la vez. El objetivo puede indicar otro límite, pero no lo superará.
+- Las dependencias entre elementos se rigen por el gráfico de progreso de `progress.md`. Sin gráfico, la ejecución es **en serie**; si el objetivo dice que se haga uno cada vez, también es en serie.
+- Antes de asignar cada Worker, el orquestador comprueba la cuota del proveedor correspondiente. Si no hay suficiente, espera; si la espera acumulada llega a **6 horas**, pausa toda la Saga.
+
+**Qué pasa cuando falla:**
+
+- Si el Worker de un elemento ha sido traspasado 3 veces, el orquestador pausa la Saga y señala que el elemento es demasiado grande y que hay que corregir la división.
+- Si un elemento acumula 3 fallos reales, se marca como bloqueado y ningún elemento que dependa de él volverá a asignarse.
+- Los problemas del entorno (por ejemplo, falta un módulo o un puerto está ocupado) y las paradas por agotamiento de cuota no cuentan como fallos.
+
+**Dónde ver el progreso:**
+
+- La entrada de Saga de la **barra superior** muestra cuántas Sagas no han terminado ("Sagas sin terminar"). Púlsala para ver la lista.
+- La pestaña **Saga** de los **detalles del proyecto** lista todas las Sagas por estado: borrador, planificada, en ejecución, pausada y completada.
+- Las subsesiones de Saga (Workers) aparecen agrupadas en la lista de sesiones, para distinguirlas de otras.
+
+**Decisión clave: Saga o varias sesiones**
+
+| Situación | Más adecuado |
+| --- | --- |
+| Los elementos dependen unos de otros y necesitan alguien que los coordine en orden | Saga |
+| Los elementos son independientes y puedes coordinarlos tú | Varias sesiones |
+| Quieres revisar el contrato antes de ejecutar | Saga |
+| Solo quieres que varias cosas avancen rápido a la vez | Varias sesiones |
+
+**Errores habituales:**
+
+- **Saltarse la revisión y pasar directo a execute.** El contrato no se ha revisado, así que se ejecutará el plan de otro. Lee antes `goal.md` y `progress.md` y confirma que todo es correcto.
+- **Creer que Saga paraleliza todos los elementos automáticamente.** En realidad, el paralelismo está limitado por el tope y por el gráfico de progreso. Sin gráfico, es en serie.
+- **Modificar el contrato mientras la Saga está en marcha.** Los cambios deben registrarse como enmienda (amendment), explicándolos en la conversación.
+
+## Paso 6: proteger recursos compartidos con hagi agent lock
+
+**Cuándo usarlo:** varias sesiones necesitan un recurso que solo puede usar una persona a la vez, por ejemplo, el mismo entorno de pruebas, un servicio de desarrollo con puerto fijo, un dispositivo que solo puede ejecutar una instancia o el mismo destino de despliegue.
+
+**Idea básica:** el bloqueo se identifica con un nombre de recurso (`--lock-id`). La primera sesión tiene el bloqueo y las demás esperan en cola. El titular debe enviar latidos periódicos (renovar la concesión) y liberarlo al terminar. El nombre del recurso lo defines tú, por ejemplo `test-env/staging`.
+
+**Resumen de comandos:**
+
+| Comando | Función | Parámetros principales |
+| --- | --- | --- |
+| `acquire` | Obtener el bloqueo; si no está libre, entra en cola | `--wait`, `--timeout <segundos>` (por defecto 900), `--lease-seconds <segundos>`, `--label <texto>` |
+| `status` | Ver el estado actual del bloqueo | `--wait-seconds <segundos>` |
+| `heartbeat` | Enviar latidos continuos para mantener la posesión | `--epoch`, `--interval`, `--lease-seconds`, `--verbose` |
+| `renew` | Renovar la concesión manualmente una vez | `--epoch`, `--lease-seconds` |
+| `release` | Liberar el bloqueo | `--epoch` |
+| `requisition` | Tomar a la fuerza un bloqueo que tiene otra sesión | `--reason <texto>` (obligatorio, de 1 a 200 caracteres) |
+| `list` | Listar los bloqueos que empiezan por un prefijo | `--prefix` |
+
+Excepto `list`, cada comando requiere `--lock-id` y puede usar `--owner` para indicar el titular. El titular por defecto toma la variable de entorno `HAGI_LOCK_OWNER` y, si no existe, `HAGI_SESSION_ID`. En las sesiones de HagiCode esta última se define automáticamente, así que normalmente no hace falta rellenarla.
+
+**Un uso típico:**
+
+```bash
+# Esperar en cola hasta que sea nuestro turno (como máximo 900 segundos)
+hagi agent lock acquire --lock-id test-env/staging --wait --timeout 900 --label "prueba de integración"
+
+# Ver el estado actual
+hagi agent lock status --lock-id test-env/staging
+
+# Liberar al terminar (--epoch es el epoch que devolvió al obtener el bloqueo)
+hagi agent lock release --lock-id test-env/staging --epoch <epoch>
+```
+
+**Diferencia entre las dos formas de obtenerlo (fácil de equivocarse):**
+
+- **Sin `--wait`**: se llama una sola vez. Tanto si se obtiene el bloqueo (Holding) como si se entra en cola (Queued), el comando termina con código 0. Por eso **debes consultar el estado después**; si no, creerás que ya lo tienes.
+- **Con `--wait`**: espera hasta obtener el bloqueo real y solo entonces termina con 0. Si se agota el tiempo (`--timeout`), termina con **31** y libera el lugar en la cola.
+
+**Estados del bloqueo:** en posesión (Holding), en cola (Queued), caducado (Expired), arrebatado (Requisitioned) y ninguno (None).
+
+**Códigos de salida:** `31` significa que se agotó el tiempo de espera; `32` significa que se perdió el bloqueo que tenías, y el trabajo anterior debe volver a verificarse.
+
+**Sobre arrebatar un bloqueo:** los comandos no ofrecen una opción para forzar la obtención. Solo `requisition` puede tomar un bloqueo que tiene otra sesión, y debe indicar `--reason`. Úsalo solo cuando el usuario lo haya ordenado explícitamente.
+
+**Plazos (constantes del código fuente):**
+
+- Tiempo máximo de posesión de una vez: **24 horas**.
+- Máximo de sesiones en cola: **32**.
+- Intervalo de latido recomendado: **120 segundos**. Tiempo de vida de quien espera: **60 segundos**.
+
+**Errores habituales:**
+
+- **Olvidar liberar.** Las demás sesiones esperarán hasta agotar el tiempo. Libéralo en cuanto termines.
+- **Usar el recurso sin `--wait`.** Puede que solo estés en cola. Consulta primero el estado.
+- **Usar el bloqueo como exclusión mutua del código.** El bloqueo solo protege el nombre de recurso que tú definiste. Dos sesiones con nombres distintos no se afectan entre sí.
+
+## Paso 7: vigilar la cuota
+
+**Dónde se ve:** en la zona de cuota de TokenMonitor de la barra de estado, que muestra el porcentaje restante de cada proveedor y la cuenta atrás hasta el reinicio. Se muestra por proveedor, no hay vista por cuenta. La descripción completa está en [Uso y cuota](/es-ES/user-guide/usage-and-quota).
+
+**Hechos sobre el paralelismo:**
+
+- **La cuota no pausa automáticamente las sesiones en marcha por el hecho de paralelizar.** No encontré esa regla en el código fuente. Cuantas más sesiones en paralelo, más rápido se consume la misma ventana de cuota.
+- **Control de cuota en Cadencia:** si la ventana de cinco horas de Claude queda por debajo del valor configurado, esa activación se omite y el motivo se registra como `quota.below-min-remaining`. No pausa las sesiones que ya están en marcha.
+- **Comprobación de cuota en Saga:** antes de asignar un Worker se comprueba la cuota. Si no basta, espera; si la espera acumulada llega a 6 horas, pausa la Saga.
+- **Línea de comandos:** `hagi usage limits --provider <proveedor> --wait-until-above <porcentaje> --max-wait <segundos>` espera a que la cuota suba hasta el porcentaje indicado. Es útil en scripts.
+
+**Decisión clave: cuántas sesiones en paralelo**
+
+- Cuando la ventana de cuota está a punto de reiniciarse, puedes abrir varias sesiones a la vez para gastar lo que queda antes del reinicio.
+- Si la cuota restante es muy baja, reduce el paralelismo y deja las tareas importantes para cuando haya cuota suficiente.
+- Si no estás seguro, abre primero una sesión, mira cuánto consume y decide después si añades más.
+
+## Paso 8: reunir los resultados
+
+**Por ahora no hay una función de resumen automático entre sesiones.** En el código fuente no encontré ninguna función que combine los resultados de varias sesiones en un informe o en una PR. Puedes reunirlos de estas formas:
+
+1. **Resumen del resultado dentro de la sesión.** Antes de terminar, pide al agente que resuma qué hizo, qué archivos cambió y qué problemas quedan. La interfaz indica "Resumiendo la sesión actual". Copia el resumen en el elemento o en la propuesta.
+2. **Informe diario.** El botón **Informe diario** de la barra superior abre en pantalla completa el informe de ayer, con las sesiones creadas ayer y las sesiones destacadas. Sirve para repasar al final del día.
+3. **Elementos de Backlog.** Cada tarea en paralelo corresponde a un elemento. Al cerrarlo, registra la propuesta o las sesiones asociadas (ver [Backlog](/es-ES/user-guide/backlog)).
+4. **Resultados del panel de Git.** Las confirmaciones por lotes y las superconfirmaciones muestran para cada repositorio el estado de éxito, fallo u omisión (ver [Git](/es-ES/user-guide/git)).
+
+**Recomendación:** antes de empezar el paralelismo, acuerda dónde se guardarán los resultados (por ejemplo, en el mismo hito de Backlog o en una propuesta dedicada) y que cada sesión escriba allí sus conclusiones al terminar. Así no tendrás que revisar sesión por sesión al final.
+
+## Errores habituales
+
+| Síntoma | Causa | Qué hacer |
+| --- | --- | --- |
+| Los cambios de dos sesiones entran en conflicto al fusionar | Al dividir las tareas, ambas modificaron el mismo conjunto de archivos | Divide por repositorio o por directorio; pasa a serie las tareas que entran en conflicto |
+| Una sesión de solo lectura no modificó nada cuando se esperaba que lo hiciera | El modo de solo lectura es el comportamiento esperado | Cambia al modo editable y vuelve a enviar |
+| Un agente modificó un repositorio de referencia de la propuesta | Los permisos de repositorio son solo indicaciones, no un aislamiento obligatorio | Revisa cada repositorio cambiado y no confirmes los archivos fuera de alcance |
+| Al crear una sesión aparece el límite de concurrencia | Ya hay el máximo de sesiones activas a la vez | Espera a que termine una sesión o usa la sobrefrecuencia si la interfaz la ofrece |
+| `acquire` devuelve éxito, pero no tienes el bloqueo | Sin `--wait`, también la cola sale con código 0 | Consulta `status` para confirmar si lo tienes, o usa `--wait` |
+| Otras sesiones esperan indefinidamente por un recurso compartido | El titular olvidó liberarlo | El titular debe ejecutar `release` al terminar; `requisition` solo si el usuario lo ordena y el titular ya se detuvo |
+| Saga se pausa de repente | La cuota lleva demasiado tiempo insuficiente, o un elemento se traspasó 3 veces o falló de verdad 3 veces | Revisa el motivo de la pausa; reanuda cuando la cuota se recupere o cuando hayas dividido mejor el elemento |
+| La cuota se agota rápido tras paralelizar | La cuota es compartida y no se pausa automáticamente por el paralelismo | Calcula el consumo y reduce las sesiones simultáneas |
+| No sabes qué ha hecho cada sesión | No hay un resumen entre sesiones | Acuerda un lugar común para los resultados y regístralos al terminar cada sesión |
+
+## Resumen de decisiones clave
+
+- **Granularidad de la división:** divide por repositorio o por límite funcional, no por pasos.
+- **Permisos de escritura:** solo lectura para el análisis; editable solo en los repositorios que realmente vas a cambiar, y procurando que no se solapen.
+- **Vista:** pocas sesiones, Clásica o Tablero de flujo de ejecución; muchas sesiones y solo quieres atender las que te necesitan, Vista de comando.
+- **Saga o varias sesiones:** Saga cuando hay dependencias y quieres revisar el contrato; varias sesiones cuando son independientes.
+- **Bloqueo:** usa `hagi agent lock` siempre que haya un recurso compartido que solo admite un usuario, y acuerda el nombre del recurso.
+- **Número de sesiones en paralelo:** el que puedas revisar a la vez, ajustado a la cuota restante.
+
+<CardGrid>
+  <LinkCard title="Sesiones" href="/es-ES/user-guide/sessions" description="Crear sesiones, encolar mensajes, barra lateral y gestión de procesos." />
+  <LinkCard title="Vistas" href="/es-ES/user-guide/views" description="Descripción detallada de las cinco vistas de sesión y cuándo usar cada una." />
+  <LinkCard title="Saga" href="/es-ES/user-guide/sagas" description="Contratos de Saga, estados, creación y consulta del progreso." />
+  <LinkCard title="Cadencia" href="/es-ES/user-guide/cadence" description="Sesiones de HagiTask que se inician por tiempo o por eventos." />
+  <LinkCard title="Uso y cuota" href="/es-ES/user-guide/usage-and-quota" description="Ventanas de cuota, porcentajes restantes y cómo leer la hora de reinicio." />
+  <LinkCard title="Backlog" href="/es-ES/user-guide/backlog" description="Organizar tareas en paralelo con elementos y consultar responsables y progreso." />
+  <LinkCard title="Agentes" href="/es-ES/user-guide/agents" description="Crear agentes, asignar escenarios de ejecución y revisar el estado de AgentCLI." />
+  <LinkCard title="Desarrollar una funcionalidad en varios repositorios" href="/es-ES/guides/scenarios/multi-repo-feature" description="Completar una funcionalidad entre repositorios con una propuesta, desde la planificación hasta el archivo." />
+</CardGrid>
