@@ -1,0 +1,198 @@
+---
+title: 用 Cloudflare 搭一個需要登入的工單系統（二）：讓 Claude 幫你上線，並檢查它安不安全
+date: 2026-12-18
+tags: [cloudflare, claude, access, d1, deployment, beginner, tutorial]
+description: 系列第 2 篇，給非技術人員：如何指揮 Claude 把工單系統部署到 Cloudflare、設定登入，以及上線後該檢查哪幾件事、哪些操作不能隨便做。
+---
+
+[上一篇](/zh-Hant/blog/2026-12-17-cloudflare-ticket-app-1-how-it-works/)你已經弄懂了應用程式的結構，並且在自己的電腦上跑起來了。這一篇要把它放到 Cloudflare 上，讓同事透過正式的網址登入使用。
+
+這一步會在你的 Cloudflare 帳號裡建立真實的資源，所以這篇的重點有兩個：怎麼指揮 Claude 一步一步做，以及每一步你要親自核對什麼。
+
+## 先理解「上線」到底做了什麼
+
+上線一共要建立或設定五樣東西，每一樣對應上一篇裡的一個角色：
+
+| 要做的事 | 為什麼 | 誰來做 |
+| --- | --- | --- |
+| 建立線上資料庫 | 先有帳本，才能記工單 | Claude 用 `cf` 命令 |
+| 在資料庫裡建表 | 把「遷移」檔案執行一遍 | Claude |
+| 在 GitHub 上登記一個「登入應用」 | 讓 Cloudflare 能借 GitHub 確認員工身分 | **你**（需要點網頁，還有一個金鑰） |
+| 在 Cloudflare Zero Trust 裡建立登入門 | 規定誰能進 | Claude 或你 |
+| 部署程式，並綁定網域 | 程式真正開始對外服務 | Claude |
+
+有兩件事要自己做：在 GitHub 上登記應用，以及保管金鑰。原因是金鑰屬於「不能給 Claude 看的東西」，下面會講。
+
+## 一個貫穿全篇的指揮原則
+
+讓 Claude 操作你的 Cloudflare 帳號，每次都用同一個套路：
+
+1. **先看再改。** 讓 Claude 先唯讀查詢帳號現況，告訴你已經有什麼。
+2. **先演練再執行。** `cf` 命令支援 `--dry-run`，它只顯示「將要做什麼」，不會真的去做。讓 Claude 把演練結果給你看，你確認之後再執行。
+3. **一次一件。** 不要說「幫我全部搞定」，一步一步來，每步都能檢查。
+4. **說清楚邊界。** 例如「只動名字叫 cloudflare-lite-app 的資源，不要改帳號裡的其他任何東西」。
+
+下面的提示詞都依照這個套路撰寫。
+
+## 步驟 1：準備
+
+你需要：
+
+- 一個 Cloudflare 帳號，並且你要用的網域已經託管在 Cloudflare 上（我們用的是 `hagicode.com` 底下的 `tickets.hagicode.com`，請換成你自己的）。
+- 已啟用 Zero Trust（在 Cloudflare 主控台左側找到 Zero Trust，依提示建立一個「團隊名稱」，Free 方案最多 50 位使用者）。
+- 在終端機裡安裝 `cf`（Cloudflare 的命令列工具）並登入：
+
+```bash
+npm install --global cf
+cf auth login
+```
+
+`cf auth login` 會打開瀏覽器讓你授權，這一步只能你自己做。
+
+- 上一篇複製好的專案資料夾。
+
+## 步驟 2：先讓 Claude 唯讀檢查帳號
+
+```text
+請唯讀檢查我的 Cloudflare 帳號，不要做任何修改：
+1. 用 cf auth whoami 確認已登入（不要把帳號 ID 和電子郵件寫進任何檔案）。
+2. 列出現有的 D1 資料庫、Access 應用程式和身分提供者。
+3. 檢查網域 tickets.hagicode.com 在 DNS 裡是否已有記錄。
+告訴我結果。
+```
+
+把 `tickets.hagicode.com` 換成你的網域。你要核對：有沒有同名的東西已經存在，免得重複建立或誤碰。
+
+## 步驟 3：建立資料庫並建表
+
+```text
+請建立一個 D1 資料庫，名稱 cloudflare-lite-app，區域提示用 wnam。
+先用 --dry-run 把請求內容給我看，我說可以再正式建立。
+建立後把回傳的 uuid 填進 wrangler.jsonc 的 database_id，
+然後執行線上遷移，並用 cf d1 query 檢查：應該看到 users、tickets、comments 三張表和三個索引。
+```
+
+你要核對三件事：表名和索引都在；`wrangler.jsonc` 裡的 `database_id` 變成了真正的 uuid；Claude 在執行遷移前先把演練結果給你看了。
+
+> 從這一步起，線上資料庫裡是真實的資料。`cf d1 delete` 會把整個資料庫連同備份一起刪除，而且無法復原。除非你明確說了「刪除某某資料庫」並核對過名稱，否則永遠不要讓 Claude 執行刪除資料庫的命令。
+
+## 步驟 4：在 GitHub 上登記登入應用（你自己做）
+
+這一步需要你自己在網頁上完成：
+
+1. 打開 GitHub，進入 Settings → Developer settings → OAuth Apps → New OAuth App。
+2. 填寫：
+   - Homepage URL：`https://<你的團隊名稱>.cloudflareaccess.com`
+   - Authorization callback URL：`https://<你的團隊名稱>.cloudflareaccess.com/cdn-cgi/access/callback`
+3. 建立後會得到 **Client ID**，再點「Generate a new client secret」得到 **Client secret**。
+4. 打開 Cloudflare 的 Zero Trust → Integrations → Identity providers → Add new → GitHub，把這兩個值填進去並儲存。
+
+團隊名稱可以在 Zero Trust 的 Settings → General 裡看到。
+
+**Client secret 是金鑰，不要傳給 Claude，也不要寫進檔案或聊天。** 它相當於這個登入應用的密碼，只填在 Cloudflare 的頁面裡。如果不小心外洩，回到 GitHub 重新產生一個，舊的會立即失效。
+
+這個專案只用 GitHub 登入，所以這一步要在建立 Access 應用程式之前完成，建立應用程式時才選得到 GitHub。另外注意：Access 會用 GitHub 回傳的**主要電子郵件**去比對允許名單，主要電子郵件不在名單裡的人會被拒絕。
+
+## 步驟 5：建立登入門（Access 應用程式）
+
+```text
+請在 Cloudflare Zero Trust 裡建立一個 Access 自架應用程式：
+- 名稱 cloudflare-lite-app，網域 tickets.hagicode.com，工作階段時長 24 小時
+- 允許的身分提供者：只選 GitHub，不要選其他登入方式；開啟「自動跳轉到身分提供者」，未登入的人會直接前往 GitHub，不會看到選擇頁
+- 政策：只允許這些電子郵件登入：a@example.com, b@example.com
+先用 --dry-run 給我看，確認後再建立。建立後告訴我這個應用程式的 AUD 識別碼。
+```
+
+你要核對：允許的登入方式裡只有 GitHub；政策裡的電子郵件和你想讓進的人一致，不多不少；Claude 給出了 AUD（一串很長的英數字）。
+
+**「誰能登入」和「誰是管理員」是兩件事。** 這裡的電子郵件名單決定誰能進門，管理員另外設定，見下一步。名單可以寫具體的電子郵件，也可以寫整個電子郵件網域（比如公司網域），免費方案上限 50 位使用者。
+
+## 步驟 6：填寫設定並部署
+
+```text
+請把 wrangler.jsonc 做以下修改：
+- vars 裡的 ACCESS_TEAM_DOMAIN 填 <你的團隊名稱>.cloudflareaccess.com
+- vars 裡的 ACCESS_AUD 填上一步得到的 AUD
+- 加上自訂網域：routes 裡 pattern 為 tickets.hagicode.com，custom_domain 為 true
+- 把 workers_dev 設為 false，關閉預設的公開位址
+修改後給我看 diff，不要提交程式碼。
+```
+
+然後設定管理員名單。這份名單是敏感資訊（它決定誰是管理員），而儲存庫是公開的，所以**不要**寫進檔案，改用 Worker 的 secret 保存。讓 Claude 幫你執行：
+
+```text
+請用 wrangler secret put ADMIN_EMAILS 設定管理員電子郵件，我的電子郵件是 a@example.com（多個電子郵件用逗號分隔）。
+電子郵件要透過標準輸入傳入，不要寫進任何檔案，也不要在輸出裡重複。
+```
+
+最後部署：
+
+```text
+請先執行 pnpm build，然後用 wrangler deploy 部署。部署前確認已經 wrangler login。
+部署後告訴我輸出裡的自訂網域和版本號。
+```
+
+> 小提示：`cf deploy` 目前要求專案先遷移到新的設定格式，和這個專案使用的建置外掛不相容，所以部署改用 `wrangler`。這是與版本相關的細節，將來 Cloudflare 的工具更新後可能會改變，遇到錯誤可以問 Claude 目前該用哪個。
+
+## 步驟 7：驗收（自己動手，別全交給 Claude）
+
+請逐一檢查下面六件事，這是對「安全」最直接的證明：
+
+1. **沒登入的人進不來。** 用手機或無痕視窗打開 `https://tickets.hagicode.com`，應該立刻跳到登入頁。再打開 `https://tickets.hagicode.com/api/me`，同樣跳到登入頁，而不是顯示資料。
+2. **公開位址已經關閉。** 打開 `https://cloudflare-lite-app.<你的帳號名稱>.workers.dev`，應該顯示 404。
+3. **管理員和一般同事看到的不一樣。** 用管理員電子郵件對應的 GitHub 帳號登入，右上角有 `admin` 標籤；用另一位允許登入的一般同事的 GitHub 帳號登入，是 `user`，並且有「新增工單」。
+4. **一般同事只能看到自己的。** 用同事帳號提交一張工單，再換另一位同事的帳號登入，應該看不到它；管理員帳號能看到並能修改狀態。
+5. **管理員能切換成一般使用者視角。** 管理員登入後點右上角的「View as user」：會出現提示條，列表只剩自己的工單，修改狀態的下拉框消失；點「Back to admin view」恢復。這是伺服器端強制執行的，不是只把按鈕藏起來。
+6. **能登出。** 點「Sign out」會回到 Access 的登入流程。注意它只結束這個應用程式的登入，不會登出 GitHub：瀏覽器裡 GitHub 仍保持登入時，再次造訪可能直接重新登入。要換另一個 GitHub 帳號，請先在 GitHub 登出。
+
+我們已經驗證過第 1、2 項（部署後未登入造訪會被重新導向、`workers.dev` 回傳 404），第 5 項的伺服器端規則也在本機用兩個身分驗證過，專案擁有者確認 GitHub 登入成功。第 3、4、6 項以及第 5 項的線上效果，請你自己走一遍。
+
+## 安全：這個方案防住了什麼，沒防住什麼
+
+**防住的：**
+
+- 沒登入的人看不到任何頁面和資料。
+- 有人繞過登入門直接找後端：後端會驗證印章，沒有有效印章一律拒絕。
+- 同事看別人的工單：回傳「不存在」，連「這張工單存在」都不會洩露。
+- 同事自己修改狀態：被拒絕，只有管理員能修改。
+- 資料庫沒有對外網址，只有這個 Worker 能存取。
+
+**需要你注意的：**
+
+- 金鑰（GitHub 的 Client secret）和管理員名單不要進入儲存庫或聊天。
+- `DEV_MODE` 絕不能出現在線上。
+- 登入名單和管理員名單要定期檢查，有人離職要及時刪除。
+- 名單裡寫的是電子郵件，比對的是 GitHub 帳號的主要電子郵件。同事改了主要電子郵件，就需要同步更新名單。
+- 資料備份目前只有 Cloudflare 自動的 Time Travel（Free 方案 7 天，以官方文件為準），沒有長期備份，重要資料要另外匯出。
+- Free 方案的 Access 免費使用者上限是 50 人。
+
+## 上線後哪些操作要格外小心
+
+| 操作 | 後果 |
+| --- | --- |
+| 刪除資料庫（`cf d1 delete`） | 整個資料庫立即消失，沒有資源回收筒，自動備份也一起消失 |
+| 執行線上遷移 | 修改線上資料庫結構，`DROP` 這類變更無法自動撤銷。先在本機跑一遍，並先記下還原點（`cf d1 time-travel get-bookmark`） |
+| 在線上資料庫執行 `UPDATE` 或 `DELETE` | 必須帶條件，先用同樣條件的 `SELECT` 看會影響多少列 |
+
+讓 Claude 做這類操作之前，先說「先給我看演練結果，我確認後再執行」。
+
+## 檢查點
+
+- 未登入造訪網址和 `/api/me` 都會跳到登入頁。
+- `workers.dev` 位址回傳 404。
+- 管理員和一般同事看到不同的介面，同事之間看不到對方的工單。
+- 管理員能切換到一般使用者視角再切回來，也能登出。
+- 儲存庫裡沒有出現你的電子郵件、金鑰、`.dev.vars` 檔案。讓 Claude 幫你檢查：`git status` 裡不應該有這些檔案。
+
+## 常見問題
+
+- **登入後一直顯示「無法載入帳號」：** 多半是 `ACCESS_TEAM_DOMAIN` 或 `ACCESS_AUD` 填錯了。讓 Claude 比對 Access 應用程式裡的值，團隊網域不要帶 `https://`。
+- **GitHub 登入後回呼時報錯：** 檢查 OAuth App 的回呼位址是否是團隊網域下的 `/cdn-cgi/access/callback`。
+- **GitHub 使用者登入後被當成沒登入：** 他的 GitHub 帳號沒有可用的主要電子郵件，請他在 GitHub 裡設定好。
+- **GitHub 登入成功但被拒絕存取：** 他的 GitHub 主要電子郵件不在 Access 的允許名單裡。把這個電子郵件加進名單，或請他把主要電子郵件改成名單裡的電子郵件。
+- **按了 Sign out 又自動登入了：** 因為瀏覽器裡 GitHub 仍然保持登入。要換帳號，先登出 GitHub。
+- **改了管理員名單沒有生效：** 改完 secret 後重新部署一次。已登入的人下次請求時會依新名單重新計算角色。
+
+## 後續步驟
+
+應用程式已經上線。[下一篇](/zh-Hant/blog/2026-12-19-cloudflare-ticket-app-3-change-and-choose/)會講你想修改它時怎麼指揮 Claude，以及怎麼判斷這套方案適不適合你自己的場景。
