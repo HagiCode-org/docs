@@ -142,7 +142,7 @@ Co-Authored-By: HagiCode <noreply@hagicode.com>
 - **新建的分支**：嘗試首次發布，並設定上游分支。
 - **Git Pull --rebase Before Push**：推送前先把目前分支 rebase 到上游分支，只在「推送」並且「保持目前分支」同時開啟時可用。
 
-Git 分頁的 **Push**、**Pull** 和 **Rebase Upstream** 按鈕也能單獨執行這些操作。Rebase 前工作區必須是乾淨的；如果出現衝突，HagiCode 會中止 rebase 並復原儲存庫。
+Git 分頁的 **Push**、**Pull** 和 **Rebase Upstream** 按鈕也能單獨執行這些操作。Rebase 前工作區必須是乾淨的；如果出現衝突，HagiCode 會中止 rebase 並復原儲存庫。Git 面板的完整操作見 [Git 面板](/zh-Hant/user-guide/git)。
 
 ### 單次執行的署名
 
