@@ -211,7 +211,7 @@ The **Signed-off-by** switch in the confirmation drawer adds a standard Git `Sig
 
 ### Run in a Vault
 
-In the Vault management interface, the Vault action menu also offers **Super Commit**. It creates a session for that Vault whose title starts with `ACC ·`, and runs the commit in that session.
+In the [Vault](/en-US/user-guide/vault) management interface, the Vault action menu also offers **Super Commit**. It creates a session for that Vault whose title starts with `ACC ·`, and runs the commit in that session.
 
 ### Command line: hagi commit
 

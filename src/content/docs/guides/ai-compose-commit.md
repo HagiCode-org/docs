@@ -211,7 +211,7 @@ Co-Authored-By: Platform Bot <platform-bot@example.com>
 
 ### 在 Vault 中运行
 
-在 Vault 管理界面中，Vault 的操作菜单也提供 **Super Commit**。它会为该 Vault 创建一个标题以 `ACC ·` 开头的会话，并在其中执行提交。
+在 [Vault](/user-guide/vault) 管理界面中，Vault 的操作菜单也提供 **Super Commit**。它会为该 Vault 创建一个标题以 `ACC ·` 开头的会话，并在其中执行提交。
 
 ### 命令行：hagi commit
 
