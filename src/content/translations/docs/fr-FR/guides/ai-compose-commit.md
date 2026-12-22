@@ -142,7 +142,7 @@ L'option **Push to remote after commit** de la fenêtre de confirmation détermi
 - **Nouvelle branche** : HagiCode tente une première publication et configure la branche amont.
 - **Git Pull --rebase Before Push** : rebase la branche actuelle sur sa branche amont avant le push ; disponible uniquement lorsque le push et le maintien de la branche actuelle sont activés simultanément.
 
-Les boutons **Push**, **Pull** et **Rebase Upstream** de l'onglet Git permettent aussi d'exécuter ces opérations séparément. Avant un rebase, l'espace de travail doit être propre ; en cas de conflit, HagiCode interrompt le rebase et restaure le dépôt.
+Les boutons **Push**, **Pull** et **Rebase Upstream** de l'onglet Git permettent aussi d'exécuter ces opérations séparément. Avant un rebase, l'espace de travail doit être propre. En cas de conflit pendant **Rebase Upstream**, HagiCode interrompt le rebase et restaure le dépôt. Le **Pull --rebase** de Super Commit fonctionne différemment : lorsque le rebase échoue, l'exécution ne pousse pas et le résultat indique que le dépôt distant n'a pas été publié. Super Commit n'interrompt pas le rebase, le dépôt peut donc rester en cours de rebase. Résolvez le conflit dans un terminal, ou exécutez `git rebase --abort`. Pour le fonctionnement complet de l'onglet Git, voir [Panneau Git](/fr-FR/user-guide/git).
 
 ### Signature pour cette exécution
 
@@ -211,7 +211,7 @@ L'interrupteur **Signed-off-by** de la fenêtre de confirmation ajoute à cette 
 
 ### Exécution dans un Vault
 
-Dans l'interface de gestion des Vault, le menu d'actions d'un Vault propose aussi **Super Commit**. Il crée pour ce Vault une session dont le titre commence par `ACC ·`, et y exécute le commit.
+Dans l'interface de gestion des [Vault](/fr-FR/user-guide/vault), le menu d'actions d'un Vault propose aussi **Super Commit**. Il crée pour ce Vault une session dont le titre commence par `ACC ·`, et y exécute le commit.
 
 ### Ligne de commande : hagi commit
 
