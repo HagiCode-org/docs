@@ -142,7 +142,7 @@ MonoSpecs로 관리하는 프로젝트에서 Super Commit은 다음을 수행할
 - **새로 만든 브랜치**: 처음 게시를 시도하고 업스트림 브랜치를 설정합니다.
 - **Git Pull --rebase Before Push**: 푸시 전에 현재 브랜치를 업스트림 브랜치로 rebase합니다. “푸시”와 “현재 브랜치 유지”를 함께 켰을 때만 사용할 수 있습니다.
 
-Git 탭의 **Push**, **Pull**, **Rebase Upstream** 버튼으로도 이 작업을 개별적으로 실행할 수 있습니다. rebase 전에는 작업 공간이 깨끗한 상태여야 하며, 충돌이 발생하면 HagiCode가 rebase를 중단하고 저장소를 복원합니다.
+Git 탭의 **Push**, **Pull**, **Rebase Upstream** 버튼으로도 이 작업을 개별적으로 실행할 수 있습니다. rebase 전에는 작업 공간이 깨끗한 상태여야 하며, 충돌이 발생하면 HagiCode가 rebase를 중단하고 저장소를 복원합니다. Git 패널의 전체 작업 흐름은 [Git 패널](/ko-KR/user-guide/git)을 참고하십시오.
 
 ### 단일 실행의 공동 작성자 표기
 
