@@ -142,7 +142,7 @@ monospecs で管理されているプロジェクトでは、Super Commit は次
 - **新しく作成したブランチ**: 初回公開を試み、アップストリームブランチを設定します。
 - **Git Pull --rebase Before Push**: プッシュ前に現在のブランチをアップストリームブランチに rebase します。これは「プッシュ」と「現在のブランチを維持」の両方が有効な場合にのみ利用できます。
 
-Git タブの **Push**、**Pull**、**Rebase Upstream** ボタンでも、これらの操作を単独で実行できます。rebase の前にワークスペースがクリーンである必要があります。競合が発生した場合、HagiCode は rebase を中止し、リポジトリを元の状態に戻します。Git タブの操作の全体は、[Git パネル](/ja-JP/user-guide/git)を参照してください。
+Git タブの **Push**、**Pull**、**Rebase Upstream** ボタンでも、これらの操作を単独で実行できます。rebase の前にワークスペースがクリーンである必要があります。**Rebase Upstream** で競合が発生した場合、HagiCode は rebase を中止し、リポジトリを元の状態に戻します。**Super Commit** の Pull --rebase は動作が異なります。rebase が失敗した場合、その実行ではプッシュせず、結果にはリモートに公開されていないと表示されます。Super Commit は rebase を中止しないため、リポジトリが rebase の途中の状態のまま残ることがあります。ターミナルで競合を解決するか、`git rebase --abort` を実行してください。Git タブの操作の全体は、[Git パネル](/ja-JP/user-guide/git)を参照してください。
 
 ### 単一実行の署名
 
@@ -211,7 +211,7 @@ Co-Authored-By: Platform Bot <platform-bot@example.com>
 
 ### Vault での実行
 
-Vault の管理画面では、Vault の操作メニューにも **Super Commit** があります。これにより、その Vault 用にタイトルが `ACC ·` で始まるセッションが作成され、そのセッション内でコミットが実行されます。
+[Vault](/ja-JP/user-guide/vault) の管理画面では、Vault の操作メニューにも **Super Commit** があります。これにより、その Vault 用にタイトルが `ACC ·` で始まるセッションが作成され、そのセッション内でコミットが実行されます。
 
 ### コマンドライン：hagi commit
 
