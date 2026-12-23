@@ -44,7 +44,7 @@ Dans l'onglet Git de HagiCode, repérez le bouton **Super Commit** et cliquez de
 
 Ce bouton se trouve dans la zone des opérations Git, bien visible, généralement à côté de l'action de commit habituelle.
 
-**Remarque importante** : Super Commit porte sur l'ensemble des modifications non committées du dépôt sélectionné (fichiers indexés et non indexés inclus), et crée réellement les commits. Pour annuler, utilisez Git vous-même.
+**Remarque importante** : Super Commit porte sur les modifications non committées du dépôt sélectionné (fichiers indexés et non indexés inclus), et crée réellement les commits. Pour annuler, utilisez Git vous-même.
 
 Super Commit s'applique au dépôt actuellement sélectionné dans l'onglet Git.
 
@@ -56,7 +56,7 @@ Après le clic, rien ne s'exécute immédiatement : le tiroir de confirmation *
 
 Le tiroir contient les options suivantes :
 - **Git Profile** (profil Git) : obligatoire. Choisissez une identité Git enregistrée et valide ; elle est intégrée au prompt de l'IA et sert d'auteur de ce commit. Sans profil valide, créez-en un d'abord dans [Réglages Git](/fr-FR/user-guide/settings#git).
-- **Target branch strategy** (stratégie de branche cible) : continuer sur la branche actuelle, ou créer une nouvelle branche à partir de celle-ci. La nouvelle branche peut porter le nom que vous saisissez (sa disponibilité est vérifiée), ou un nom en kebab-case généré par l'IA à partir des modifications.
+- **Target branch strategy** (stratégie de branche cible) : continuer sur la branche actuelle, ou créer une nouvelle branche à partir de celle-ci. La nouvelle branche peut porter le nom que vous saisissez (si ce nom existe déjà, la création de la branche échoue), ou un nom en kebab-case généré par l'IA à partir des modifications.
 - **Push to remote after commit** (pousser vers le distant après le commit) : facultatif. Sur la branche actuelle, une vérification de sécurité en fast-forward est effectuée ; pour une nouvelle branche, HagiCode tente une première publication et configure la branche amont.
 - **Git Pull --rebase Before Push** (Pull --rebase avant le push) : disponible uniquement si le push est activé et que la branche actuelle est conservée.
 - **Signed-off-by** (uniquement pour cette exécution) : activé, il ajoute à cette exécution une ligne Signed-off-by standard de Git, selon le Git Profile choisi. La valeur par défaut se configure dans les réglages Git ; l'interrupteur ici ne vaut que pour cette exécution.
@@ -141,6 +141,8 @@ L'option **Push to remote after commit** de la fenêtre de confirmation détermi
 - **Branche actuelle** : une vérification de sécurité en fast-forward est effectuée avant le push. Si la branche distante a pris de l'avance, cette vérification échoue et le push n'est pas effectué.
 - **Nouvelle branche** : HagiCode tente une première publication et configure la branche amont.
 - **Git Pull --rebase Before Push** : rebase la branche actuelle sur sa branche amont avant le push ; disponible uniquement lorsque le push et le maintien de la branche actuelle sont activés simultanément.
+
+Dans les paramètres Git, ces interrupteurs ont les valeurs initiales suivantes : le push après commit est désactivé, et le Pull --rebase avant push est activé, mais il ne prend effet que lorsque le push est activé. Par défaut, Super Commit ne crée donc que des commits locaux, sans push.
 
 Les boutons **Push**, **Pull** et **Rebase Upstream** de l'onglet Git permettent aussi d'exécuter ces opérations séparément. Avant un rebase, l'espace de travail doit être propre. En cas de conflit pendant **Rebase Upstream**, HagiCode interrompt le rebase et restaure le dépôt. Le **Pull --rebase** de Super Commit fonctionne différemment : lorsque le rebase échoue, l'exécution ne pousse pas et le résultat indique que le dépôt distant n'a pas été publié. Super Commit n'interrompt pas le rebase, le dépôt peut donc rester en cours de rebase. Résolvez le conflit dans un terminal, ou exécutez `git rebase --abort`. Pour le fonctionnement complet de l'onglet Git, voir [Panneau Git](/fr-FR/user-guide/git).
 
@@ -235,7 +237,7 @@ Super Commit présente les limites suivantes :
 2. **Taille des fichiers** : pour des fichiers très volumineux ou un grand nombre de modifications, le traitement peut être long
 3. **Logique complexe** : pour des modifications de logique métier très complexes, l'IA peut ne pas saisir entièrement le contexte
 4. **Git Profile** : au moins un Git Profile valide est nécessaire avant de démarrer, faute de quoi le bouton de confirmation est indisponible
-5. **État du dépôt** : Super Commit traite l'ensemble des modifications non committées du dépôt sélectionné, fichiers indexés et non indexés compris ; le regroupement est décidé par l'IA
+5. **État du dépôt** : Super Commit traite les modifications non committées du dépôt sélectionné, fichiers indexés et non indexés compris ; le regroupement est décidé par l'IA. Les fichiers que l'IA ne place dans aucun groupe ne sont pas commités et restent dans l'espace de travail
 
 ### Cas où ce n'est pas adapté
 
