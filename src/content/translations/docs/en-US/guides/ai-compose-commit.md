@@ -142,6 +142,8 @@ The **Push to remote after commit** option in the confirmation drawer decides wh
 - **New branch**: tries a first publish and sets the upstream branch.
 - **Git Pull --rebase Before Push**: rebases the current branch onto its upstream before pushing. It is available only when both push and keep current branch are on.
 
+The starting values of these options in the Git settings are: push after commit is off by default, and pull --rebase before push is on by default but only applies when push is on. So by default, Super Commit creates local commits only and does not push.
+
 The **Push**, **Pull** and **Rebase Upstream** buttons in the Git tab can also run these operations on their own. Before a rebase, the working tree must be clean. If a conflict occurs during **Rebase Upstream**, HagiCode aborts the rebase and restores the repository. Super Commit's **Pull --rebase** works differently: when the rebase fails, the run does not push, and the result says the remote was not published. Super Commit does not abort the rebase, so the repository may stay in a rebase in progress. Resolve the conflict in a terminal, or run `git rebase --abort`. For the full Git tab workflow, see [Git Panel](/en-US/user-guide/git).
 
 ### Per-run attribution
