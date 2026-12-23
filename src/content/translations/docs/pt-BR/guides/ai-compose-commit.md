@@ -44,7 +44,7 @@ Na aba Git do HagiCode, encontre o botão “Super Commit” e clique nele.
 
 Esse botão fica em destaque na área de operações do Git, normalmente ao lado da operação de commit comum.
 
-**Aviso importante**: o Super Commit atua sobre todas as alterações não commitadas do repositório selecionado (tanto os arquivos em stage quanto os que não estão em stage) e cria o commit de fato. Se quiser desfazer, use o próprio Git para isso.
+**Aviso importante**: o Super Commit atua sobre as alterações não commitadas do repositório selecionado (tanto os arquivos em stage quanto os que não estão em stage) e cria o commit de fato. Se quiser desfazer, use o próprio Git para isso.
 
 O Super Commit atua sobre o repositório que está em foco na aba Git.
 
@@ -56,7 +56,7 @@ Ao clicar no botão, a execução não começa de imediato. Primeiro é aberta a
 
 A gaveta contém as seguintes opções:
 - **Git Profile** (Perfil Git): obrigatório. Escolha um perfil Git salvo e válido. Ele é incluído no prompt da IA como o autor deste commit. Se não houver nenhum perfil válido, crie um primeiro em [Configurações do Git](/pt-BR/user-guide/settings#git).
-- **Target branch strategy** (Estratégia de branch de destino): continuar na branch atual ou criar uma nova branch a partir dela. A nova branch pode usar o nome que você digitar (o nome é verificado quanto à disponibilidade) ou um nome em kebab-case gerado pela IA com base nas alterações.
+- **Target branch strategy** (Estratégia de branch de destino): continuar na branch atual ou criar uma nova branch a partir dela. A nova branch pode usar o nome que você digitar (se o nome já existir, a criação da branch falha) ou um nome em kebab-case gerado pela IA com base nas alterações.
 - **Push to remote after commit** (Enviar ao remoto após o commit): opcional. Na branch atual é feita uma verificação de segurança de fast-forward; em uma nova branch é feita a primeira publicação e a definição da branch upstream.
 - **Git Pull --rebase Before Push** (Git pull --rebase antes do push): disponível somente quando o envio está ativado e a branch atual é mantida.
 - **Signed-off-by** (somente nesta execução): quando ativado, esta execução gera a linha de rodapé Signed-off-by padrão do Git com base no Git Profile escolhido. O Padrão é definido nas configurações do Git; esta chave afeta apenas esta execução.
@@ -141,6 +141,8 @@ A opção **Push to remote after commit** da gaveta de confirmação define se o
 - **Branch atual**: antes do push é feita uma verificação de segurança de fast-forward. Se a branch remota já estiver à frente, a verificação falha e o push não é executado.
 - **Nova branch criada**: é feita a primeira publicação, com a definição da branch upstream.
 - **Git Pull --rebase Before Push**: antes do push, a branch atual é rebaseada sobre a branch upstream. Essa opção só fica disponível quando o envio está ativado e a branch atual é mantida.
+
+Os itens acima começam com estes valores nas configurações do Git: o envio após o commit vem desativado, e o Pull --rebase antes do push vem ativado, mas só tem efeito quando o envio está ativado. Por isso, por padrão, o Super Commit cria apenas commits locais e não faz push.
 
 Os botões **Push**, **Pull** e **Rebase Upstream** da aba Git também executam essas operações separadamente. Antes do rebase, o diretório de trabalho precisa estar limpo; se houver conflitos durante o **Rebase Upstream**, o HagiCode interrompe o rebase e restaura o repositório. O **Pull --rebase** do Super Commit funciona de outra forma: quando o rebase falha, a execução não faz o push e o resultado informa que o remoto não foi publicado. O Super Commit não interrompe o rebase, então o repositório pode ficar com um rebase em andamento. Resolva o conflito em um terminal ou execute `git rebase --abort`. Para o fluxo completo da aba Git, veja [Painel Git](/pt-BR/user-guide/git).
 
@@ -235,7 +237,7 @@ O recurso Super Commit tem as seguintes limitações:
 2. **Tamanho dos arquivos**: para arquivos muito grandes ou para um grande volume de alterações, o processamento pode demorar mais
 3. **Lógica complexa**: em alterações de regras de negócio extremamente complexas, a IA pode não compreender todo o contexto
 4. **Git Profile**: antes de começar, é preciso ter pelo menos um Git Profile válido; caso contrário, o botão de confirmação fica indisponível
-5. **Estado do repositório**: o Super Commit processa todas as alterações não commitadas do repositório selecionado, incluindo arquivos em stage e fora do stage; o agrupamento é decidido pela IA
+5. **Estado do repositório**: o Super Commit processa todas as alterações não commitadas do repositório selecionado, incluindo arquivos em stage e fora do stage; o agrupamento é decidido pela IA. Arquivos que nenhum grupo inclui não são commitados e permanecem no diretório de trabalho
 
 ### Cenários não indicados
 
