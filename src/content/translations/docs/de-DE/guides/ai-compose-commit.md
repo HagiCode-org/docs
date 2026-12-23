@@ -44,7 +44,7 @@ Finden Sie im Git-Tab von HagiCode die Schaltfläche „Super Commit“ und klic
 
 Diese Schaltfläche befindet sich im Git-Aktionsbereich an gut sichtbarer Stelle, meist neben der üblichen Commit-Aktion.
 
-**Wichtiger Hinweis**: Super Commit betrifft alle nicht committeten Änderungen im ausgewählten Repository (sowohl gestagte als auch ungestagte Dateien) und erstellt tatsächlich einen Commit. Zum Rückgängigmachen verwenden Sie bitte Git selbst.
+**Wichtiger Hinweis**: Super Commit betrifft die nicht committeten Änderungen im ausgewählten Repository (sowohl gestagte als auch ungestagte Dateien) und erstellt tatsächlich einen Commit. Zum Rückgängigmachen verwenden Sie bitte Git selbst.
 
 Super Commit wirkt auf das Repository, das im Git-Tab gerade fokussiert ist.
 
@@ -56,7 +56,7 @@ Nach dem Klick startet der Vorgang nicht sofort. Zuerst öffnet sich die Bestät
 
 Die Schublade enthält folgende Optionen:
 - **Git Profile** (Git-Autorenprofil): Pflichtfeld. Wählen Sie ein gültiges, gespeichertes Git-Profil. Es wird in den Prompt der KI geschrieben und dient als Autor dieses Commits. Ohne gültiges Profil müssen Sie es zuerst unter [Git-Einstellungen](/de-DE/user-guide/settings#git) anlegen.
-- **Target branch strategy** (Strategie für den Zielbranch): Entweder bleiben Sie beim aktuellen Branch oder Sie erstellen auf Basis des aktuellen Branches einen neuen. Der neue Branch kann den von Ihnen eingegebenen Namen erhalten (die Verfügbarkeit wird geprüft) oder die KI erzeugt anhand der Änderungen einen Namen im kebab-case.
+- **Target branch strategy** (Strategie für den Zielbranch): Entweder bleiben Sie beim aktuellen Branch oder Sie erstellen auf Basis des aktuellen Branches einen neuen. Der neue Branch kann den von Ihnen eingegebenen Namen erhalten (ist der Name bereits vergeben, schlägt das Anlegen des Branches fehl) oder die KI erzeugt anhand der Änderungen einen Namen im kebab-case.
 - **Push to remote after commit** (nach dem Commit an das Remote pushen): Optional. Beim aktuellen Branch wird eine Fast-Forward-Sicherheitsprüfung durchgeführt. Ein neuer Branch wird beim ersten Veröffentlichen gepusht und mit einem Upstream-Branch verknüpft.
 - **Git Pull --rebase Before Push** (vor dem Push pull --rebase ausführen): Nur verfügbar, wenn gepusht wird und der aktuelle Branch beibehalten wird.
 - **Signed-off-by** (nur für diesen Lauf): Ist die Option aktiviert, erzeugt dieser Lauf gemäß dem gewählten Git-Profil den Git-Standard-Trailer Signed-off-by. Der Standardwert wird in den Git-Einstellungen konfiguriert, der Schalter hier wirkt nur auf diesen Lauf.
@@ -141,6 +141,8 @@ Die Option **Push to remote after commit** in der Bestätigungsschublade entsche
 - **Aktueller Branch**: Vor dem Push erfolgt eine Fast-Forward-Sicherheitsprüfung. Ist der Remote-Branch bereits weiter, schlägt die Prüfung fehl und es wird nicht gepusht.
 - **Neu erstellter Branch**: Es wird versucht, ihn erstmals zu veröffentlichen und einen Upstream-Branch festzulegen.
 - **Git Pull --rebase Before Push**: Vor dem Push wird der aktuelle Branch auf den Upstream-Branch rebased. Diese Option ist nur verfügbar, wenn Push und das Beibehalten des aktuellen Branches gleichzeitig aktiviert sind.
+
+Die Anfangswerte dieser Schalter in den Git-Einstellungen sind: Push nach dem Commit ist standardmäßig ausgeschaltet, `pull --rebase` vor dem Push ist standardmäßig eingeschaltet, wirkt aber nur, wenn der Push eingeschaltet ist. Standardmäßig erstellt Super Commit daher nur einen lokalen Commit und pusht nicht.
 
 Die Schaltflächen **Push**, **Pull** und **Rebase Upstream** im Git-Tab führen diese Aktionen auch einzeln aus. Vor einem Rebase muss das Arbeitsverzeichnis sauber sein. Kommt es bei **Rebase Upstream** zu Konflikten, bricht HagiCode den Rebase ab und stellt das Repository wieder her. Das **Pull --rebase** von Super Commit arbeitet anders: Schlägt der Rebase fehl, wird in diesem Lauf nicht gepusht, und das Ergebnis meldet, dass das Remote-Repository nicht veröffentlicht wurde. Super Commit bricht den Rebase jedoch nicht ab, sodass das Repository mitten im Rebase stehen bleiben kann. Lösen Sie den Konflikt dann im Terminal oder führen Sie `git rebase --abort` aus. Die vollständige Bedienung des Git-Tabs finden Sie im [Git-Panel](/de-DE/user-guide/git).
 
@@ -235,7 +237,7 @@ Super Commit hat folgende Einschränkungen:
 2. **Dateigröße**: Bei sehr großen Dateien oder umfangreichen Änderungen kann die Verarbeitung länger dauern
 3. **Komplexe Logik**: Bei äußerst komplexen fachlichen Änderungen erfasst die KI den Kontext möglicherweise nicht vollständig
 4. **Git Profile**: Vor dem Start ist mindestens ein gültiges Git-Profil nötig, sonst ist die Bestätigungsschaltfläche nicht verfügbar
-5. **Repository-Status**: Super Commit verarbeitet alle nicht committeten Änderungen im ausgewählten Repository, einschließlich gestagter und ungestagter Dateien. Die Gruppierung legt die KI fest.
+5. **Repository-Status**: Super Commit verarbeitet die nicht committeten Änderungen im ausgewählten Repository, einschließlich gestagter und ungestagter Dateien. Die Gruppierung legt die KI fest. Dateien, die die KI keiner Gruppe zuordnet, werden nicht committet und bleiben im Arbeitsverzeichnis.
 
 ### Nicht geeignete Szenarien
 
