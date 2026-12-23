@@ -1,0 +1,349 @@
+---
+title: 使用 Docker 部署
+description: 在伺服器、NAS 或沒有桌面環境的機器上，使用 Docker Compose 執行 HagiCode。說明何時選擇 Docker，如何用產生器得到 docker-compose.yml，映像檔從哪裡拉取，連接埠與資料目錄怎樣持久化，Agent CLI 憑證怎樣提供，以及啟動、升級、備份和疑難排解。
+sidebar:
+  order: 30
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+如果你要在伺服器、NAS 或沒有桌面環境的機器上執行 HagiCode，使用 Docker 比安裝 Desktop 更合適。本頁先說明何時選擇 Docker，再依產生器表單的順序解釋每個設定項。之後說明映像檔和連接埠，接著說明資料目錄與憑證。最後是日常操作和疑難排解。
+
+:::note[本頁只說明伺服器端容器]
+Docker 部署只執行 HagiCode 伺服器端。Desktop 的版本管理、相依項管理和系統診斷等圖形介面不隨容器提供。個人電腦上日常使用，請參閱 [Desktop 安裝](/zh-Hant/installation/desktop) 或 [Microsoft Store 安裝](/zh-Hant/installation/windows-store)。
+:::
+
+## 何時選擇 Docker
+
+| 你的情況 | 建議方式 |
+| --- | --- |
+| 個人電腦，想要圖形介面、版本切換和一鍵啟動 | [Desktop 安裝](/zh-Hant/installation/desktop) 或 [Microsoft Store 安裝](/zh-Hant/installation/windows-store) |
+| 執行在 Linux 伺服器、NAS 或沒有桌面的機器上 | Docker 部署（本頁） |
+| 想讓區域網路中的多台裝置存取同一個 HagiCode | Docker 部署（本頁） |
+| 不想在主機上安裝 Node.js、Git 和各個 Agent CLI | Docker 部署（本頁），映像檔中已經包含它們 |
+
+使用 Docker 有幾點需要先知道：
+
+- **執行環境已經打包。** 映像檔內建 Node.js 24、Git，以及 `claude`、`codex`、`opencode` 和 `openspec` 指令。主機不需要另外安裝這些軟體。
+- **資料儲存在磁碟區中。** 容器可以刪除和重建，資料仍保存在 Docker 具名磁碟區中。升級時只需替換映像檔。
+- **憑證要自行提供。** Agent CLI 的 API 權杖要寫入設定檔。產生的設定不會掛載主機上的 CLI 登入目錄，主機的登入狀態不會自動帶進容器。
+
+## 開始之前
+
+- 一台已安裝 Docker 與 Docker Compose 的機器。本頁指令使用 `docker compose`。
+- 機器架構是 `linux/amd64` 或 `linux/arm64`。映像檔同時提供這兩種架構。
+- 能存取 Docker Hub，用來拉取映像檔。
+- 至少準備好一種 Agent CLI 的憑證：Claude 的 API 權杖、Codex 的 API Key，或 OpenCode 的設定檔。
+- 一個存放程式碼倉庫的主機目錄，本頁稱為工作目錄。
+- 如果要啟用 HTTPS，還需要一個區域網路內的固定位址。
+
+:::caution[產生的檔案含有明文憑證]
+產生器會把 API 權杖等憑證直接寫入 `docker-compose.yml`，沒有加密。不要把這個檔案提交到 Git，也不要貼到聊天或工單中。
+:::
+
+## 建議路徑：用產生器產生 docker-compose.yml
+
+開啟 [Docker Compose 設定產生器](https://builder.hagicode.com)，在表單中選擇設定，產生可以直接使用的 `docker-compose.yml`。產生器會處理環境變數、磁碟區和連接埠之間的對應關係，建議先用它產生，再依需要修改。
+
+表單分為六個分區，依序是：
+
+- 部署模式
+- 基礎部署
+- 執行器能力
+- HTTPS 存取
+- 資料庫策略
+- 進階設定
+
+下面依這個順序說明。分區名稱以中文介面為準。
+
+### 第 1 步：選擇部署模式
+
+- **本地快速體驗（建議新使用者）**：使用 SQLite，不需要額外的資料庫。本頁預設依這個模式說明。
+- **完整自訂**：執行器分區會多出 Code Server 的設定，見下文第 3 步中的 Code Server 小節。
+
+資料庫策略分區固定使用 SQLite，沒有可選項。
+
+### 第 2 步：基礎部署
+
+| 欄位 | 預設值 | 說明 |
+| --- | --- | --- |
+| HTTP 連接埠 | `45000` | 主機上存取網頁的連接埠，對應到容器內的 `45000`。範圍是 1 到 65535。啟用 HTTPS 後，這個連接埠不再對應到主機。 |
+| 容器名稱 | `hagicode-app` | `docker ps` 中顯示的容器名稱。 |
+| 映像檔標籤 | `0` | 要拉取的映像檔版本。`0` 只是佔位示例，請填寫具體版本號，見[映像檔從哪裡拉取](#映像檔從哪裡拉取)。 |
+| 主機作業系統 | Linux | 決定是否匯出 PUID 和 PGID，並決定工作目錄的示例路徑。選擇 Windows 時不匯出 PUID 和 PGID。 |
+| 映像檔來源 | Docker Hub | 目前只有這一個選項。 |
+
+### 第 3 步：執行器能力
+
+執行器是 HagiCode 呼叫的 Agent CLI，**至少啟用一個**。Claude、Codex 和 OpenCode 可以同時啟用，彼此不互斥。未啟用的執行器不會出現在產生的檔案中。
+
+#### 容器 EULA
+
+勾選「接受容器 EULA」後，產生的檔案會寫入 `ACCEPT_EULA: "Y"`。勾選之前，請先閱讀 EULA。
+
+#### Claude
+
+| 欄位 | 寫入的變數 | 說明 |
+| --- | --- | --- |
+| API 提供商 | `ANTHROPIC_URL` | 可選 Anthropic 官方 API、MiniMax、火山引擎 Coding Plan 或自訂 API 端點。MiniMax 和火山引擎提供的是 Anthropic 相容介面。選擇 Anthropic 官方 API 時不寫入 `ANTHROPIC_URL`。 |
+| API 權杖 | `ANTHROPIC_AUTH_TOKEN` | 啟用 Claude 時必填。 |
+| API 端點 URL | `ANTHROPIC_URL` | 只有選擇「自訂 API 端點」時必填。 |
+| Sonnet、Opus、Haiku 模型版本 | `ANTHROPIC_SONNET_MODEL` 等 | 可選。容器啟動時，它們會作為 Claude Code 的預設模型寫入容器內的 `~/.claude/settings.json`。 |
+| 啟用 Agent Teams 功能 | `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` | 實驗性功能。勾選後匯出這個變數。設定了 API 權杖時，容器入口腳本在沒有該變數的情況下預設寫入 `1`，也就是開啟。所以不勾選，並不等於關閉。 |
+
+啟動時，入口腳本會把權杖和端點寫入容器內的 `~/.claude/settings.json`，檔案權限為 600。
+
+#### Codex
+
+| 欄位 | 寫入的變數 | 說明 |
+| --- | --- | --- |
+| Codex API Key | `CODEX_API_KEY` | 啟用 Codex 時必填。 |
+| Codex Base URL | `CODEX_BASE_URL` | 可選。留空時使用 Codex 的預設端點。 |
+
+#### OpenCode
+
+| 欄位 | 說明 |
+| --- | --- |
+| OpenCode 模型 | 寫入 `AI__OpenCode__Model`。預設值是 `anthropic/claude-sonnet-4`，可以改成你的服務商支援的模型名稱。 |
+| 設定來源 | 選擇「預設持久化」或「主機檔案路徑」。 |
+
+選擇**預設持久化**時，產生器會掛載三個具名磁碟區，分別保存 OpenCode 的設定、認證和模型快取。這是建議方式，不需要在主機上準備檔案。
+
+選擇**主機檔案路徑**時，產生器會把主機上的檔案掛載進容器：
+
+- `opencode.json`：必填。填寫主機上的絕對路徑，檔名必須以 `.json` 結尾，並且指向檔案而不是目錄。例如 Linux 下的 `/srv/opencode/opencode.json`。
+- `auth.json`：可選。OpenCode 的登入狀態。想沿用主機上已有的登入，就在這裡填寫路徑。產生器不會替你複製登入檔案。
+- `models.json`：可選。模型快取。
+
+#### Code Server
+
+Code Server 只在完整自訂模式下出現。它的設定包括容器內監聽位址（預設 `127.0.0.1`）、連接埠（預設 `36529`）和認證模式（`none` 或 `password`）。預設不向主機發布連接埠。勾選發布到主機後，連接埠只綁定到本機回環位址 `127.0.0.1`。選擇 `password` 時，密碼會以 `CODE_SERVER_PASSWORD` 變數明文寫入產生的檔案。
+
+### 第 4 步：HTTPS 存取（可選）
+
+勾選「啟用 HTTPS 代理」後，產生器會增加一個 `https-proxy` 服務，映像檔是 `caddy:2-alpine`。
+
+- Caddy 把請求轉發到 HagiCode 容器的 `45000` 連接埠。
+- HTTPS 連接埠預設是 `443`。連接埠為 443 時，還會對應主機的 `80` 連接埠，用來把 HTTP 請求導向 HTTPS。
+- 啟用後，HagiCode 容器的 HTTP 連接埠不再對應到主機，只能透過 HTTPS 代理存取。
+- **區域網路 IP** 填寫主機在區域網路中的 IPv4 或 IPv6 位址，例如 `192.168.1.100`。它會成為 Caddyfile 中的站點位址。`localhost` 只適合本機存取，不適合區域網路共享。
+- Caddy 使用 `tls internal` 產生自簽章憑證，憑證保存在 `caddy_data` 磁碟區中。第一次存取時，瀏覽器會提示憑證不受信任，需要在瀏覽器中信任它。刪除 `caddy_data` 磁碟區後，憑證會重新產生，需要再次信任。
+
+### 第 5 步：進階設定
+
+| 欄位 | 說明 |
+| --- | --- |
+| 工作目錄路徑 | 主機上存放程式碼倉庫的目錄，掛載到容器內的 `/app/workdir`。必須填寫。建議填寫放著多個倉庫的上層目錄，例如 `/home/user/repos`。 |
+| 工作目錄由 root 使用者建立 | 如果工作目錄是用 root 建立的，勾選它。勾選後不匯出 PUID 和 PGID，容器內仍以預設的 1000 使用者執行。這種情況下容器通常無法寫入該目錄，更好的辦法是修改目錄權限，見[工作目錄無法寫入](#工作目錄無法寫入)。 |
+| PUID 和 PGID | 僅 Linux 下顯示。容器內的 `hagicode` 使用者會改用這兩個 ID 執行，使容器寫入的檔案與主機使用者一致。預設都是 `1000`。用 `id -u` 和 `id -g` 可以查看你自己的值。 |
+| 授權金鑰類型 | 預設選取「公共測試金鑰」。選擇「自訂金鑰」時，填寫你的授權金鑰，它會寫入 `License__Activation__LicenseKey`。 |
+
+### 第 6 步：匯出檔案
+
+- 複製產生的 YAML，或點擊下載，得到 `docker-compose.yml`。
+- 如果啟用了 HTTPS，把 Caddyfile 預覽中的內容儲存為與 `docker-compose.yml` 同一目錄下的 `Caddyfile`。
+
+## 產生的檔案裡有什麼
+
+### 服務
+
+| 服務 | 映像檔 | 說明 |
+| --- | --- | --- |
+| `hagicode` | `newbe36524/hagicode:<標籤>` | HagiCode 伺服器端。 |
+| `https-proxy` | `caddy:2-alpine` | 只有啟用 HTTPS 時才會出現。 |
+
+所有服務都接入名為 `pcode-network` 的橋接網路。
+
+### 連接埠
+
+- 未啟用 HTTPS 時，對應是 `"<HTTP 連接埠>:45000"`。預設值是 `"45000:45000"`。
+- 啟用 HTTPS 時，對應是 `"<HTTPS 連接埠>:443"`。HTTPS 連接埠為 443 時，另外對應 `"80:80"`。
+- 容器內的連接埠固定是 `45000`，由 `ASPNETCORE_URLS` 決定。你只需要修改主機的連接埠，容器內連接埠不要改。
+- 產生的連接埠對應沒有指定綁定位址，Docker 會監聽主機的所有網路介面。請閱讀[區域網路存取與安全提醒](#區域網路存取與安全提醒)。
+
+### 磁碟區與掛載
+
+| 掛載來源 | 容器內路徑 | 保存什麼 |
+| --- | --- | --- |
+| 你填寫的工作目錄 | `/app/workdir` | 程式碼倉庫，直接來自主機。 |
+| `hagicode_data`（具名磁碟區） | `/app/data` | 系統級資料，包括主資料庫 `hagicode.db`。 |
+| `hagicode_saves`（具名磁碟區） | `/app/saves` | 存檔資料，預設存檔為 `save0`。 |
+| `claude-data`（具名磁碟區，啟用 Claude 時） | `/home/hagicode/.claude` | Claude Code 的設定與狀態。 |
+| `codex-data`（具名磁碟區，啟用 Codex 時） | `/home/hagicode/.codex` | Codex 的設定與狀態。 |
+| `opencode-config-data`、`opencode-auth-data`、`opencode-models-data`（預設持久化時） | `/home/hagicode/.config/opencode`、`/home/hagicode/.local/share/opencode`、`/home/hagicode/.cache/opencode` | OpenCode 的設定、認證和模型快取。 |
+| 你指定的主機檔案（主機檔案路徑模式） | `/home/hagicode/.config/opencode/opencode.json` 等 | 你指定的 OpenCode 設定、認證和模型快取檔案。 |
+
+具名磁碟區由 Docker 管理。`docker compose down` 不會刪除它們，`docker compose down -v` 會刪除。磁碟區名稱通常帶有 Compose 專案名稱前綴，專案名稱預設是所在目錄名稱，例如 `<目錄名稱>_hagicode_data`。用 `docker volume ls` 可以查看實際的磁碟區名稱。
+
+### 主資料庫在哪裡
+
+產生器寫入的連線字串是 `Data Source=/app/data/hagicode.db`，所以用產生器部署時，主資料庫位於 `hagicode_data` 磁碟區中。存檔目錄 `/app/saves` 同樣需要保留。備份時兩個磁碟區都要備份，見[備份資料](#備份資料)。
+
+### 固定值
+
+下列項目沒有出現在表單中，產生器直接寫入：
+
+- `ASPNETCORE_ENVIRONMENT: Production`
+- `TZ: Asia/Shanghai`
+- `Database__Provider: sqlite`
+- `restart: unless-stopped`：容器異常退出後會自動重新啟動。手動執行 `docker compose stop` 之後，它不會自動啟動。
+
+## 映像檔從哪裡拉取
+
+- **Docker Hub**：`newbe36524/hagicode`，這是產生器使用的映像檔。映像檔同時提供 `linux/amd64` 和 `linux/arm64`，Docker 會依主機的架構選擇。
+- **阿里雲 ACR**：目前不提供。需要中國大陸的映像檔加速時，請為 Docker 設定你自己的映像檔加速器。
+
+映像檔標籤請填寫具體的版本號，例如 `0.2.14`。每次發布只會新增一個與版本號同名的標籤。`latest` 和 `0` 這兩個標籤不會隨新版本更新，指向的是很早以前的映像檔，所以產生器中預設的 `0` 要改成具體版本號。可用的版本號可在 Docker Hub 的 [newbe36524/hagicode 標籤頁](https://hub.docker.com/r/newbe36524/hagicode/tags)查看。
+
+手動拉取的指令是：
+
+```bash
+docker pull newbe36524/hagicode:0.2.14
+```
+
+## 啟動、查看狀態與日誌
+
+把產生的 `docker-compose.yml`（啟用 HTTPS 時還要有 `Caddyfile`）放在同一個目錄中，然後執行：
+
+```bash
+docker compose up -d                # 背景啟動，首次會拉取映像檔
+docker compose ps                   # 查看容器狀態
+docker compose logs -f hagicode     # 持續查看日誌，按 Ctrl+C 離開
+docker compose stop                 # 停止容器，保留容器和資料
+docker compose down                 # 停止並刪除容器與網路，保留具名磁碟區
+```
+
+啟動日誌中，入口腳本會逐項列印檢查結果，例如 `✓ Claude Code configured from ANTHROPIC_AUTH_TOKEN`。你可以透過這些行確認憑證是否已經生效。
+
+啟動成功後，在瀏覽器中開啟：
+
+- 未啟用 HTTPS：`http://<主機區域網路 IP>:<HTTP 連接埠>`
+- 啟用 HTTPS 時：`https://<區域網路 IP>/`。HTTPS 連接埠不是 443 時，寫成 `https://<區域網路 IP>:<HTTPS 連接埠>/`。
+
+第一次進入 Web 介面會看到初始化精靈。接著依照[初始化精靈設定](/zh-Hant/quick-start/wizard-setup)完成語言、預設 Hagicoder 和第一個專案的設定。
+
+## 升級映像檔
+
+1. 先備份，見下一節。
+2. 修改 `docker-compose.yml` 中 `hagicode` 服務的 `image`，把標籤改為新版本。也可以重新用產生器匯出。
+3. 拉取新映像檔，並重建容器：
+
+```bash
+docker compose pull hagicode
+docker compose up -d hagicode
+```
+
+資料保存在磁碟區中，重建容器不會刪除它們。升級後，用 `docker compose logs -f hagicode` 確認啟動正常。
+
+回退到舊版本不一定能讀取升級後寫入的資料。回退前請先備份，必要時從備份還原。
+
+## 備份資料
+
+需要備份的內容：
+
+- `hagicode_data` 磁碟區，包含系統資料和主資料庫。
+- `hagicode_saves` 磁碟區，包含存檔。
+- 如果啟用了 Claude、Codex 或 OpenCode 的磁碟區，也一併備份。
+- `docker-compose.yml` 和 `Caddyfile`（如有）。這兩個檔案包含憑證，備份時要像對待密碼一樣保管。
+
+建議先停止容器，再複製資料，避免複製到正在寫入的資料庫：
+
+```bash
+docker compose stop hagicode
+docker run --rm -v <磁碟區名稱>:/from -v "$PWD":/to alpine tar czf /to/<備份檔名>.tar.gz -C /from .
+docker compose start hagicode
+```
+
+把 `<磁碟區名稱>` 換成 `docker volume ls` 中看到的完整磁碟區名稱，例如 `<目錄名稱>_hagicode_saves`。對 `hagicode_data` 磁碟區重複一次。還原時反向操作：把封存檔解壓到對應的磁碟區中，再啟動容器。
+
+如果要在 Desktop 與 Docker 之間遷移資料，請閱讀[備份與換機遷移](/zh-Hant/user-guide/backup-and-migration)。
+
+## 區域網路存取與安全提醒
+
+- HagiCode **沒有登入功能**。任何能存取到這個連接埠的人，都可以使用它的全部功能。這一點與[金鑰與安全](/zh-Hant/faq/security-and-keys)中的說明一致。
+- 產生器預設的連接埠對應沒有指定綁定位址，Docker 會在主機的所有網路介面上監聽。不要在路由器或雲端伺服器上把這個連接埠對應到公網。如果只想在本機存取，把對應改為 `"127.0.0.1:45000:45000"`。
+- 只在區域網路使用時，最好再用防火牆限制來源，例如只允許你的內網網段存取。
+- HTTPS 只加密傳輸，不提供登入，不能取代存取控制。
+- `docker-compose.yml` 中包含 API 權杖和金鑰。不要提交到 Git，也不要傳給別人。建議把檔案權限設為只有你能讀取，例如 `chmod 600 docker-compose.yml`。
+
+## 常見問題與疑難排解
+
+### 連接埠已被占用
+
+`docker compose up` 提示主機連接埠已被使用。在 `docker-compose.yml` 中只修改左邊的主機連接埠，例如改為 `"45001:45000"`。容器內連接埠保持 `45000` 不變，然後執行 `docker compose up -d`。
+
+### 工作目錄無法寫入
+
+症狀是日誌或介面操作中出現權限錯誤，例如 `Permission denied`。
+
+先查看主機目錄的擁有者：
+
+```bash
+ls -ln /你的/工作目錄
+```
+
+輸出中的第三欄和第四欄分別是擁有者的數字 UID 和 GID。把 `PUID` 和 `PGID` 改成這兩個值，然後執行 `docker compose up -d`。
+
+如果目錄是 root 建立的，最直接的辦法是把擁有者改成你自己的使用者：
+
+```bash
+sudo chown -R "$(id -u):$(id -g)" /你的/工作目錄
+```
+
+然後保持 PUID 和 PGID 與你的使用者一致。
+
+### 掛載目錄為空
+
+- **工作目錄裡看不到倉庫**：確認「工作目錄路徑」是主機上真實存在的絕對路徑。如果路徑不存在，Docker 會在主機上自動建立一個由 root 擁有的空目錄。用 `docker compose exec hagicode ls /app/workdir` 可以查看容器中實際看到的內容。
+- **資料好像不見了**：先用 `docker volume ls` 確認磁碟區還在。`docker compose down -v` 會刪除具名磁碟區，刪除後的資料無法從 Docker 復原，所以執行前請先備份。
+
+### 找不到 Claude、Codex 或 OpenCode 指令
+
+入口腳本啟動前會檢查 `hagiscript`、`claude`、`openspec`、`opencode` 和 `codex` 這幾個指令。缺少其中任何一個，日誌會顯示 `... is not available on PATH; rebuild the image with hagiscript npm-sync completed`。這說明映像檔不完整。換用其他版本的標籤再試；如果仍然出現，請把這段日誌附在問題回報中。
+
+### 日誌提示沒有 Claude 設定
+
+日誌中出現 `Warning: No Claude configuration available`，說明既沒有 API 權杖，也沒有掛載的 Claude 設定。回到產生器，在 Claude 分區填寫 API 權杖，重新匯出 `docker-compose.yml`，再執行 `docker compose up -d`。
+
+### HTTPS 頁面提示憑證不受信任
+
+Caddy 使用的是自簽章憑證，首次存取時瀏覽器提示不受信任是正常現象。在瀏覽器中信任該憑證即可，操作方法見所用瀏覽器的說明文件。憑證保存在 `caddy_data` 磁碟區中，不要隨意刪除這個磁碟區。
+
+### 頁面打不開
+
+依序檢查：
+
+1. `docker compose ps`：`hagicode` 是否在執行。
+2. `docker compose logs -f hagicode`：是否有錯誤訊息。
+3. 存取位址是否使用了主機的區域網路 IP，連接埠是否與 HTTP 連接埠或 HTTPS 連接埠一致。
+4. 主機的防火牆是否放行了這個連接埠。
+
+## 繼續閱讀
+
+<CardGrid>
+  <LinkCard
+    title="伺服器端設定"
+    href="/user-guide/server-configuration"
+    description="容器中可以用環境變數覆寫的設定項，以及對外存取與反向代理。"
+  />
+  <LinkCard
+    title="備份與換機遷移"
+    href="/user-guide/backup-and-migration"
+    description="備份存檔與資料，在 Desktop 與 Docker 之間遷移。"
+  />
+  <LinkCard
+    title="金鑰與安全"
+    href="/faq/security-and-keys"
+    description="了解 HagiCode 保存了哪些敏感資訊，以及沒有登入功能意味著什麼。"
+  />
+  <LinkCard
+    title="初始化精靈設定"
+    href="/quick-start/wizard-setup"
+    description="容器啟動後，在 Web 介面完成首次設定。"
+  />
+  <LinkCard
+    title="AI Agent CLI 安裝"
+    href="/related-software-installation/ai-agent-cli/"
+    description="了解各個 Agent CLI 的用途與官方入口。"
+  />
+</CardGrid>
