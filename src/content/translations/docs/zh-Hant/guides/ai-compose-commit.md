@@ -44,7 +44,7 @@ Super Commit 會讀取目前的程式碼變更，並依 Conventional Commits 產
 
 這個按鈕位於 Git 操作區域的顯眼位置，通常在一般提交操作旁邊。
 
-**重要提示**：Super Commit 面向所選儲存庫中全部未提交的變更（已暫存和未暫存的檔案都包括在內），並會真正建立提交。如需復原，請自行使用 Git 處理。
+**重要提示**：Super Commit 面向所選儲存庫中未提交的變更（已暫存和未暫存的檔案都包括在內），並會真正建立提交。如需復原，請自行使用 Git 處理。
 
 Super Commit 作用於 Git 分頁中目前聚焦的儲存庫。
 
@@ -56,7 +56,7 @@ Super Commit 作用於 Git 分頁中目前聚焦的儲存庫。
 
 抽屜中包含以下選項：
 - **Git Profile**（Git 作者資料）：必選。選擇一個有效的已儲存 Git 身分，它會被寫入 AI 的 prompt，作為本次提交的作者。沒有有效資料時，需要先到 [Git 設定](/zh-Hant/user-guide/settings#git) 中建立。
-- **Target branch strategy**（目標分支策略）：繼續使用目前分支，或基於目前分支建立新分支，新分支可以使用你輸入的名稱（會檢查名稱是否可用），也可以由 AI 根據變更產生 kebab-case 名稱。
+- **Target branch strategy**（目標分支策略）：繼續使用目前分支，或基於目前分支建立新分支，新分支可以使用你輸入的名稱（名稱已存在時，建立分支會失敗），也可以由 AI 根據變更產生 kebab-case 名稱。
 - **Push to remote after commit**（提交後推送到遠端）：可選。目前分支會做快進安全檢查；新分支會嘗試首次發布並設定上游分支。
 - **Git Pull --rebase Before Push**（推送前先 pull --rebase）：僅在推送且保持目前分支時可用。
 - **Signed-off-by**（僅本次執行）：開啟後，本次執行會依所選 Git Profile 產生 Git 標準的 Signed-off-by 尾註。預設值可在 Git 設定中調整，這裡的開關只影響本次執行。
@@ -141,6 +141,8 @@ Co-Authored-By: HagiCode <noreply@hagicode.com>
 - **目前分支**：推送前做快進（fast-forward）安全檢查。如果遠端分支已經領先，快進檢查會失敗，推送不會執行。
 - **新建的分支**：嘗試首次發布，並設定上游分支。
 - **Git Pull --rebase Before Push**：推送前先把目前分支 rebase 到上游分支，只在「推送」並且「保持目前分支」同時開啟時可用。
+
+這幾個開關在 Git 設定裡的初始值是：提交後推送預設關閉，推送前 `pull --rebase` 預設開啟，但只在推送開啟時生效。所以預設情況下，超級提交只建立本地提交，不推送。
 
 Git 分頁的 **Push**、**Pull** 和 **Rebase Upstream** 按鈕也能單獨執行這些操作。Rebase 前工作區必須是乾淨的。在 **Rebase Upstream** 中如果出現衝突，HagiCode 會中止 rebase 並復原儲存庫。**Super Commit** 中的 Pull --rebase 不同：rebase 失敗時本次不推送，結果會說明遠端未發布；**Super Commit** 不會中止 rebase，儲存庫可能停留在 rebase 進行中的狀態，需要你在終端機中解決衝突，或執行 `git rebase --abort`。Git 面板的完整操作見 [Git 面板](/zh-Hant/user-guide/git)。
 
@@ -235,7 +237,7 @@ Super Commit 功能存在以下限制：
 2. **檔案大小**：對於特別大的檔案或大量變更，處理時間可能較長
 3. **複雜邏輯**：對於極度複雜的業務邏輯變更，AI 可能無法完全理解上下文
 4. **Git Profile**：開始前需要至少一個有效的 Git Profile，否則確認按鈕不可用
-5. **儲存庫狀態**：Super Commit 處理所選儲存庫中全部未提交的變更，包括已暫存和未暫存的檔案；分組由 AI 決定
+5. **儲存庫狀態**：Super Commit 處理所選儲存庫中未提交的變更，包括已暫存和未暫存的檔案；分組由 AI 決定。AI 沒有放進任何一組的檔案不會被提交，會留在工作區
 
 ### 不適用的情境
 
