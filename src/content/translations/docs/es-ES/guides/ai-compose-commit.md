@@ -44,7 +44,7 @@ En la pestaña Git de HagiCode, busque el botón **Super Commit** y haga clic en
 
 Este botón está en una posición destacada del área de operaciones de Git, normalmente junto al commit habitual.
 
-**Aviso importante**: Super Commit actúa sobre todos los cambios sin confirmar del repositorio seleccionado (se incluyen tanto los archivos preparados como los no preparados) y crea el commit de verdad. Si necesita deshacerlo, hágalo usted mismo con Git.
+**Aviso importante**: Super Commit actúa sobre los cambios sin confirmar del repositorio seleccionado (se incluyen tanto los archivos preparados como los no preparados) y crea el commit de verdad. Si necesita deshacerlo, hágalo usted mismo con Git.
 
 Super Commit actúa sobre el repositorio que tiene el foco en la pestaña Git.
 
@@ -56,7 +56,7 @@ Al hacer clic en el botón no se ejecuta nada de inmediato: primero se abre el c
 
 El cajón incluye estas opciones:
 - **Git Profile** (perfil de autor de Git): obligatorio. Seleccione un perfil de Git guardado y válido; se incluirá en el prompt de la IA como autor de este commit. Si no hay ningún perfil válido, primero cree uno en [Configuración de Git](/es-ES/user-guide/settings#git).
-- **Target branch strategy** (estrategia de rama de destino): continuar en la rama actual o crear una rama nueva a partir de ella. La rama nueva puede usar el nombre que escriba (se comprueba que esté disponible) o un nombre en kebab-case que genere la IA a partir de los cambios.
+- **Target branch strategy** (estrategia de rama de destino): continuar en la rama actual o crear una rama nueva a partir de ella. La rama nueva puede usar el nombre que escriba (si ese nombre ya existe, la creación de la rama falla) o un nombre en kebab-case que genere la IA a partir de los cambios.
 - **Push to remote after commit** (enviar al remoto tras el commit): opcional. En la rama actual se hace una comprobación de avance rápido (fast-forward); en una rama nueva se intenta la primera publicación y se configura la rama upstream.
 - **Git Pull --rebase Before Push** (Pull --rebase antes de enviar): solo está disponible cuando se envía y se mantiene la rama actual.
 - **Signed-off-by** (solo esta ejecución): si lo activa, esta ejecución genera la línea estándar Signed-off-by de Git según el perfil de Git seleccionado. El valor predeterminado se configura en Configuración de Git; este interruptor solo afecta a esta ejecución.
@@ -141,6 +141,8 @@ La opción **Push to remote after commit** del cajón de confirmación decide si
 - **Rama actual**: antes de enviar se hace una comprobación de avance rápido (fast-forward). Si la rama remota ya va por delante, la comprobación falla y no se envía nada.
 - **Rama nueva**: se intenta la primera publicación y se configura la rama upstream.
 - **Git Pull --rebase Before Push**: antes de enviar, rebasa la rama actual sobre su rama upstream; solo está disponible cuando están activadas a la vez las opciones de enviar y de mantener la rama actual.
+
+En los ajustes de Git, **Push to remote after commit** viene desactivado por defecto, y **Git Pull --rebase Before Push** viene activado por defecto, pero solo tiene efecto cuando el envío está activado. Así que, por defecto, Super Commit solo crea el commit local y no envía nada.
 
 Los botones **Push**, **Pull** y **Rebase Upstream** de la pestaña Git también permiten ejecutar estas operaciones por separado. Antes de hacer rebase, el espacio de trabajo debe estar limpio. Si surge un conflicto durante **Rebase Upstream**, HagiCode cancela el rebase y restaura el repositorio. El **Pull --rebase** de Super Commit funciona de otra manera: cuando el rebase falla, esa ejecución no envía nada y el resultado indica que el remoto no se publicó. Super Commit **no** cancela el rebase, así que el repositorio puede quedarse con un rebase en curso. Resuelva el conflicto en una terminal o ejecute `git rebase --abort`. Para el flujo completo de la pestaña Git, consulte [Panel de Git](/es-ES/user-guide/git).
 
@@ -235,7 +237,7 @@ La función Super Commit tiene las siguientes limitaciones:
 2. **Tamaño de los archivos**: con archivos muy grandes o un gran volumen de cambios, el procesamiento puede tardar más
 3. **Lógica compleja**: con cambios de lógica de negocio muy complejos, la IA puede no llegar a comprender del todo el contexto
 4. **Git Profile**: antes de empezar se necesita al menos un Git Profile válido; de lo contrario, el botón de confirmar no está disponible
-5. **Estado del repositorio**: Super Commit procesa todos los cambios sin confirmar del repositorio seleccionado, incluidos los archivos preparados y los no preparados; la agrupación la decide la IA
+5. **Estado del repositorio**: Super Commit procesa los cambios sin confirmar del repositorio seleccionado, incluidos los archivos preparados y los no preparados; la agrupación la decide la IA. Los archivos que la IA no asigne a ningún grupo no se confirman y permanecen en el espacio de trabajo
 
 ### Escenarios no recomendados
 
