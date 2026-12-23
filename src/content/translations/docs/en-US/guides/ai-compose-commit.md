@@ -44,7 +44,7 @@ In the Git tab of HagiCode, find the **Super Commit** button and click it.
 
 The button sits in a prominent position in the Git actions area, usually next to the regular commit action.
 
-**Important**: Super Commit covers all uncommitted changes in the selected repository (both staged and unstaged files are included), and it really creates the commits. To undo them, use Git yourself.
+**Important**: Super Commit covers uncommitted changes in the selected repository (both staged and unstaged files are included), and it really creates the commits. To undo them, use Git yourself.
 
 Super Commit works on the repository that is currently focused in the Git tab.
 
@@ -56,7 +56,7 @@ Clicking the button does not run anything right away. It first opens the **Super
 
 The drawer contains the following options:
 - **Git Profile**: required. Choose a valid saved Git identity. It is written into the AI prompt as the author of this commit. If no valid profile exists, create one first in [Git settings](/en-US/user-guide/settings#git).
-- **Target branch strategy**: keep using the current branch, or create a new branch based on it. The new branch can use a name you type (the name is checked for availability), or AI can generate a kebab-case name from the changes.
+- **Target branch strategy**: keep using the current branch, or create a new branch based on it. The new branch can use a name you type (if the name is already taken, creating the branch fails), or AI can generate a kebab-case name from the changes.
 - **Push to remote after commit**: optional. The current branch gets a fast-forward safety check; a new branch tries a first publish and sets the upstream branch.
 - **Git Pull --rebase Before Push**: available only when you push and keep the current branch.
 - **Signed-off-by** (this run only): when on, this run adds a standard Git Signed-off-by trailer based on the selected Git Profile. The default is set in Git settings; the switch here only affects this run.
@@ -235,7 +235,7 @@ Super Commit has the following limits:
 2. **File size**: for very large files or a large number of changes, processing may take longer
 3. **Complex logic**: for extremely complex business logic changes, the AI may not fully understand the context
 4. **Git Profile**: at least one valid Git Profile is required before you start, otherwise the confirm button is unavailable
-5. **Repository state**: Super Commit processes all uncommitted changes in the selected repository, including staged and unstaged files, and the AI decides the grouping
+5. **Repository state**: Super Commit processes the uncommitted changes in the selected repository, including staged and unstaged files, and the AI decides the grouping. Files that no group covers are not committed and stay in the working tree
 
 ### When not to use it
 
