@@ -1,0 +1,216 @@
+# 平台与场景功能清单
+
+本文件是 HagiCode 安装与部署、Desktop、手机应用、hagi 命令行、内置技能、DLC 与套件、服务端配置与集成，以及常见需求场景的功能清单与 Docs 对照表，仅供内部核对文档与源码是否一致，不发布。
+
+生成日期为 2026-12-24。第一步记录的是修改前的状态，第四步会把状态更新为最终结果。状态含义与 `web-features.md` 相同。一致表示 Docs 描述了该功能，且没有与源码矛盾之处。过时表示 Docs 中某项具体说法与当前源码不符，不符之处写在源码依据列之后。缺失表示没有 Docs 页面覆盖该功能，或只有一句带过。
+
+对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `33375939`，cli `8758ef8`，built-in-skills `290d6d0`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
+
+对应 Docs 页面中标注〔另一 worker〕的页面不在本轮编辑范围内。
+
+## 一、安装与部署方式
+
+| 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- | --- |
+| Windows 安装包（NSIS .exe） | Windows 用户下载并安装 Desktop | hagicode-desktop `forge.config.js`；`.github/workflows/build.yml:199-205` | installation/desktop.mdx | 一致 |
+| Windows MSIX 包 | 以应用包形式安装 | `forge.config.js`；`build.yml:199-205` | installation/desktop.mdx | 一致 |
+| macOS 安装包（.dmg / .zip） | Mac 用户安装 Desktop | `.github/workflows/build.yml:242-262, 395-397`（标注 PAUSED，已注释） | installation/desktop.mdx:95；faq/index.mdx:20；faq/steam-distribution-status.mdx:53 | 过时：CI 已暂停 macOS 构建 |
+| Linux AppImage | Linux 用户安装 Desktop | `reusable-build-unix.yml:36-60`；`build.yml:227-241`（只有 x64） | installation/desktop.mdx:96 | 过时：页面写有 ARM64 版本，源码只有 x64 |
+| Linux tar.gz 包 | 不使用 AppImage 的 Linux 用户 | `build.yml`（tar.gz 的 `release_upload_enabled` 为 false，不上传发布） | installation/desktop.mdx:96；faq/index.mdx:20 | 过时：未上传发布，页面仍当作下载项 |
+| 平台概述（Windows、macOS、Linux 均可用） | 说明适用平台 | 同上 | installation/index.mdx:19；installation/desktop.mdx:12-13, 27；product-overview.mdx:17, 163, 213 | 过时：未说明 macOS 暂停、Linux 仅 x64 |
+| Microsoft Store 版 | 从商店安装，由商店更新，可见捐赠与赞助入口 | `hagicode-desktop/config/store-package.json`；`forge.store-config.json:25`（最低 Windows 1809） | installation/windows-store.mdx | 一致 |
+| Steam 版 | Steam 玩家安装 | 只有代码路径（`src/types/distribution-mode.ts`），没有构建与发布流水线 | faq/steam-distribution-status.mdx | 一致 |
+| Docker 镜像部署（版本号标签，amd64 与 arm64） | 在服务器或 NAS 上用容器运行服务 | hagicode-release `pybuild/docker_ops.py:26-32, 81`；`docker_deployment/docker-entrypoint.sh` | installation/docker.mdx；faq/limits-and-caveats.mdx | 一致 |
+| Docker Compose 在线生成器 | 在网页上生成 `docker-compose.yml` | docker-compose-builder-web `src/components/ServiceNotice.tsx:16`；`src/i18n/locales/zh-CN/common.yml:28-30`（已暂停） | installation/docker.mdx:44-46 | 过时：页面写为推荐路径，服务已暂停 |
+| Docker 页面中的生成器说明（三处） | 用户按说明理解部署路径 | 同上 | faq/limits-and-caveats.mdx:15, 27, 41, 61；faq/index.mdx:66, 220-222 | 缺失：没有标注生成器已暂停 |
+| Docker 默认值（端口 45000、时区 Asia/Shanghai、code-server 本机地址） | 手写或核对配置 | docker-compose-builder-web `src/lib/docker-compose/defaultConfig.ts:6`；`generator.ts:386-459` | installation/docker.mdx；user-guide/server-configuration.mdx:137 | 一致 |
+| hagiscript 命令行安装与运维 | 无界面安装并管理托管运行时与服务 | hagiscript `src/commands/*.ts`；`runtime/manifest.yaml` | installation/hagiscript.mdx | 一致 |
+| hagiscript 运行时组件与 Node 24 要求（退出码 37） | 排查 Node 版本问题 | hagiscript `runtime/manifest.yaml:19, 24-60`；cli `src/runtime/node-version.ts:6, 15` | installation/hagiscript.mdx:81, 360；installation/desktop.mdx:322 | 一致 |
+| hagiscript 服务配置（127.0.0.1:39150） | 说明 hagiscript 启动的服务地址 | hagiscript `runtime/manifest.yaml:60` | user-guide/server-configuration.mdx:82 | 一致 |
+
+不计入本清单：`hagicode-local-deployment` 的发布与验证脚本只供开发者内部使用，README 说明它不依赖 hagiscript，用户文档不需要介绍。
+
+## 二、Desktop
+
+| 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- | --- |
+| 仪表盘启动、停止、重启服务 | 管理本机 Web 服务 | `src/renderer/components/SystemManagementView.tsx`；`WebServiceStatusCard.tsx` | installation/desktop.mdx；user-guide/desktop.mdx | 一致 |
+| 端口 36556 与监听地址 | 知道访问地址，决定是否允许局域网访问 | `src/types/web-service-network.ts:1-2, 60-61`；`WebServiceStatusCard.tsx` | user-guide/desktop.mdx:407 起 | 一致 |
+| 启动后自动打开仪表盘 | 启动后直接进入界面 | `src/main/main.ts:1296-1307` | user-guide/desktop.mdx:131 | 一致 |
+| 版本安装、激活与切换，安装后不自动激活 | 切换服务端版本而不误切换 | `src/main/version-manager.ts:795-799, 1094-1099`；`webServiceThunks.ts:456-460` | installation/desktop.mdx（版本管理节） | 一致 |
+| 后台预下载与归档保留（默认 5 个） | 减少切换等待 | `src/main/config.ts:61-64`；`version-update-manager.ts:17` | installation/desktop.mdx（版本管理节） | 一致 |
+| 更新源覆盖变量 `UPDATE_SOURCE_OVERRIDE` | 高级用户切换更新源 | `src/main/package-source-config-manager.ts:352-361, 412-470` | installation/desktop.mdx（环境变量节） | 一致 |
+| 依赖管理与可选开发者工具（Tokscale、Impeccable） | 按需安装 Agent CLI 与工具 | `src/shared/npm-managed-packages.ts:118-155`（分类为 developer-tool，可选） | user-guide/desktop.mdx:325；installation/desktop.mdx | 过时：页面称它们为基础依赖 |
+| 键盘控制台（Ctrl/Cmd+Alt+Shift+K） | 不打开界面也能执行 service 等命令 | `src/main/console-manager.ts:5`；`command-executor.ts:27-36` | user-guide/desktop.mdx（键盘节） | 一致 |
+| 菜单、快捷键与 DevTools | 菜单操作 | `src/main/menu-template.ts:34-84`；`main.ts:676, 991, 1018` | user-guide/desktop.mdx | 一致 |
+| 关闭窗口时最小化到托盘（非 macOS）；托盘只有标题与退出 | 关闭窗口后服务继续运行 | `src/main/main.ts:729-734, 2913-2918`；`src/main/tray.ts:86-98` | user-guide/desktop.mdx | 一致 |
+| 遥测与错误上报（采样 0.1，每次最多 5 条错误） | 说明收集哪些数据 | `src/main/telemetry/config.ts:3, 7-9, 19`；`heartbeat.ts:1`；`error-reporter.ts:6` | user-guide/desktop.mdx:624-653 | 一致 |
+| 评分提示（安装满 7 天，无关闭按钮）与捐赠项（满 3 天，仅商店版） | 说明仪表盘提示何时出现 | `src/renderer/lib/msstore-rating-prompt.ts:1`；`msstore-donation-item.ts:3`；`main.ts:2595` | user-guide/desktop.mdx:670 | 一致 |
+| 首页导览 | 新用户引导 | `src/renderer/.../homepageInteractiveTour.ts:72-97` | user-guide/desktop.mdx:64 | 一致 |
+| 商店版与 Steam 版隐藏版本管理 | 说明侧栏差异 | `src/shared/distribution-mode.ts:9-12`；`pages.yml:256` | user-guide/desktop.mdx:298-301 | 缺失：固定运行时的便携版也隐藏版本管理，页面未提 |
+
+## 三、手机应用
+
+| 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- | --- |
+| 扫码配对，无账号登录 | 把手机连到本机服务 | `repos/web/mobile/src/lib/scan-check.ts`；`address-entry.ts`；`web/lib/src/url/typed-address.ts:186-187` | user-guide/mobile.mdx | 一致 |
+| 会话标题与描述编辑 | 在手机上改会话信息 | `web/lib/src/sessions/session-info-rules.ts:76-83`；mobile session-info 页面 | user-guide/mobile.mdx:282-291, 474 | 一致 |
+| Android 安装包来源 | 下载并安装 APK | `web/.gitea/workflows/mobile-android-build.yml`（现行）；`web/.github/workflows/mobile-build-and-draft-release.yml:61, 115-124`（EAS 构建 `if: false`，已暂停） | user-guide/mobile.mdx:30 | 过时：页面写为 EAS preview 构建 |
+| iOS 安装 | iOS 用户能否使用 | `mobile/app.json`；没有 `ios/` 目录，构建已推迟 | user-guide/mobile.mdx | 未核实（见第十一节） |
+| 提案阶段进度（9 个阶段、4 组） | 在手机上查看提案进度 | `web/lib/src/sessions/proposal-stage-rail.ts:43` | user-guide/mobile.mdx:307 | 一致 |
+| Saga 工作组与文件面板 | 在手机上查看 Saga | `mobile/App.tsx:226`；`mobile/src/screens/session-detail-screen.tsx` | user-guide/mobile.mdx（仅表格一行，第 485 行） | 缺失：正文未说明 |
+| 远程输入（手机发文字到电脑）的 15 秒无回应提示 | 发送失败时知道原因 | `web/lib/src/signalr/remote-voice-input.ts:9` | scenarios/on-the-go.mdx:253 | 一致 |
+| 本机用量提醒 | 手机收到用量提醒 | `mobile/src/hooks/use-token-usage-alerts.ts`；`mobile/app.json` | product-overview.mdx:160 | 一致 |
+| 远程推送通知 | 应用在后台时收到推送 | `mobile/app.json`（`enableRemoteNotifications` 为 false） | product-overview.mdx:160 | 过时：页面写为会收到通知，远程推送未开启 |
+| 手机可修改的设置与会话信息、导出 | 说明手机端能做什么 | `mobile/src/screens/session-detail-screen.tsx`（挂载 SessionInfoPage、SessionExportPage） | guides/scenarios/on-the-go.mdx:59 | 过时：页面漏写会话信息与导出 |
+| 保存的服务器页上限 10 个，会话列表 50 个 | 说明手机端上限 | `mobile/src/lib/saved-pages.ts:6`；`session-list-view.ts:4` | faq/index.mdx；faq/limits-and-caveats.mdx | 一致 |
+
+## 四、hagi 命令行
+
+| 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- | --- |
+| 全局选项与配置文件（`--base-url`、`HAGI_API_BASE_URL`、配置文件路径） | 配置 CLI 连接的后端 | `cli/src/runtime/apiRuntime.ts:29, 70, 84, 88`；`runtime/commandContext.ts:94-103` | user-guide/hagi-cli.mdx（配置节） | 一致 |
+| 退出码（2、30、31、32、37、60 等） | 脚本判断失败原因 | `cli/src/runtime/errors.ts:5-30` | user-guide/hagi-cli.mdx；faq/troubleshooting.mdx | 一致 |
+| 危险命令的确认参数（如 `system reset --confirm RESET`） | 防止误删数据 | `cli/src/commands/system.ts:258-263`；`hero/delete.ts:14`；`vault/delete.ts:15` | user-guide/hagi-cli.mdx | 一致 |
+| 命令族总览 | 找到对应的命令族 | `cli/src/main.ts:66, 72`；`cli/src/commands/loop.ts`；`cli/src/commands/quota.ts` | user-guide/hagi-cli.mdx:112-138 | 缺失：总览缺 `loop` 与 `quota` |
+| `scan-repos` 扫描深度 | 限制仓库扫描范围 | `cli/src/commands/project/extras.ts:15-17`；hagicode-core `ProjectAppService.cs:666`（后端只接受 10 以内） | user-guide/hagi-cli.mdx:156, 756 | 一致（CLI 帮助写 1 至 20，属代码问题，文档不改） |
+| 提交计划的 `--allow` 参数与 Commits Incomplete（退出码 30） | 提交前放行某条检查，或处理未归组文件 | `cli/src/commands/commit/apply.ts:146, 151, 190, 193`；`inspect.ts:10` | guides/ai-compose-commit.md:242-243 | 过时：`--allow` 应为 id；缺退出码 30 与 `--allow-partial` 说明 |
+| 提交描述 140 字符上限 | 排查提交失败 | `cli/src/commands/commit/validate.ts:9` | faq/troubleshooting.mdx | 一致 |
+| 提交身份参数 | 指定作者与尾注 | `cli/src/commands/commit/identity.ts:87-91` | scenarios/review-ai-changes.mdx:195 | 一致 |
+| Agent 锁（退出码 31、32；默认等待 900 秒；requisition 理由 1 至 200 字） | 并行 Agent 排队与接管 | `cli/src/runtime/errors.ts:5-30`；`runtime/lockWait.ts:4`；`agent/lock/requisition.ts:18` | scenarios/parallel-agents.mdx | 一致 |
+| 额度等待（`usage limits --wait-until-above --max-wait`） | 脚本里等额度恢复 | `cli/src/commands/usage.ts:21-36` | scenarios/parallel-agents.mdx:275 | 一致 |
+| Backlog 写入失败的退出码（页面写 29、30） | 计划写入被拒后的处理 | `cli/src/commands/backlog/writeSupport.ts:185-210` | scenarios/plan-a-release-with-backlog.mdx:251 | 过时：退出码 29 没有依据 |
+| 指定 Agent 与执行方式（`hero`、`chat create --executor-type`、`hagitask create --hero-selection-mode`） | 为任务选 Agent | `cli/src/commands/hero/*.ts`；`chat/create.ts:24`；`hagitask/create.ts:138-142` | scenarios/choose-agents-and-models.mdx | 一致 |
+| Saga 命令（`amend`、`release`、`archive --force`） | Saga 的修正与收尾 | `cli/src/commands/saga.ts:113-129`；`saga/write.ts:220` | scenarios/long-goal-with-saga.mdx；scenarios/parallel-agents.mdx | 一致 |
+
+## 五、内置技能、套件与 HagiTask
+
+| 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- | --- |
+| 核心套件（19 个成员，保留名 `default`） | 每个 Agent 都有的基础技能 | `hagicode-core/src/PCode.Application/Services/SkillKitStore.cs:9-45` | guides/built-in-skills.mdx；guides/skills.mdx | 一致 |
+| 内置技能 319 个、44 个非核心套件 | 找到内置技能 | `built-in-skills/content/`（`built-in-skills.lock.json`，`.kits/*/kit.json`） | guides/built-in-skills.mdx:3 | 一致 |
+| 套件表的说明（"全部 44 个"） | 读懂套件表的范围 | 同上 | guides/built-in-skills.mdx:127 | 过时：表格另有核心套件，措辞应说明 |
+| 自定义技能库扫描：深度 6、2000 个文件夹、200 个技能 | 管理自己的技能库 | `RecursiveSkillFolderScanner.cs:16-25` | guides/skills.mdx | 一致 |
+| 扫描排除目录 | 说明哪些目录会被跳过 | `RecursiveSkillFolderScanner.cs:31-44` | guides/skills.mdx:38 | 过时：列表不全 |
+| 按最近 `.git` 归组扫描套件 | 多仓库的技能库 | `hagicode-core/src/PCode.Application/Services/SkillGitScopes.cs:4` | guides/skills.mdx:55 | 一致 |
+| 动态套件预算（150）与按提示自动挑选 | 按需加载技能，控制数量 | `DynamicKit/DynamicSkillKitOptions.cs:28`；`DynamicKitSelector.cs:383-386, 598-600` | guides/built-in-skills.mdx；scenarios/design-to-ui.mdx:102-104 | 过时：页面写"3 个以上"，源码为"至少 3 个" |
+| 会话遥测中的已加载技能字段 | 查看本次运行加载了哪些技能 | `cli/src/runtime/hagiApi.ts:1599`（字段为 `loadedSkills`） | guides/skills.mdx:228 | 过时：字段名应为 `loadedSkills` |
+| 内置技能的加载方式：Claude Code 与 Copilot 用插件目录，Codex 不加载，Grok Build 用自身配置 | 判断各 Agent 能否用技能 | `ClaudeCodeCliProvider.cs:726-728`；`CopilotAIProvider.cs:944-968`；`GrokCliProvider.cs:539`；`IBuiltInSkillLaunchResolver.cs:123-124` | scenarios/bring-your-cli-setup.mdx:24 | 过时：页面把 Grok Build 与插件目录并列 |
+| Antigravity 通过 `--add-dir .agents/skills` 加载技能 | 判断 Antigravity 能否用技能 | `hagicode-core/src/PCode.ClaudeHelper/AI/Providers/AntigravityCliProvider.cs:487` | scenarios/bring-your-cli-setup.mdx:24 | 缺失（轻微） |
+| Claude 会话不注入 MCP 配置 | 说明 MCP 能力边界 | `ClaudeCodeCliProvider.cs`（无 `McpServers` 赋值） | scenarios/bring-your-cli-setup.mdx:25, 85 | 一致 |
+| 只读模式的 Bash 读命令白名单（如 `cat`、`ls`、`find`） | 说明只读模式允许什么 | `hagicode-core/src/PCode.Orleans/Grains/ClaudeCodeGrain.cs:500-525` | scenarios/fix-a-bug.mdx:27；scenarios/large-refactor.mdx:145 | 缺失（轻微）：页面只写"不含 Edit 与 Write" |
+| 中文去 AI 味扫描（`ai_tone_scan.py`） | 写作后的文风检查 | `built-in-skills/content/chinese-writing-style/scripts/ai_tone_scan.py` | scenarios/writing-and-promotion.mdx:206 | 一致 |
+| 标准用词与 `standard_words.yaml`、`.user.yaml` | 统一项目用词 | `hagicode-core/src/PCode.Application/Services/ProjectStandardWordsStore.cs:33-34` | scenarios/writing-and-promotion.mdx:132 | 一致 |
+| 标准用词入口（设置中的"标准用词配置"） | 找到配置入口 | `web/web/src/locales/zh-CN/config.yml:40, 49`；`common/settings.yml:761` | scenarios/writing-and-promotion.mdx:132 | 过时：页面把它写成"常用短语"里的一项 |
+| Smart Scope 范围提示（240 / 120 / 8） | 说明范围提示的上限 | `hagicode-core/src/PCode.Application/ScopeSuggestion/ScopeHintCardResolver.cs:39-41` | guides/monospecs.mdx | 一致 |
+| MonoSpecs 配置（`commit_when_archive` 默认 false，`monospecs.local.yaml` 覆盖） | 管理多仓库清单 | `hagicode-core/src/PCode.Models/MonoSpecs/MonoSpecsConfig.cs:27-28`；`MonoSpecsLocalOverrides.cs:21, 164-176` | guides/monospecs.mdx | 一致 |
+| HagiTask 社区网关（缓存 3 分钟，包 32 MB，文档 4 MB） | 安装社区任务前了解限制 | `hagicode-core/src/PCode.Application/Options/HagiTaskCommunityGalleryOptions.cs:15, 25, 35, 40` | guides/hagitask/installation.mdx:32-34 | 一致 |
+| HagiTask 社区包 8 个 taskId | 引用规范的 ID | `repos/hagitask-community-packages/data/*/manifest.json` | guides/hagitask/community.mdx:41-54 | 一致 |
+| 社区包图标 256 KiB 上限 | 发布前校验 | `repos/hagitask/src/validation/package-validator.ts:282` | guides/hagitask/community.mdx:93 | 一致 |
+| 社区任务安装与使用的错误文案 | 排查安装失败 | `HagiTaskCommunityGalleryService.cs:208-209, 242`；`CommunityPresetInstallationService.cs:284, 316` | guides/hagitask/installation.mdx；usage.mdx | 一致 |
+| 豆包语音输入已退役 | 说明它不再可用 | `web/web/src/types/settings.ts:186-240`；`hagicode-core/.../FrontendConfigStore.cs:584-588, 1572` | guides/voice-recognition/doubao.mdx | 一致 |
+
+## 六、DLC、套件与捆绑包
+
+| 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- | --- |
+| TurboEngine：会话上限 3 到 32，七项门控功能 | 了解购买后能解锁什么 | `hagicode-core/src/PCode.ConcurrencyExtensionDlc/dlc.json`、`grant.json:6`；`web/web/src/store/slices/dlcAccessSlice.ts:4-14` | dlc/turbo-engine-dlc.mdx | 一致 |
+| TurboEngine 超频冷却的起点 | 知道下一次超频何时可用 | `ConcurrencyOverclockConstants.cs:6-8`；`SessionManagerGrain.cs:744-747` | dlc/turbo-engine-dlc.mdx:63 | 过时：冷却以上一次超频启动为起点，不是 Desktop 启动时 |
+| Turbo 生效时超频不可用 | 说明两者的关系 | `hagicode-core/src/PCode.HttpApi/Services/PlatformAppServices.cs:194-199` | dlc/turbo-engine-dlc.mdx | 一致 |
+| TurboEngine 与赞助者计划的商店 ID（9NSD809W18Z6、9N0BTGWV23M1） | 在商店找到对应页面 | `hagicode-desktop/src/types/turboengine-license.ts:11`；`subscription.ts:20` | dlc/turbo-engine-dlc.mdx；dlc/sponsor-pack.mdx | 一致 |
+| 赞助者计划的商店名称 | 在商店搜到正确名称 | `hagicode-desktop/src/types/subscription.ts:20` | dlc/sponsor-pack.mdx:8；product-overview.mdx:216-217 | 过时：两处名称写法不一致 |
+| 赞助者成就（`desktop.msstore-sponsor.detected`） | 赞助者在成就面板看到的变化 | `hagicode-core/.../DesktopSponsorAchievementBootstrapService.cs:84`；`DailyAchievementContracts.cs:494` | dlc/sponsor-pack.mdx:8 | 缺失：页面只写状态显示 |
+| 订阅与许可同步周期（6 小时） | 知道状态多久刷新 | `hagicode-desktop/src/main/main.ts:113-114, 2869-2877` | dlc/turbo-engine-dlc.mdx；dlc/sponsor-pack.mdx | 一致 |
+| 变更 Turbo 后重启后端 | 知道何时生效 | `hagicode-desktop/src/main/main.ts:912-927` | dlc/turbo-engine-dlc.mdx | 一致 |
+| Hagicode Plus 捆绑包已退役 | 说明它不能再购买 | `ConcurrencyOverclockConstants.cs:9-11`；`web/web/src` 无界面引用 | bundles/hagicode-plus.mdx | 一致 |
+
+## 七、服务端配置与集成
+
+| 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- | --- |
+| 服务端监听地址（35167）与 Desktop 端口（36556）的区别 | 知道去哪里改端口 | `hagicode-core/src/PCode.Web/appsettings.yml:74-110`；`web-service-network.ts` | user-guide/server-configuration.mdx | 一致 |
+| 日志滚动（每个文件 1 MB、保留 640 MB）与日志级别 | 排查问题与控制磁盘 | `appsettings.Production.yml`；`appsettings.yml:2-40` | user-guide/server-configuration.mdx；faq/disk-usage.mdx | 一致 |
+| 消息归档（14 天，6 小时运行一次，启动后 10 分钟） | 控制磁盘占用 | `MessageStorageOptions.cs:21, 24, 27` | faq/disk-usage.mdx；faq/troubleshooting.mdx | 一致 |
+| `HAGICODE_LOG_FORMAT` 与 `HAGICODE_LANGUAGE` | 容器日志格式与首次语言 | `PCodeWebHostBootstrap.cs:461-466`；`FrontendConfigStore.cs:226-260`；desktop `src/main/web-service-env.ts:86-93` | user-guide/server-configuration.mdx | 一致 |
+| 会话并发上限（正式 3，开发 20） | 知道同时能运行几个会话 | `appsettings.Production.yml:41`；`appsettings.Development.yml:57` | scenarios/parallel-agents.mdx:107 | 过时：页面称"免费档"，源码没有该概念 |
+| `HAGICODE_AGENT_CLI_PATH` | 指定 Agent CLI 的路径 | `hagicode-core/src/PCode.ClaudeHelper/Utils/BundledHagiPath.cs:87` | faq/desktop-node-environment.mdx | 缺失：troubleshooting 第 76 行已引用，本页未提 |
+| 配置目录 `apps/installed/<版本>/config/` 放置 `appsettings.Local.yml` | 放置本地覆盖配置 | `hagicode-desktop/src/main/path-manager.ts:367` | user-guide/server-configuration.mdx:56-62 | 一致（服务端是否读取该目录未追到代码，见第十一节） |
+| Docker 容器端口 5000，生成器默认 45000 | 容器部署的端口 | `hagicode-release/docker_deployment/Dockerfile.template:140`；docker-compose-builder-web `generator.ts:389` | user-guide/server-configuration.mdx:76, 137 | 一致 |
+| 超级冲刺（Super Burn）额度模式，窗口重置后关闭 | 额度模式的生命周期 | `hagicode-core/src/PCode.Application/Services/SessionQuotaProfileService.cs:147`；`QuotaPolicyWorker.cs:54` | product-overview.mdx:123 | 一致 |
+| 超级冲刺仅限 Claude Code 与 Codex | 说明哪些 Agent 能用 | `hagicode-core/.../TokenMonitorExtremeModeRules.cs:72-76, 141-149` | related-software-installation/ai-agent-cli/index.mdx | 未核实（见第十一节） |
+| Magpie 模型路由覆盖的 Agent | 说明模型从哪里来 | `hagicode-core/src/PCode.ClaudeHelper/AI/Providers/`（仅 Codex、OpenCode、Copilot、Grok 等经 Magpie） | product-overview.mdx:124 | 过时：页面写为所有 Agent CLI 都经它连接 |
+| Agent CLI 数量 16 | 概览中的数字 | `hagicode-core/src/PCode.Models/AIProviderType.cs`；`PCode.ClaudeHelper/AI/AIProviderTypeExtensions.cs:150-160`（三个兼容项不计入） | product-overview.mdx:17, 38, 78；related-software-installation/ai-agent-cli/index.mdx:11 | 一致 |
+| Agent CLI 版本下限与推荐版本 | 安装前知道要哪个版本 | `hagicode-core/metadata/agent-cli-metadata.json` | related-software-installation/ai-agent-cli/index.mdx | 一致 |
+| OmniRoute 已移除 | 说明不再支持 OmniRoute | `hagicode-core` 测试 `ConfigGrpcTests.cs:300-320` | related-software-installation/omniroute/index.mdx；faq/limits-and-caveats.mdx | 一致（limits-and-caveats 的提及待核对） |
+| AI 预设中智谱、阿里云 DashScope、火山引擎已移除（2026-12-21） | 不再选择已移除的服务商 | `index/public/presets/index.json`；提交 `65f464b` | ai-service-subscriptions/index.mdx:18 及三个详情页 | 一致 |
+| 智谱 GLM 5 的模板残留 | 说明智谱是否还能用 | `web/web/src/locales/zh-CN/common/hero.yml:1079`；`web/web/src/components/hero/forms/heroConfigurationSerializer.ts:22-35` | scenarios/choose-agents-and-models.mdx:91, 166 | 过时：页面前后矛盾 |
+| MiniMax 预设（模型映射与认证变量） | 接入 MiniMax | `index/public/presets/claude-code/providers/minimax.json` | ai-service-subscriptions/minimax.mdx | 一致 |
+
+## 八、常见需求场景
+
+| 场景 | 解决什么需求 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- |
+| 接入自己的 Agent CLI | 装好 CLI，确认登录，让 HagiCode 检测到 | guides/scenarios/bring-your-cli-setup.mdx | 过时：Grok Build 加载方式（见第五节） |
+| 选择 Agent 与模型 | 为任务挑 Agent、模型与额度策略 | guides/scenarios/choose-agents-and-models.mdx | 过时：智谱说法自相矛盾 |
+| 设计稿转 UI | 把设计稿变成界面，附图，加载设计类技能 | guides/scenarios/design-to-ui.mdx | 过时：附图 5 MiB 被写成上限 |
+| 文档翻译 | 用技能做文档本地化 | guides/scenarios/docs-and-translation.mdx | 需核对：blocked 重试说法与 README 相反；术语学习来源 |
+| 修复一个 bug | 只读定位，再编辑和验证 | guides/scenarios/fix-a-bug.mdx | 一致（只读读命令白名单缺一句说明） |
+| 大型重构 | 分阶段、提案化地改动大量代码 | guides/scenarios/large-refactor.mdx | 一致 |
+| 长目标（Saga） | 跨多次会话推进一个长目标 | guides/scenarios/long-goal-with-saga.mdx | 一致 |
+| 多项目总览 | 在看板、矩阵、指挥视图中看多个项目 | guides/scenarios/multi-project-overview.mdx | 需核对："经典"标签；矩阵行规则无法定位 |
+| 并行 Agent | 多个 Agent 同时工作，排队与额度等待 | guides/scenarios/parallel-agents.mdx | 过时："免费档"说法无依据 |
+| 多仓库功能 | 一个功能跨多个仓库推进 | guides/scenarios/multi-repo-feature.mdx | 一致 |
+| 上手陌生代码库 | 让 Agent 带你读懂仓库 | guides/scenarios/onboard-codebase.mdx | 一致 |
+| 外出使用（手机） | 手机看进度、发消息、收提醒 | guides/scenarios/on-the-go.mdx | 过时：手机可改项与会话信息、导出写得不全 |
+| 发布计划与 Backlog | 用 Backlog 安排发布 | guides/scenarios/plan-a-release-with-backlog.mdx | 过时：退出码 29 没有依据 |
+| 审阅 AI 改动 | 审阅 diff、提交、推送 | guides/scenarios/review-ai-changes.mdx | 一致（只读沙箱细节未核实） |
+| 团队约定 | 把团队规范写进仓库供 Agent 读取 | guides/scenarios/team-conventions.mdx | 一致 |
+| 无人值守夜间运行 | 定时运行 HagiTask、额度门控、看报告 | guides/scenarios/unattended-night-runs.mdx | 过时：每日报告的设置路径不准确 |
+| 使用参考文档 | 让 Agent 参考 Vault 中的资料 | guides/scenarios/use-reference-docs.mdx | 一致（Vault 规则未核实） |
+| 写作与推广 | 用标准用词与去 AI 味技能写文章 | guides/scenarios/writing-and-promotion.mdx | 过时：标准用词入口位置不准确 |
+| 提交与超级提交（AI 提交） | 让 AI 分组提交并推送 | guides/ai-compose-commit.md | 过时：`--allow` 与退出码 30 |
+| 持续保持文档准确（Loop） | 用 Agent Loop 维护文档准确 | guides/scenarios/keep-docs-accurate-with-loop.mdx | 不在本轮范围（另一 worker 负责） |
+
+## 九、FAQ 与排查
+
+| 功能或说法 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- | --- |
+| 技能校验错误文案 | 排查技能无法加载 | `cli/src/runtime/skillFolderCheck.ts:42-94`；`web/web/src/locales/zh-CN/common/header.yml:368` | faq/troubleshooting.mdx（约 441-447 行） | 过时：引用的英文报错在源码中没有 |
+| 限制页的操作系统列表与 macOS 暂停 | 判断能否在 Mac 上安装 | `build.yml`（macOS 暂停） | faq/limits-and-caveats.mdx:12-14 | 过时：未说明 macOS 暂停 |
+| 安全与密钥：Claude 编辑与只读白名单，Codex 默认 `danger-full-access` | 了解权限边界 | `ClaudeCodeGrain.cs:494-530`；`hagicode-core/src/PCode.Web/appsettings.yml:690` | faq/security-and-keys.mdx | 一致（只读白名单缺 `dir`，属小问题） |
+| 磁盘占用说明（日志与消息归档） | 找到占用空间的原因 | 见第七节 | faq/disk-usage.mdx | 一致 |
+| 节律上限（50 / 8 / 8）与调度 tick（30 秒） | 知道定时任务的限制 | `hagicode-core/.../Trigger.cs:344-352`；`CadenceOptions.cs:12` | faq/limits-and-caveats.mdx | 一致 |
+| 预检运行时（node、python、bash，超时 1 至 300 秒，默认 30 秒） | HagiTask 预检 | `hagicode-core/src/PCode.Models/Cadence/PreflightRuntimes.cs:9, 23, 26, 29` | scenarios/unattended-night-runs.mdx:266 | 一致 |
+| Desktop 下载页的 Linux 与 macOS 说明 | 下载正确的安装包 | 见第一节 | faq/index.mdx:20；faq/steam-distribution-status.mdx:53 | 过时 |
+| Desktop 版本与 Docker 说明中的生成器状态 | 判断在线生成器能否用 | 见第一节 | faq/index.mdx:66, 220-222 | 缺失：未标注生成器已暂停 |
+
+## 十、补充缺失的内容（由第三步处理）
+
+| 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- | --- |
+| Agent Loop（长时运行目标） | 让 Agent 长时间自动推进一个目标 | `hagi loop` 命令族（`cli/src/commands/loop.ts`）；`hagicode-core/src/PCode.Models/Loop/LoopConstants.cs`；`web/web/src/locales/zh-CN/common/loop.yml` | product-overview.mdx（未收录）；user-guide/loop.mdx〔另一 worker〕 | 缺失 |
+| 看板布局：backlog 与 cadence | 在总览中知道有哪些布局 | `web/web/src/store/slices/layoutSlice.ts:5, 7` | product-overview.mdx:67 | 缺失（轻微） |
+
+## 十一、未核实与需要用户决定的项目
+
+- `user-guide/mobile.mdx` 是否写明 iOS 暂不提供：本轮未核对页面正文。
+- `user-guide/hagi-cli.mdx:110` 的 "hagi 0.2.15"：CLI 包版本为 0.1.0，二进制版本跟随服务端，无法从源码确定。
+- `user-guide/hagi-cli.mdx` 退出码表：只核对了主要码值，未逐行比对。
+- `guides/scenarios/parallel-agents.mdx` 中的锁持有 24 小时、排队 32 人、排队存活 60 秒：未在已查看的源码中找到，可能在后端协调服务中。
+- `guides/scenarios/plan-a-release-with-backlog.mdx` 中的 brief 到期段 5 条、"完成"列 7 天：未找到依据。
+- `guides/scenarios/multi-project-overview.mdx` 中矩阵行规则与项目行默认按钮：未找到依据。
+- `guides/scenarios/review-ai-changes.mdx` 中 Codex 只读沙箱，以及 CodeBuddy、Hermes 只读开关不生效：未核实。
+- `related-software-installation/ai-agent-cli/index.mdx` 的超级冲刺只限 Claude 与 Codex：源码的子会话执行器还包括 `AntigravityCli`，但它的额度窗口是否已确认需要维护者判断。
+- `related-software-installation/openspec/intro-openspec.mdx:30` 的随包 OpenSpec 版本：元数据推荐 2.3.0，`hagiscript/runtime/manifest.yaml:96-97` 固定为 1.3.1，需要维护者确认随包实际版本。
+- `related-software-installation/nodejs/installation.mdx` 与 `related-software-installation/spec-kit/` 两组页面：本轮审计没有覆盖，未做源码核对。
+- `installation/windows-store.mdx` 的商店页 ID 9N3PM0N3SVDW：只在文档站 `InstallButton.tsx:69` 出现，desktop 源码中没有，需从商店后台或 ms-store-info 核对。
+- `user-guide/server-configuration.mdx` 中服务端是否读取版本目录下的 `appsettings.Local.yml`：未追到服务端代码。
+- `faq/desktop-node-environment.mdx` 与 `faq/limits-and-caveats.mdx` 中的会话标题 200 字、提案变更预览 512 KiB：只找到相近数值，与页面所指对象不同。
+- `faq/troubleshooting.mdx` 的 proposal 优化重试间隔（5、10、15 秒）：只核到首个延迟，数组未完整读取。
+- `llm-guide/model-comparison-evaluation.mdx` 的模型对比与评测结论：属于观点或基准数据，源码无法验证。
+- Desktop 的 Windows 10 64 位要求、Node 最低版本、Pi 的 Node 22.19.0：源码中没有依据。
+
+## 十二、统计
+
+- 清单条目：一至十节共 131 项（含第八节的 20 个场景）。
+- 修改前状态：一致 81 项，过时 34 项，缺失 11 项。另有 5 项未核实、需核对或不在本轮范围，其中 3 项在第八节，2 项在第三节与第七节（对应第十一节）。
