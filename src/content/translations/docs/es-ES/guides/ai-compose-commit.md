@@ -50,15 +50,15 @@ Super Commit actúa sobre el repositorio que tiene el foco en la pestaña Git.
 
 ### Confirmación antes de iniciar
 
-Al hacer clic en el botón no se ejecuta nada de inmediato: primero se abre el cajón **Confirmación de Super Commit**, que resume cuántos repositorios tienen cambios y le permite revisar las opciones de esta ejecución. Si el repositorio no tiene ningún cambio, Super Commit no se inicia y la pestaña Git muestra *No changes to commit* (no hay cambios que confirmar).
+Al hacer clic en el botón no se ejecuta nada de inmediato: primero se abre el cajón **Confirmación de Super Commit**, que resume cuántos repositorios tienen cambios y le permite revisar las opciones de esta ejecución. Si el repositorio seleccionado no tiene cambios sin confirmar, el botón **Super Commit** queda deshabilitado y muestra el motivo «Super Commit necesita cambios sin confirmar en este repositorio.», así que Super Commit no se inicia.
 
 ![Cajón de confirmación de Super Commit](../../img/screenshots/guides/super-commit-confirmation/original.avif)
 
 El cajón incluye estas opciones:
 - **Git Profile** (perfil de autor de Git): obligatorio. Seleccione un perfil de Git guardado y válido; se incluirá en el prompt de la IA como autor de este commit. Si no hay ningún perfil válido, primero cree uno en [Configuración de Git](/es-ES/user-guide/settings#git).
-- **Target branch strategy** (estrategia de rama de destino): continuar en la rama actual o crear una rama nueva a partir de ella. La rama nueva puede usar el nombre que escriba (si ese nombre ya existe, la creación de la rama falla) o un nombre en kebab-case que genere la IA a partir de los cambios.
+- **Target branch strategy** (estrategia de rama de destino): continuar en la rama actual o crear una rama nueva a partir de ella. La rama nueva puede usar el nombre que escriba (si ese nombre ya existe, el botón de confirmación queda deshabilitado y aparece el aviso «El nombre de la rama ya existe, elija otro») o un nombre en kebab-case que genere la IA a partir de los cambios.
 - **Push to remote after commit** (enviar al remoto tras el commit): opcional. En la rama actual se hace una comprobación de avance rápido (fast-forward); en una rama nueva se intenta la primera publicación y se configura la rama upstream.
-- **Git Pull --rebase Before Push** (Pull --rebase antes de enviar): solo está disponible cuando se envía y se mantiene la rama actual.
+- **Git Pull --rebase Before Push** (Pull --rebase antes de enviar): requiere que el envío esté activado. Solo se aplica a «Mantener la rama actual»; si elige una rama nueva, no se ejecuta.
 - **Signed-off-by** (solo esta ejecución): si lo activa, esta ejecución genera la línea estándar Signed-off-by de Git según el perfil de Git seleccionado. El valor predeterminado se configura en Configuración de Git; este interruptor solo afecta a esta ejecución.
 - **Co-Authored-By**: forma de atribución de esta ejecución; véase más abajo [Atribución por ejecución](#atribución-por-ejecución).
 - **Execution Assignee** (Agent de Ejecución): permite asignar un Agent a esta ejecución; si no indica ninguno, se usa el ejecutor de reserva actual de Super Commit.
@@ -68,7 +68,7 @@ La primera vez, se recomienda confirmar el alcance de los repositorios, la rama 
 
 ### Ver el resultado
 
-Tras confirmar, la tarea se ejecuta en segundo plano. Cuando termine, HagiCode le avisará; en ese momento el commit ya se ha realizado. La barra superior de la pestaña Git muestra el progreso de la comprobación del repositorio y del inicio de la tarea.
+Tras confirmar, la tarea se ejecuta en segundo plano. La barra superior de la pestaña Git muestra el progreso de la comprobación del repositorio y del inicio de la tarea. Cuando la tarea termina, el commit ya está creado y puede revisar el resultado de una de las formas siguientes.
 
 **Nota**: Super Commit ejecuta automáticamente el comando de commit de Git; no necesita ejecutar manualmente ningún `git commit`. Si quiere revisar el resultado, puede:
 
@@ -116,7 +116,7 @@ The login component now supports:
 - GitHub OAuth integration
 - Session management with JWT tokens
 
-Co-Authored-By: HagiCode <noreply@hagicode.com>
+Co-Authored-By: Hagicode <noreply@hagicode.com>
 ```
 
 ### Compatibilidad con subrepositorios
@@ -127,6 +127,8 @@ En proyectos gestionados con MonoSpecs, Super Commit puede:
 2. **Asociar las rutas de los archivos**: relaciona cada archivo modificado con su subrepositorio
 3. **Agrupar por repositorio**: agrupa los cambios según su subrepositorio, de modo que cada commit contenga solo cambios de un único repositorio
 4. **Confirmar por separado**: crea un commit independiente en cada subrepositorio, manteniendo la independencia del historial de cada uno
+
+Cada subrepositorio lo procesa una sesión independiente, cuyo título empieza por `ACC ·`. Dentro de un mismo repositorio, la IA puede dividir los cambios en varios commits.
 
 Por ejemplo, si sus cambios afectan a los subrepositorios `repos/frontend` y `repos/backend`, la IA:
 
@@ -140,11 +142,11 @@ La opción **Push to remote after commit** del cajón de confirmación decide si
 
 - **Rama actual**: antes de enviar se hace una comprobación de avance rápido (fast-forward). Si la rama remota ya va por delante, la comprobación falla y no se envía nada.
 - **Rama nueva**: se intenta la primera publicación y se configura la rama upstream.
-- **Git Pull --rebase Before Push**: antes de enviar, rebasa la rama actual sobre su rama upstream; solo está disponible cuando están activadas a la vez las opciones de enviar y de mantener la rama actual.
+- **Git Pull --rebase Before Push**: antes de enviar, rebasa la rama actual sobre su rama upstream. Requiere que el envío esté activado y solo se aplica a «Mantener la rama actual».
 
 En los ajustes de Git, **Push to remote after commit** viene desactivado por defecto, y **Git Pull --rebase Before Push** viene activado por defecto, pero solo tiene efecto cuando el envío está activado. Así que, por defecto, Super Commit solo crea el commit local y no envía nada.
 
-Los botones **Push**, **Pull** y **Rebase Upstream** de la pestaña Git también permiten ejecutar estas operaciones por separado. Antes de hacer rebase, el espacio de trabajo debe estar limpio. Si surge un conflicto durante **Rebase Upstream**, HagiCode cancela el rebase y restaura el repositorio. El **Pull --rebase** de Super Commit funciona de otra manera: cuando el rebase falla, esa ejecución no envía nada y el resultado indica que el remoto no se publicó. Super Commit **no** cancela el rebase, así que el repositorio puede quedarse con un rebase en curso. Resuelva el conflicto en una terminal o ejecute `git rebase --abort`. Para el flujo completo de la pestaña Git, consulte [Panel de Git](/es-ES/user-guide/git).
+Los botones **Push**, **Pull** y **Rebase Upstream** de la pestaña Git también permiten ejecutar estas operaciones por separado. Antes de hacer rebase, el espacio de trabajo debe estar limpio. Si surge un conflicto durante **Rebase Upstream**, HagiCode cancela el rebase y restaura el repositorio. El **Pull --rebase** de Super Commit funciona de otra manera: cuando el rebase falla, esa ejecución no envía nada, el resultado indica que el envío se omitió y muestra el mensaje de error de Git. Super Commit **no** cancela el rebase, así que el repositorio puede quedarse con un rebase en curso. Resuelva el conflicto en una terminal o ejecute `git rebase --abort`. Para el flujo completo de la pestaña Git, consulte [Panel de Git](/es-ES/user-guide/git).
 
 ### Atribución por ejecución
 
@@ -156,7 +158,7 @@ Super Commit añade una etiqueta `Co-Authored-By` a cada commit generado. La opc
 | **Custom** (personalizada) | Esta ejecución usa el nombre y el correo que usted indique, sin modificar ninguna configuración. |
 | **None** (ninguna) | Los commits de esta ejecución no llevan la etiqueta `Co-Authored-By`. |
 
-Para modificar Co-Authored-By en una sola ejecución es necesario activar el complemento Turbo Engine; si no está activado, esta opción no se puede editar.
+Para editar Co-Authored-By es necesario activar el complemento Turbo Engine. Si no está activado, esta opción no se puede editar en la ejecución actual, y las opciones predeterminadas de la configuración de Git tampoco se pueden editar.
 
 ### Etiqueta Co-Authored-By
 
@@ -173,7 +175,7 @@ Si un nivel no tiene `name` o `email`, o si el correo no es válido, el sistema 
 El formato predeterminado es:
 
 ```
-Co-Authored-By: HagiCode <noreply@hagicode.com>
+Co-Authored-By: Hagicode <noreply@hagicode.com>
 ```
 
 Si desea sustituir la atribución predeterminada en el repositorio actual, ejecute en la raíz del repositorio:
@@ -213,7 +215,7 @@ El interruptor **Signed-off-by** del cajón de confirmación añade a esta ejecu
 
 ### Ejecutar en un Vault
 
-En la interfaz de gestión de [Vault](/es-ES/user-guide/vault), el menú de operaciones del Vault también ofrece **Super Commit**. Crea para ese Vault una sesión con un título que empieza por `ACC ·` y ejecuta el commit en ella.
+En el panel de detalles de un [Vault](/es-ES/user-guide/vault) hay un botón **Super Commit**. Al pulsarlo se abre primero el cajón de confirmación; después de confirmar, crea para ese Vault una sesión con un título que empieza por `ACC ·` y ejecuta el commit en ella.
 
 ### Línea de comandos: hagi commit
 
@@ -280,7 +282,7 @@ R: Sí. Una vez creado el commit por la IA, puede modificar el mensaje con `git 
 
 **P: ¿Usar Super Commit tiene coste?**
 
-R: Solo para modificar Co-Authored-By en una sola ejecución es necesario activar el complemento Turbo Engine. Las demás opciones se rigen por lo que indique la interfaz.
+R: Modificar Co-Authored-By requiere activar el complemento Turbo Engine, tanto en la opción de una sola ejecución como en las opciones predeterminadas de la configuración de Git. Las demás opciones se rigen por lo que indique la interfaz.
 
 **P: ¿Qué hace falta preparar para el primer uso?**
 
@@ -302,7 +304,7 @@ R: Sí. La IA analiza tanto los cambios preparados como los no preparados; se re
 
 **Problema: al hacer clic en el botón no pasa nada**
 
-- La pestaña Git muestra *No changes to commit* (no hay cambios que confirmar): el repositorio seleccionado no tiene cambios sin confirmar, así que Super Commit no se inicia.
+- El botón **Super Commit** no está disponible y muestra «Super Commit necesita cambios sin confirmar en este repositorio.»: el repositorio seleccionado no tiene cambios sin confirmar, así que Super Commit no se inicia.
 - Aparece *the repository status could not be read* (no se pudo leer el estado del repositorio): compruebe que la ruta del repositorio existe y que es un repositorio Git válido.
 - El botón de confirmar del cajón no está disponible: cree o repare el Git Profile en [Configuración de Git](/es-ES/user-guide/settings#git).
 
