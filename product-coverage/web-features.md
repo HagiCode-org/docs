@@ -16,7 +16,7 @@
 | 下一步卡片数字键 | 用小键盘 1 至 9 选中后续建议 | components/conversation/useNextStepNumpadShortcuts.ts | user-guide/keyboard-shortcuts.mdx | 一致 |
 | 创建对话框快捷键 | Ctrl 或 ⌘ 加 Enter 提交，套用最近组合的数字快捷键 | lib/shortcuts/platform.ts；components/proposal/create-dialog/RecentSetupsStrip.tsx | user-guide/keyboard-shortcuts.mdx；user-guide/sessions.mdx | 一致 |
 | 文件差异页面快捷键 | 用 [ 与 ] 切换上一个、下一个变更文件 | pages/SessionFileDiffPage.tsx | user-guide/keyboard-shortcuts.mdx | 一致 |
-| 顶栏页面入口 | 从顶栏进入冒险队伍、HagiTask、技能、Vault、设置向导和设置 | pages/MainLayout.tsx；locales/zh-CN/common/header.yml | user-guide/index.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
+| 顶栏页面入口 | 从顶栏进入 Agents（默认主题；其他主题显示各自的名称，如奇幻冒险主题为“冒险团”）、HagiTask、技能、Vault、设置向导和设置 | pages/MainLayout.tsx；locales/zh-CN/common/header.yml | user-guide/index.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
 | 状态栏主要项目 | 底部显示 AI 通道状态、运行中会话、休息提醒、Loop 与版本等 | components/StatusBar.tsx；components/UnifiedAiMonitoringIndicator.tsx | user-guide/status-bar-and-progress.mdx | 一致 |
 | 版本与更新提醒 | 显示当前版本，发现新版本时弹出提示并可打开发布说明 | store/hooks/useUpdateInfo.ts；services/versionCheckService.ts | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
 | 休息提醒 | 定时提醒喝水、拉伸或站起活动，可设间隔与提醒主题 | components/configPanel/HydrationSettingsPanel.tsx；store/slices/hydrationReminderSlice.ts；status-bar-and-progress.mdx 第 78 行写间隔预设为 15、30、45 和 60 分钟，源码为 5、15、30、45 和 60 分钟（HydrationSettingsPanel.tsx 第 131 行） 〔本轮已修正〕 | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
