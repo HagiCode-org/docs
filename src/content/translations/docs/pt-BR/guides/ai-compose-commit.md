@@ -240,6 +240,7 @@ O recurso Super Commit tem as seguintes limitações:
 3. **Lógica complexa**: em alterações de regras de negócio extremamente complexas, a IA pode não compreender todo o contexto
 4. **Git Profile**: antes de começar, é preciso ter pelo menos um Git Profile válido; caso contrário, o botão de confirmação fica indisponível
 5. **Estado do repositório**: o Super Commit processa todas as alterações não commitadas do repositório selecionado, incluindo arquivos em stage e fora do stage; o agrupamento é decidido pela IA. Arquivos que nenhum grupo inclui não são commitados e permanecem no diretório de trabalho
+6. **Verificação de conteúdo sensível**: o Super Commit instrui o agente a fazer commit com `hagi commit`, e esse caminho verifica o conteúdo que será commitado. Por padrão, uma chave privada, um token em formato conhecido ou um arquivo `.env` com valores bloqueia o commit, e um valor que parece uma atribuição de segredo gera apenas um aviso. Para deixar passar um achado depois de confirmar que é seguro, use `hagi commit apply --allow <nome da regra>`. Um repositório também pode alterar ou desativar regras em `.hagicode/git.yaml`. As verificações não reconhecem todas as credenciais, e não se aplicam se o agente ignorar a instrução e executar comandos do Git por conta própria. Revise você mesmo as alterações antes de enviá-las.
 
 ### Cenários não indicados
 
