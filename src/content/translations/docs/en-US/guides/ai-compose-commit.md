@@ -240,6 +240,7 @@ Super Commit has the following limits:
 3. **Complex logic**: for extremely complex business logic changes, the AI may not fully understand the context
 4. **Git Profile**: at least one valid Git Profile is required before you start, otherwise the confirm button is unavailable
 5. **Repository state**: Super Commit processes the uncommitted changes in the selected repository, including staged and unstaged files, and the AI decides the grouping. Files that no group covers are not committed and stay in the working tree
+6. **Sensitive content check**: a Super Commit session commits through `hagi commit`, which checks the content to be committed before it commits. Changes that contain a private key or a token in a known format are blocked. A `.env` file with values is blocked too. A value that looks like a secret assignment only produces a warning. A blocked commit does not run. To let one through after you have confirmed it is safe, use `hagi commit apply --allow <rule name>`. The check reads content, not file names, so a credential file without obvious secret content is not stopped. Check it yourself before you commit.
 
 ### When not to use it
 
