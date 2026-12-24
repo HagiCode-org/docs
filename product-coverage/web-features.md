@@ -1,0 +1,146 @@
+本文件是 HagiCode Web 应用的功能清单与 Docs 对照表，仅供内部核对文档与源码是否一致，不发布。生成日期为 2026-12-24，本轮已修正 12 处过时说法，补写 1 处缺失说明，相应状态已改为一致。对照的 Web 源码提交为 repos/web 的 b35494c04。状态含义：一致 表示 Docs 描述了该功能，且没有与源码矛盾之处。过时 表示 Docs 描述了该功能，但其中某项具体说法（名称、路径、默认值、限制、步骤或界面文案）与当前源码不符，不符之处写在源码依据列分号之后。缺失 表示没有 Docs 页面覆盖该功能，或只有一句带过。对应 Docs 页面 中标注〔另一 worker〕的页面不在本轮编辑范围内。
+
+| 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- | --- |
+| 布局切换器 | 在看板、矩阵、指挥、待办和节律等布局之间切换 | components/layout/LayoutSwitcher.tsx；components/session/SessionListHeader.tsx | user-guide/views.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
+| 经典布局 | 保留传统的会话列表视图 | components/session/SessionList/ClassicView.tsx；store/slices/layoutSlice.ts | user-guide/views.mdx | 一致 |
+| 执行流看板 | 按提案与审阅、执行、归档分泳道查看进度，是默认视图 | store/slices/layoutSlice.ts；utils/kanbanUtils.ts | user-guide/views.mdx | 一致 |
+| 操作台看板 | 用待处理、进行中、已归档三列快速查看状态 | locales/zh-CN/common/kanban.yml；components/layout/LayoutSwitcher.tsx | user-guide/views.mdx | 一致 |
+| 项目 × 状态矩阵 | 按项目与状态交叉查看会话 | components/kanban/matrix/matrixModel.ts | user-guide/views.mdx | 一致 |
+| 指挥视图 | 用固定磁贴盯住关键会话 | components/kanban/command/usePinnedSessions.ts；types/kanbanViews.ts | user-guide/views.mdx | 一致 |
+| 命令面板 | 搜索命令、页面、设置和已加载的会话 | components/shortcuts/CommandPalette.tsx；lib/palette/sources.ts | user-guide/keyboard-shortcuts.mdx | 一致 |
+| 键盘快捷键面板 | 列出当前屏幕真正可用的快捷键 | components/shortcuts/ShortcutHelpPanel.tsx | user-guide/keyboard-shortcuts.mdx | 一致 |
+| 顶栏页面快捷键 | 用 g 加字母跳转顶栏页面，超时 1.5 秒 | lib/shortcuts/catalog.ts；lib/shortcuts/sequence.ts；pages/MainLayout.tsx | user-guide/keyboard-shortcuts.mdx | 一致 |
+| 会话列表快捷键 | j、k 移动焦点，c 新建普通会话（仅经典布局） | components/session/SessionList/ClassicView.tsx；components/session/SessionCreateButtonGroup.tsx | user-guide/keyboard-shortcuts.mdx | 一致 |
+| 会话输入框快捷键 | 用 / 或 i 聚焦输入框，Esc 离开，Enter 发送，Shift+Enter 换行，Tab 切换编辑与只读 | components/conversation/ConversationInputArea.tsx；components/ConversationDetailPanel.tsx | user-guide/keyboard-shortcuts.mdx | 一致 |
+| 下一步卡片数字键 | 用小键盘 1 至 9 选中后续建议 | components/conversation/useNextStepNumpadShortcuts.ts | user-guide/keyboard-shortcuts.mdx | 一致 |
+| 创建对话框快捷键 | Ctrl 或 ⌘ 加 Enter 提交，套用最近组合的数字快捷键 | lib/shortcuts/platform.ts；components/proposal/create-dialog/RecentSetupsStrip.tsx | user-guide/keyboard-shortcuts.mdx；user-guide/sessions.mdx | 一致 |
+| 文件差异页面快捷键 | 用 [ 与 ] 切换上一个、下一个变更文件 | pages/SessionFileDiffPage.tsx | user-guide/keyboard-shortcuts.mdx | 一致 |
+| 顶栏页面入口 | 从顶栏进入冒险队伍、HagiTask、技能、Vault、设置向导和设置 | pages/MainLayout.tsx；locales/zh-CN/common/header.yml | user-guide/index.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
+| 状态栏主要项目 | 底部显示 AI 通道状态、运行中会话、休息提醒、Loop 与版本等 | components/StatusBar.tsx；components/UnifiedAiMonitoringIndicator.tsx | user-guide/status-bar-and-progress.mdx | 一致 |
+| 版本与更新提醒 | 显示当前版本，发现新版本时弹出提示并可打开发布说明 | store/hooks/useUpdateInfo.ts；services/versionCheckService.ts | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
+| 休息提醒 | 定时提醒喝水、拉伸或站起活动，可设间隔与提醒主题 | components/configPanel/HydrationSettingsPanel.tsx；store/slices/hydrationReminderSlice.ts；status-bar-and-progress.mdx 第 78 行写间隔预设为 15、30、45 和 60 分钟，源码为 5、15、30、45 和 60 分钟（HydrationSettingsPanel.tsx 第 131 行） 〔本轮已修正〕 | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
+| 成就与奖杯殿堂 | 显示每日与全局成就，点击打开成就抽屉 | components/statusbar/achievementDrawer；components/statusbar/DailyAchievementPopover.tsx | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
+| 主题切换 | 按分类选择亮色或暗色主题，并可按时间自动轮换 | store/slices/themeSlice.ts；components/theme/themeCatalog.ts；store/slices/themeAutoSwitchSlice.ts | user-guide/settings.mdx | 一致 |
+| 界面语言切换 | 在界面支持的语言之间切换 | components/LanguageSelectDialog.tsx；locales/locale-metadata.js | user-guide/settings.mdx；user-guide/index.mdx；quick-start/wizard-setup.mdx | 一致 |
+| 初始化向导 | 首次使用时分步完成语言与主题、Hagicoder、项目和社区设置 | constants/wizard.ts；components/wizard/InitializationWizardDrawer.tsx | quick-start/wizard-setup.mdx；user-guide/index.mdx | 一致 |
+| 设置分组与标签页 | 把设置项按主题分组，便于找到对应标签页 | components/configPanel/tabs.tsx；locales/zh-CN/config.yml | user-guide/settings.mdx | 一致 |
+| 设置搜索 | 按名称、说明或关键词定位设置项 | components/configPanel/settingsSearch/matchSettings.ts；components/configPanel/settingsSearch/SettingsSearch.tsx | user-guide/settings.mdx | 一致 |
+| 品牌自定义 | 替换顶栏 Logo、应用标题、跳转链接和浏览器标题 | components/settings/tabs/general/BrandCustomizationSettingsCard.tsx | user-guide/settings.mdx | 一致 |
+| 字体连字 | 控制代码连字字形是否合并显示，默认开启 | components/settings/tabs/general/FontLigaturesSettingsCard.tsx；types/settings.ts | user-guide/settings.mdx | 一致 |
+| 安装应用 | 把 HagiCode 安装为独立应用（PWA） | components/settings/tabs/general/PwaInstallSettingsCard.tsx；services/pwa/installPrompt.ts | user-guide/settings.mdx | 一致 |
+| 路径链接 | 设定聊天消息中路径的打开方式 | components/settings/tabs/general/PathOpenModeSettingsCard.tsx；types/settings.ts | user-guide/settings.mdx | 一致 |
+| 自动打开昨日战报 | 新的一天加载应用时决定是否自动弹出昨日战报 | components/settings/tabs/general/YesterdayBattleReportSettingsCard.tsx | user-guide/settings.mdx | 一致 |
+| 无人值守时段 | 设定每日无人值守时段，供节律跳过人工确认 | components/settings/tabs/general/UnattendedHoursSettingsCard.tsx | user-guide/settings.mdx；user-guide/cadence.mdx | 一致 |
+| 通知渠道与状态规则 | 控制会话状态提醒的总开关、Toast、浏览器、语音和音效 | components/settings/tabs/notifications/NotificationSettingsTab.tsx；store/slices/notificationsSlice.ts | user-guide/settings.mdx | 一致 |
+| 全局通知规则 | 面向整个工作区的提醒规则及其参数范围 | components/settings/tabs/notifications/GlobalNotificationsSection.tsx | user-guide/settings.mdx | 一致 |
+| 通知内容模板 | 按会话状态自定义通知标题与正文 | components/settings/tabs/notifications/NotificationTemplateEditor.tsx | user-guide/settings.mdx | 一致 |
+| 重置通知 | 把通知页全部设置恢复为默认值 | components/settings/tabs/notifications/NotificationResetSection.tsx | user-guide/settings.mdx | 一致 |
+| 确认提示 | 控制各类操作前的确认弹窗 | components/configPanel/ConfirmDialogSettings.tsx；store/slices/confirmDialogSlice.ts | user-guide/settings.mdx | 一致 |
+| 关于与新版本提示 | 查看版本与构建信息，发现新版本时弹出对话框 | components/configPanel/AboutTabContent.tsx；components/update/UpdateDialog.tsx | user-guide/settings.mdx | 一致 |
+| 启动画面 | 设定启动时插画的显示与选择方式 | components/settings/tabs/startup-splash/StartupSplashSettingsTab.tsx | user-guide/settings.mdx | 一致 |
+| 状态栏滚动与推广 | 控制状态栏滚动区及其中的推广内容 | components/settings/tabs/status-bar-scroll/StatusBarScrollSettingsTab.tsx；store/slices/statusBarScrollSlice.ts | user-guide/settings.mdx | 一致 |
+| 信息槽 | 在看板泳道等位置轮换显示用量、统计等简短摘要 | components/settings/tabs/ambient-slots/AmbientSlotsSettingsView.tsx；store/slices/ambientSlotsSlice.ts | user-guide/settings.mdx | 一致 |
+| TokenMonitor 设置 | 配置状态栏今日用量、用量与限额来源、配额进度和网关地址 | components/settings/tabs/tokenmonitor/TokenMonitorSettingsTab.tsx；components/settings/tabs/tokenmonitor/QuotaProfilesSettingsSection.tsx；页面写内置档位为 Priority、Standard、Background yield、Surplus parallel 和 Unlimited，源码中文界面为 优先、标准、后台让路、超量并行和不限额 〔本轮已修正〕 | user-guide/settings.mdx | 一致 |
+| Mermaid 图表外观 | 选择 Mermaid 图表的视觉预设 | components/settings/tabs/flow/MermaidAppearanceSettingsTab.tsx；store/slices/themeSlice.ts | user-guide/settings.mdx | 一致 |
+| 视图通用 | 对所有视图生效的会话排序、归档显示和背景图 | components/settings/tabs/session-list/SessionListSettings.tsx；components/settings/tabs/session-background/SessionBackgroundImageSettingsTab.tsx | user-guide/settings.mdx | 一致 |
+| 看板右区显示方式 | 选择右侧区域隐藏、GitHub 讨论或快速操作面板 | components/settings/tabs/kanban/KanbanRightPanelSettingsTab.tsx；types/settings.ts | user-guide/settings.mdx | 一致 |
+| 项目 × 状态矩阵创建按钮 | 设定矩阵每个项目行显示哪些创建按钮 | components/settings/tabs/kanban/MatrixViewSettingsTab.tsx；types/kanbanViews.ts | user-guide/settings.mdx | 一致 |
+| 指挥视图设置 | 设定指挥墙的磁贴数、固定方式和布局 | components/settings/tabs/kanban/CommandViewSettingsTab.tsx；types/kanbanViews.ts | user-guide/settings.mdx | 一致 |
+| 聊天视图设置 | 设定普通会话的编辑模式、历史工具调用折叠、回到顶部位置和默认发送动作 | components/settings/tabs/flow/ChatHistorySettingsTab.tsx；store/chatRunningDefaultActionStore.ts | user-guide/settings.mdx | 一致 |
+| 智能体资源限制 | 限制每个智能体及其子进程的内存与 CPU，仅 Linux 显示 | components/settings/tabs/flow/AgentResourceLimitsTab.tsx；types/settings.ts | user-guide/settings.mdx | 一致 |
+| 错误重试 | 终态失败后自动补发尝试的次数与间隔 | components/settings/tabs/flow/ProviderErrorRetryPanel.tsx；types/settings.ts | user-guide/settings.mdx | 一致 |
+| 状态后续动作 | 会话进入指定状态后自动执行动作，例如归档 | components/settings/tabs/flow/PostStateActionsSettingsTab.tsx | user-guide/settings.mdx | 一致 |
+| 批注模板 | 保存常用的行评注和文件评注模板，并用于审阅时快速添加 | components/configPanel/CommentsEditorContent.tsx；components/commonComments/CommentEditDialog.tsx | user-guide/settings.mdx | 一致 |
+| 快速操作 | 把常用项目命令做成按钮，执行后保留历史 | components/settings/tabs/quickActions/QuickActionForm.tsx；components/settings/tabs/quickActions/ExecutionHistory.tsx | user-guide/settings.mdx | 一致 |
+| 常用短语 | 在消息框的 @ 选择器中插入路径和预存短语 | components/settings/tabs/flow/CommonPhrasesSettingsTab.tsx；components/path-reference/PathReferencePicker.tsx | user-guide/sessions.mdx；user-guide/settings.mdx | 一致 |
+| Haginput 设置 | 选择输入模式，设置自动连接、提示音和远程输入测试框 | components/configPanel/VoiceRecognitionSettings.tsx；services/frontendConfigBootstrap.ts | user-guide/settings.mdx；user-guide/voice-input.mdx | 一致 |
+| 普通会话创建 | 选择 Agent 后开始一次普通会话，或经对话框创建 | components/session/SessionCreateButtonGroup.tsx | user-guide/sessions.mdx；quick-start/conversation-session.mdx | 一致 |
+| 新想法 | 用一段需求描述起草提案，可自动生成并进入审阅 | components/session/SessionCreateButtonGroup.tsx；components/proposal/create-dialog/StepRequirementPanel.tsx | user-guide/sessions.mdx | 一致 |
+| 会话列表与会话卡片 | 按组查看会话，通过右键或菜单执行跳转仓库、归档、删除等操作 | components/session/SessionList/SessionListItemActions.tsx；components/session/SessionList.tsx | user-guide/sessions.mdx | 一致 |
+| 批量操作 | 多选会话后批量发送消息、归档或删除 | components/session/SessionList.tsx；components/session/BulkSessionMessageDialog.tsx | user-guide/sessions.mdx | 一致 |
+| 接续到新会话或新提案 | 把已有会话的摘要带到新会话或新提案中继续 | components/conversation/ContinuationDestinationDialog.tsx；components/conversation/ConversationDetailHeader.tsx | user-guide/sessions.mdx | 一致 |
+| 最近组合 | 在创建对话框中一键套用最近用过的项目、Agent 与设置组合 | utils/proposalSetupMemory.ts；components/proposal/create-dialog/RecentSetupsStrip.tsx | user-guide/sessions.mdx | 一致 |
+| 快捷输入框 | 宽屏抽屉底部直接发送消息，不必切到完整会话 | components/session/DrawerQuickChatDock.tsx；components/layout/SessionDetailDrawer.tsx | user-guide/sessions.mdx | 一致 |
+| 聊天消息与历史折叠 | 折叠长消息和较早的工具调用，便于阅读当前一轮 | components/conversation/MessageRenderer.tsx；components/conversation/HistoricalToolTally.tsx | user-guide/sessions.mdx；user-guide/settings.mdx | 一致 |
+| 排队消息与定时发送 | 运行中排队发送，或定时在指定时间发送 | components/conversation/QueuePopover.tsx；components/conversation/ScheduledSendControl.tsx | user-guide/sessions.mdx；user-guide/steer-and-answer.mdx | 一致 |
+| 运行中插话 | 运行中把新指示插入当前任务，不必等它结束 | utils/agentCliRegistry.ts；components/conversation/steerModel.ts | user-guide/steer-and-answer.mdx | 一致 |
+| 运行中回答与提问 | Agent 提问时在卡片中作答，不必打断运行 | components/conversation/QuestionCard.tsx | user-guide/steer-and-answer.mdx | 一致 |
+| 下一步卡片 | 把 Agent 给出的后续建议做成可选项，选中后一并采纳执行 | components/conversation/NextStepStepItem.tsx；components/conversation/nextStepSelection.ts | quick-start/conversation-session.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
+| 会话文件与变更文件 | 查看本会话改动过的文件，区分新建与修改 | components/conversation/SessionChangedFilesPanel.tsx；components/conversation/changedFilesModel.ts | user-guide/session-files-and-diff.mdx | 一致 |
+| 文件差异页面 | 在单独页面查看单个文件的改动，可切换范围与换行 | pages/SessionFileDiffPage.tsx；pages/sessionFileDiffViewPreference.ts | user-guide/session-files-and-diff.mdx | 一致 |
+| 范围选择 | 为提案或任务选定可修改与只读参考的仓库、Vault 和项目，可智能圈定范围 | components/scope-selection/SmartScopeButton.tsx；components/scope-selection/SmartScopeSummary.tsx | user-guide/scope-and-checklist.mdx | 一致 |
+| 创建清单 | 提交前列出必填项，逐项完成后才允许提交 | components/creation-checklist/creationChecklist.ts；components/creation-checklist/CreationChecklistPanel.tsx | user-guide/scope-and-checklist.mdx | 一致 |
+| 会话编辑与只读模式 | 切换 Agent 能否修改文件，默认值由会话类型和设置决定 | components/conversation/ConversationModeSwitch.tsx；utils/conversationModePreferenceStorage.ts | user-guide/sessions.mdx；user-guide/settings.mdx | 一致 |
+| 提示词库 | 项目提示词以 Markdown 文件随 Git 共享，可分集合、建索引，并在 HagiTask 中作为文件输入 | components/prompt-library/PromptLibraryWorkspace.tsx；components/preset-task/presetTaskFileInput.ts | user-guide/prompt-library.mdx | 一致 |
+| 并行代理 | 同时运行多个会话，在指挥视图中盯进度并就地回答提问 | components/kanban/command/KanbanCommandView.tsx；components/kanban/command/commandGroups.ts | quick-start/parallel-agents.mdx；user-guide/views.mdx | 一致 |
+| 项目列表与添加项目 | 把本地文件夹登记为项目，并在项目栏中切换 | components/project/SingleProjectTab.tsx；components/ProjectList.tsx | user-guide/projects.mdx | 一致 |
+| 项目详情 | 查看并修改项目信息、图标与各标签页 | components/project/ProjectDetailPanel.tsx | user-guide/projects.mdx | 一致 |
+| 项目图标 | 为项目选择猫咪、文本缩写或上传图片，默认值在设置中设定 | components/project/ProjectIconSettings.tsx；components/settings/tabs/projects/ProjectIconModeSelector.tsx | user-guide/projects.mdx；user-guide/settings.mdx | 一致 |
+| 仓库列表与仓库图标 | 查看项目内各仓库状态，并为仓库设置图标 | components/project/MonoSpecsManagementTab.tsx；components/repository-icons/LucideIconPickerDialog.tsx | user-guide/projects.mdx | 一致 |
+| MonoSpecs 仓库选择器 | 提案创建时按最近与常用两行快速选择仓库 | components/proposal/MonoSpecsRepositorySelector/RepositorySelectionPanel.tsx | user-guide/proposals.mdx；user-guide/settings.mdx | 一致 |
+| Agent（英雄）列表与设置 | 创建和编辑 Agent 的 CLI、模型、套件与出战状态 | components/hero/HeroConfigList.tsx；components/hero/HeroManagementPanel.tsx | user-guide/agents.mdx | 一致 |
+| 执行器与模型选择 | 为 Agent 选择执行的 CLI，并在支持时设置推理强度 | types/heroReasoning.ts；components/hero/HeroModelSelector.tsx | user-guide/agents.mdx | 一致 |
+| Magpie 模型目录 | 在模型选择器中显示 Magpie 的连接与目录状态 | components/hero/MagpieCatalogStatus.tsx；components/hero/useMagpieModelCatalog.ts | user-guide/agents.mdx；user-guide/magpie-gateway.mdx | 一致 |
+| 执行场景 | 按提案、HagiTask、提示词等工作类型指定由哪些 Agent 执行 | components/hero/HeroScenarioRail.tsx；utils/scenarioNameResolver.ts | user-guide/agents.mdx | 一致 |
+| 提案创建 | 填写需求并选定范围后创建提案，创建后自动优化，并可自动开始规划 | components/proposal/create-dialog/StepRequirementPanel.tsx；components/session/autoPlanningAfterOptimization.ts | user-guide/proposals.mdx；quick-start/proposal-session.mdx | 一致 |
+| 提案阶段图 | 设置抽屉中阶段列表显示完整或精简两种详细程度 | components/settings/tabs/flow/ProposalStageDiagramSettingsTab.tsx | user-guide/settings.mdx | 一致 |
+| 提案阶段与流程 | 说明提案从创建到归档经过的阶段与看板泳道 | components/proposal/proposalStageModel.ts；components/proposal/ProposalStageRail.tsx | user-guide/proposals.mdx；quick-start/proposal-session.mdx | 一致 |
+| 规划方向 | 为每个 Agent CLI 设置默认规划方向，单个 Hero 可覆盖 | components/settings/tabs/flow/PlanningDirectionSettingsTab.tsx；utils/proposalExploreModePersistence.ts | user-guide/proposals.mdx；user-guide/settings.mdx | 一致 |
+| 探索模式 | 生成规划前让 Agent 先探查仓库现状，使计划贴近真实代码 | utils/proposalGenerateRequestResolver.ts；utils/proposalExploreModePersistence.ts | user-guide/proposals.mdx | 一致 |
+| 提案归档与生成确认 | 生成规划、立即执行和归档前弹出确认框 | components/session/SessionDetailContent.tsx；store/slices/confirmDialogSlice.ts；页面写归档确认框说明“归档后提案会移至历史记录，无法再修改”，源码为“确定要将此规划归档吗？系统将通过 AI 执行 /openspec:archive，将规划文件移动到归档目录并更新状态。”（session.detail.archiveConfirmationMessage） 〔本轮已修正〕 | user-guide/proposals.mdx；quick-start/proposal-session.mdx | 一致 |
+| 提案仓库范围 | 区分可编辑仓库、只读参考仓库和 Vault | components/proposal/ProposalVaultSelector.tsx；components/proposal/ProjectReferenceSelector.tsx | user-guide/proposals.mdx；quick-start/proposal-session.mdx | 一致 |
+| 研究 | 用代码调研预设分析仓库，并把结果存入 CodeRef Vault | components/preset-task/CreatePresetTaskDrawer.tsx；components/research/ResearchVaultRoleSelector.tsx | user-guide/research.mdx；user-guide/agents.mdx | 一致 |
+| 提案创建设置 | 设定最近与常用两行的卡片数量，以及描述优化后是否自动开始规划 | components/settings/tabs/flow/ProposalCreationSettingsTab.tsx；types/settings.ts；页面写“描述优化后自动开始规划”，源码为“描述优化成功后自动开始规划”（config.yml proposalCreation.autoStartPlanning.label） 〔本轮已修正〕 | user-guide/settings.mdx | 一致 |
+| 节律看板 | 在画布上查看和编排节律中的 HagiTask、触发器与绑定 | components/cadence/board/CadenceBoard.tsx；components/cadence/board/useBoardViewport.ts | user-guide/cadence.mdx | 一致 |
+| 节律触发器 | 定义何时唤醒任务，以及唤醒后的闸门与分派方式 | components/cadence/triggers/triggerForm.ts；components/cadence/triggers/WakeFields.tsx | user-guide/cadence.mdx | 一致 |
+| 人工确认门控 | 任务执行前要求人工确认，设置超时，并可在无人值守时段跳过确认 | components/cadence/triggers/GatesEditor.tsx；components/cadence/triggers/triggerForm.ts | user-guide/cadence.mdx；user-guide/settings.mdx | 一致 |
+| 节律运行记录 | 查看每次触发的结果及其去向 | locales/zh-CN/common/cadence.yml | user-guide/cadence.mdx | 一致 |
+| 节律排期 | 按时钟和日期查看触发时间表 | components/cadence/schedule/ClockSchedule.tsx；components/cadence/schedule/RhythmGrid.tsx；cadence.mdx 第 74 行写“展开今天已过的触发”，源码标签为“展开今天已过”（ClockSchedule.tsx 第 244 行） 〔本轮已修正〕 | user-guide/cadence.mdx | 一致 |
+| 待办看板 | 按状态列查看待办，并显示近期关闭的条目 | components/backlog/utils/backlogRules.ts；components/backlog/header/HeaderBacklogStatus.tsx | user-guide/backlog.mdx | 一致 |
+| 待办条目与详情 | 创建、编辑和查看待办条目 | components/backlog/items/BacklogMilestoneDialog.tsx；locales/zh-CN/common/backlogDetail.yml | user-guide/backlog.mdx | 一致 |
+| 待办归档 | 把已完成的条目移入归档 | components/backlog/items/BacklogMilestoneGroup.tsx | user-guide/backlog.mdx | 一致 |
+| 待办链接与归属 | 把待办关联到提案或会话，并记录归属 | components/backlog/link/BacklogItemLinkField.tsx；locales/zh-CN/common/backlogOwnership.yml | user-guide/backlog.mdx | 一致 |
+| Saga | 查看 Saga 的状态、进度、文件与会话，并在顶栏提示未完成数量 | components/saga/sagaPresentation.ts；components/layout/HeaderSagaStatus.tsx | user-guide/sagas.mdx | 一致 |
+| HagiTask 列表与来源 | 按标签页列出 HagiTask 包、来源和社区市场 | components/hagitask/HagiTaskSourceList.tsx；locales/zh-CN/common/hagitask.yml | user-guide/skills-and-hagitask.mdx | 一致 |
+| HagiTask 管理抽屉 | 调整顺序、查看详情、更改图标和管理来源 | components/hagitask/HagiTaskManagementDrawer.tsx；components/hagitask/HagiTaskDetailPanel.tsx | user-guide/skills-and-hagitask.mdx | 一致 |
+| HagiTask 图标选择 | 为 HagiTask 选择或更换图标 | components/hagitask/HagiTaskIconChooserDrawer.tsx；未见独立说明；页面仅在管理抽屉的说明中一处提及“更改图标” 〔本轮已补写〕 | user-guide/skills-and-hagitask.mdx | 一致 |
+| HagiTask 社区库 | 浏览并安装社区市场中的 HagiTask | components/hagitask/HagiTaskCommunityGalleryDetail.tsx | user-guide/skills-and-hagitask.mdx | 一致 |
+| 预设任务 | 把表单内容另存为收藏，之后再加载 | components/preset-task/CreatePresetTaskDrawer.tsx；components/preset-task/favorites.ts；页面写加载确认为“加载“名称”会替换表单中当前已填写的内容。”，源码为“……会替换表单中当前已填写的值。” 〔本轮已修正〕 | user-guide/skills-and-hagitask.mdx | 一致 |
+| 技能工作区 | 在套件、全部技能、来源三个标签页中查看和管理技能 | components/skills/SkillsWorkspacePanel.tsx；components/skills/SkillBaseLoadSummary.tsx；页面写“冲突：名称与内置技能重名，无法加载。”，源码为“冲突”后接“此名称也是内置技能的名称，因此该技能无法加载。”（SkillBaseLoadSummary.tsx 第 106 行） 〔本轮已修正〕 | user-guide/skills-and-hagitask.mdx | 一致 |
+| 技能套件 | 把相关技能组成套件，并装备给 Agent | components/skills/SkillKitDialogs.tsx | user-guide/skill-kits.mdx | 一致 |
+| 自定义技能库登记 | 把来源文件夹登记为自定义技能库 | store/slices/skillGallerySlice.ts；components/skills/UserSkillBasesPanel.tsx | user-guide/skills-and-hagitask.mdx | 一致 |
+| 技能排除目录 | 把技能库中不需要搜索的文件夹排除在外 | components/skills/skillBaseExcludedFolders.ts；components/skills/SkillBaseExcludedFoldersEditor.tsx；页面写“排除的文件夹必须位于这个技能库目录内，未做任何修改。”，源码显示的是服务端英文原文（repos/hagicode-core/src/PCode.Application/Services/UserSkillBaseService.cs 第 135 行），web 中无对应中文文案 〔本轮已修正〕 | user-guide/skills-and-hagitask.mdx | 一致 |
+| Git 面板 | 查看项目内各仓库的变更与同步状态，并推送、拉取、Rebase | components/git/GitTab.tsx；components/git/GitRepositoryBriefPane.tsx | user-guide/git.mdx | 一致 |
+| Git 状态监控 | 定期刷新各仓库的 Git 状态 | components/settings/tabs/git/GitSettingsTab.tsx；store/slices/gitConfigSlice.ts | user-guide/settings.mdx；user-guide/git.mdx | 一致 |
+| 超级提交 | 由 AI 把未提交改动分组提交，可选推送 | components/git/GitRepositoryBriefPane.tsx；components/git/AutoComposeConfirmDrawer.tsx | user-guide/git.mdx；guides/ai-compose-commit.md〔另一 worker〕 | 一致 |
+| 提交身份 Git Profile | 为超级提交保存并选择作者名称与邮箱 | components/settings/tabs/git/GitProfileEditorDialog.tsx；components/settings/tabs/git/GitProfileList.tsx | user-guide/settings.mdx；user-guide/git.mdx | 一致 |
+| 提交尾注 | 设置 Signed-off-by 与 Co-Authored-By 的默认值，未启用 Turbo Engine 时锁定 | components/settings/tabs/git/GitSettingsTab.tsx；store/slices/gitConfigSlice.ts | user-guide/settings.mdx；user-guide/git.mdx | 一致 |
+| 超级提交的推送与变基默认 | 设定超级提交默认是否推送，以及推送前是否先 pull --rebase | store/slices/gitConfigSlice.ts；components/git/superCommitOptions.ts | user-guide/settings.mdx；user-guide/git.mdx | 一致 |
+| 用量与额度显示 | 在状态栏和面板中查看今日用量、各额度窗口的已用与剩余比例及重置时间 | components/statusbar/TokenMonitorUsageIndicator.tsx；components/statusbar/TokenMonitorLimitsSection.tsx | user-guide/usage-and-quota.mdx；user-guide/status-bar-and-progress.mdx | 一致 |
+| 额度档位 | 为会话设定预警线、暂停线和窗口重置后的恢复顺序 | components/settings/tabs/tokenmonitor/QuotaProfilesSettingsSection.tsx；页面写内置档位名为 Priority、Standard、Background yield、Surplus parallel 和 Unlimited，中文界面为 优先、标准、后台让路、超量并行和不限额 〔本轮已修正〕 | user-guide/usage-and-quota.mdx；user-guide/settings.mdx | 一致 |
+| 用量来源与限额来源 | 分别选择用量与限额的读取来源，自动模式按固定顺序挑选 | components/settings/tabs/tokenmonitor/TokenMonitorSettingsTab.tsx；store/slices/tokenMonitorSlice.ts | user-guide/usage-and-quota.mdx；user-guide/settings.mdx；user-guide/magpie-gateway.mdx | 一致 |
+| Agent CLI 额度探针 | 从本机已登录的 Agent CLI 读取额度窗口，读不到时给出原因 | components/statusbar/TokenMonitorLimitsSection.tsx | user-guide/usage-and-quota.mdx | 一致 |
+| 超级燃烧模式 | 额度窗口快重置时让 Agent 并行用掉剩余额度，按执行器分别开关 | components/statusbar/ExtremeModeRow.tsx；components/settings/tabs/tokenmonitor/ExtremeModeSettingsSection.tsx | user-guide/usage-and-quota.mdx；user-guide/settings.mdx | 一致 |
+| TokenMonitor 报表 | 查看按小时的用量历史、峰值与速度 | components/tokenMonitorReport/TokenMonitorReportScreen.tsx；components/statusbar/TokenMonitorUsageIndicator.tsx | user-guide/status-bar-and-progress.mdx；user-guide/usage-and-quota.mdx | 一致 |
+| Magpie 网关设置 | 保存网关地址与密钥，自动保存，测试已存连接，刷新模型目录 | components/settings/tabs/magpie/MagpieSettingsTab.tsx；components/settings/tabs/magpie/useMagpieAutoSave.ts | user-guide/magpie-gateway.mdx；user-guide/settings.mdx | 一致 |
+| Magpie 网关连接状态 | 显示网关可达性，以及各 Agent CLI 的连接与目录状态 | components/hero/MagpieCatalogStatus.tsx；页面写每个 CLI 行显示连接、安装和目录三类状态，源码健康时只显示“CLI 已连接 Magpie”，安装与目录状态仅在异常时追加 〔本轮已修正〕 | user-guide/magpie-gateway.mdx | 一致 |
+| Tokscale 用量来源 | 用本机的 Tokscale 读取用量，未安装时给出提示 | components/settings/tabs/tokenmonitor/TokenMonitorSettingsTab.tsx | user-guide/usage-and-quota.mdx | 一致 |
+| HostHub 或 TokenHub 近实时来源 | 填写地址与密钥后每 5 秒同步用量与限额 | components/settings/tabs/tokenmonitor/TokenMonitorSettingsTab.tsx | user-guide/usage-and-quota.mdx；user-guide/settings.mdx | 一致 |
+| 保险库 | 把本地文件夹登记为资料库，供用户和 AI 浏览与预览 | components/vault/VaultListTab.tsx；components/research/ResearchVaultRoleSelector.tsx；vault.mdx 第 87 行写代码调研范围中为“系统 Vault”分组，源码为“系统维护 Vault（N）”（session.research.systemVaults） 〔本轮已修正〕 | user-guide/vault.mdx | 一致 |
+| Vault 项目与类型 | 区分文件夹、代码引用和 Obsidian 三种登记类型，项目自带的 Vault 单独分组 | components/vault/VaultListTab.tsx；components/vault/ProjectVaultsGroup.tsx | user-guide/vault.mdx | 一致 |
+| 语音输入 | 在支持的输入框中接收手机或副设备转发的文字，本地豆包语音已移除 | components/ui/HagicodeInput.tsx；types/settings.ts | user-guide/voice-input.mdx；user-guide/settings.mdx | 一致 |
+| 远程语音输入页 | 在手机或副设备打开 /remote-voice-input，把文字发送到桌面端的接收者 | pages/RemoteVoiceInputPage.tsx；services/signalR/connection.ts | user-guide/voice-input.mdx | 一致 |
+| 插件包 | 安装头像系列和语音提醒音插件，使其出现在头像画廊与提醒音选择中 | components/configPanel/SoundSettingsSection.tsx；locales/zh-CN/common/hero.yml | user-guide/plugins.mdx | 一致 |
+| 语音提醒插件 | 为各会话状态选择提醒音，选择前可试听 | components/configPanel/SoundSettingsSection.tsx；components/settings/tabs/notifications/SoundPickerDialog.tsx | user-guide/plugins.mdx | 一致 |
+| 数据管理 | 查看存档、数据库、消息分片和图片的位置与占用，并在工作区之间切换 | components/settings/tabs/data/DataManagementSettingsTab.tsx；components/settings/tabs/data/SaveCatalogPanel.tsx | user-guide/data-management.mdx；user-guide/settings.mdx | 一致 |
+| 存档切换 | 把另一个已初始化的存档设为当前存档，并显示刷新或重启指引 | components/settings/tabs/data/SaveCatalogPanel.tsx | user-guide/data-management.mdx | 一致 |
+| 数据清理 | 清理已归档会话在主数据库中的消息内容 | components/settings/tabs/data/CleanArchivedSection.tsx | user-guide/data-management.mdx | 一致 |
+| 危险区域与重置系统数据 | 经两步确认后清除当前存档的数据，并恢复系统配置默认值 | components/settings/tabs/danger/SystemResetDialogs.tsx；components/settings/tabs/danger/DangerZoneSettingsTab.tsx；页面写确认框说明中写有“完成后建议重启”，源码中该句位于标签页说明（dangerZone.scope），确认框（dangerZone.confirm）中没有 〔本轮已修正〕 | user-guide/settings.mdx；user-guide/data-management.mdx | 一致 |
+| 备份与换机迁移 | 说明 HagiCode 没有内置备份，需手动复制存档目录后在新机器上恢复 | components/settings/tabs/data/DataManagementSettingsTab.tsx | user-guide/backup-and-migration.mdx | 一致 |
+| 调试设置 | 开发构建中提供 SignalR 事件日志开关和 DLC 强制启用开关 | components/configPanel/tabs.tsx；components/settings/tabs/debug/DebugSettingsTab.tsx | user-guide/settings.mdx | 一致 |
+| 数据库与图片存储信息 | 显示主数据库、消息分片和图片的大小、文件数与路径 | components/settings/tabs/data/DatabaseInfoDisplay.tsx；components/settings/tabs/data/ImageStorageOverviewCard.tsx | user-guide/data-management.mdx | 一致 |
+| Agent Loop 创建与转为 Loop | 让一个长期目标在主控会话中分轮推进，可从普通会话转换或新建 | components/loop/LoopCreateDialog.tsx；components/session/SessionList/loopSessions.ts | user-guide/loop.mdx | 一致 |
+| Agent Loop 监控面板与状态栏入口 | 集中查看、运行、暂停和归档各 Loop，并设置间隔、超时与额度保留等参数 | components/loop/LoopMonitorPanel.tsx；components/loop/LoopStatusIndicator.tsx（默认值见 repos/hagicode-core/src/PCode.Models/Loop/LoopConstants.cs） | user-guide/loop.mdx | 一致 |
+| Agent Loop 账本与待你决定 | 记录目标、下一步与已完成事项，并接收你对待决定问题的答复 | components/loop/LoopLedgerTab.tsx | user-guide/loop.mdx | 一致 |
+| Agent Loop 轮次与停止条件 | 显示每轮阶段与 Worker 会话，连续失败或无进展时自动暂停 | components/loop/LoopRoundsTab.tsx；components/loop/loopPresentation.ts（阈值见 repos/hagicode-core/src/PCode.Models/Loop/LoopConstants.cs） | user-guide/loop.mdx | 一致 |
