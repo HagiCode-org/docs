@@ -50,15 +50,15 @@ Super Commit works on the repository that is currently focused in the Git tab.
 
 ### Confirm before starting
 
-Clicking the button does not run anything right away. It first opens the **Super Commit confirmation** drawer, which summarizes the number of repositories with changes and lets you confirm the options for this run. If the repository has no changes, Super Commit does not start, and the Git tab shows *No changes to commit*.
+Clicking the button does not run anything right away. It first opens the **Super Commit confirmation** drawer, which summarizes the number of repositories with changes and lets you confirm the options for this run. If the selected repository has no uncommitted changes, the **Super Commit** button is disabled and shows the reason *Super Commit needs uncommitted changes in this repository.*
 
 ![Super Commit confirmation drawer](../../img/screenshots/guides/super-commit-confirmation/original.avif)
 
 The drawer contains the following options:
 - **Git Profile**: required. Choose a valid saved Git identity. It is written into the AI prompt as the author of this commit. If no valid profile exists, create one first in [Git settings](/en-US/user-guide/settings#git).
-- **Target branch strategy**: keep using the current branch, or create a new branch based on it. The new branch can use a name you type (if the name is already taken, creating the branch fails), or AI can generate a kebab-case name from the changes.
+- **Target branch strategy**: keep using the current branch, or create a new branch based on it. The new branch can use a name you type (if the name is already taken, the confirm button is disabled and the message *Branch name already exists, choose another one* appears), or AI can generate a kebab-case name from the changes.
 - **Push to remote after commit**: optional. The current branch gets a fast-forward safety check; a new branch tries a first publish and sets the upstream branch.
-- **Git Pull --rebase Before Push**: available only when you push and keep the current branch.
+- **Git Pull --rebase Before Push**: requires push to be on. It applies only to *Keep current branch*, and it does not run when you choose a new branch.
 - **Signed-off-by** (this run only): when on, this run adds a standard Git Signed-off-by trailer based on the selected Git Profile. The default is set in Git settings; the switch here only affects this run.
 - **Co-Authored-By**: the attribution for this run. See [Per-run attribution](#per-run-attribution) below.
 - **Execution Assignee**: you can assign an agent for this run. If you do not, Super Commit uses its current fallback executor.
@@ -68,7 +68,7 @@ For the first use, check the repository scope, target branch and push options be
 
 ### Check the results
 
-After you confirm, the task runs in the background. When it finishes, HagiCode notifies you, and the commit has already been made. The run bar at the top of the Git tab shows the progress of checking the repository and starting the task.
+After you confirm, the task runs in the background. The run bar at the top of the Git tab shows the progress of checking the repository and starting the task. When the task finishes, the commit has been created, and you can check the result in one of the ways below.
 
 **Note**: Super Commit runs the Git commit command for you, so you do not need to run `git commit` yourself. To check the result, you can:
 
@@ -116,7 +116,7 @@ The login component now supports:
 - GitHub OAuth integration
 - Session management with JWT tokens
 
-Co-Authored-By: HagiCode <noreply@hagicode.com>
+Co-Authored-By: Hagicode <noreply@hagicode.com>
 ```
 
 ### Child repository support
@@ -127,6 +127,8 @@ In projects managed with MonoSpecs, Super Commit can:
 2. **Match file paths**: match each changed file to its child repository
 3. **Group by repository**: group the changes by child repository, so each commit contains changes from only one repository
 4. **Commit separately**: create an independent commit in each child repository, keeping each repository's history independent
+
+Each sub-repository is handled by its own session, whose title starts with `ACC ·`. Within one repository, the AI can still split the changes into several commits.
 
 For example, if your changes involve two child repositories, `repos/frontend` and `repos/backend`, the AI will:
 
@@ -140,11 +142,11 @@ The **Push to remote after commit** option in the confirmation drawer decides wh
 
 - **Current branch**: a fast-forward safety check runs before pushing. If the remote branch is already ahead, the check fails and nothing is pushed.
 - **New branch**: tries a first publish and sets the upstream branch.
-- **Git Pull --rebase Before Push**: rebases the current branch onto its upstream before pushing. It is available only when both push and keep current branch are on.
+- **Git Pull --rebase Before Push**: rebases the current branch onto its upstream before pushing. It requires push to be on, and it applies only to *Keep current branch*.
 
 The starting values of these options in the Git settings are: push after commit is off by default, and pull --rebase before push is on by default but only applies when push is on. So by default, Super Commit creates local commits only and does not push.
 
-The **Push**, **Pull** and **Rebase Upstream** buttons in the Git tab can also run these operations on their own. Before a rebase, the working tree must be clean. If a conflict occurs during **Rebase Upstream**, HagiCode aborts the rebase and restores the repository. Super Commit's **Pull --rebase** works differently: when the rebase fails, the run does not push, and the result says the remote was not published. Super Commit does not abort the rebase, so the repository may stay in a rebase in progress. Resolve the conflict in a terminal, or run `git rebase --abort`. For the full Git tab workflow, see [Git Panel](/en-US/user-guide/git).
+The **Push**, **Pull** and **Rebase Upstream** buttons in the Git tab can also run these operations on their own. Before a rebase, the working tree must be clean. If a conflict occurs during **Rebase Upstream**, HagiCode aborts the rebase and restores the repository. Super Commit's **Pull --rebase** works differently: when the rebase fails, the run does not push, and the result notes that the push was skipped along with Git's error message. Super Commit does not abort the rebase, so the repository may stay in a rebase in progress. Resolve the conflict in a terminal, or run `git rebase --abort`. For the full Git tab workflow, see [Git Panel](/en-US/user-guide/git).
 
 ### Per-run attribution
 
@@ -156,7 +158,7 @@ Super Commit adds a `Co-Authored-By` trailer to each generated commit. The **Co-
 | **Custom** | This run uses the name and email you enter, without changing any configuration. |
 | **None** | Commits from this run have no `Co-Authored-By` trailer. |
 
-Editing Co-Authored-By for a single run requires the Turbo Engine DLC. If it is not enabled, this option cannot be edited.
+Editing Co-Authored-By requires the Turbo Engine DLC. If it is not enabled, this option cannot be edited for the current run, and the default options in Git settings cannot be edited either.
 
 ### Co-Authored-By trailer
 
@@ -173,7 +175,7 @@ If a level is missing `name` or `email`, or its email format is invalid, the sys
 The default output format is:
 
 ```
-Co-Authored-By: HagiCode <noreply@hagicode.com>
+Co-Authored-By: Hagicode <noreply@hagicode.com>
 ```
 
 To override the default attribution for the current repository, run these commands in the repository root:
@@ -213,7 +215,7 @@ The **Signed-off-by** switch in the confirmation drawer adds a standard Git `Sig
 
 ### Run in a Vault
 
-In the [Vault](/en-US/user-guide/vault) management interface, the Vault action menu also offers **Super Commit**. It creates a session for that Vault whose title starts with `ACC ·`, and runs the commit in that session.
+In the detail panel of a [Vault](/en-US/user-guide/vault), a **Super Commit** button is available. Clicking it opens the confirmation drawer. After you confirm, it creates a session for that Vault whose title starts with `ACC ·`, and runs the commit in that session.
 
 ### Command line: hagi commit
 
@@ -280,7 +282,7 @@ A: Yes. After the AI creates a commit, you can use `git commit --amend` or `git 
 
 **Q: Do I need to pay to use Super Commit?**
 
-A: Only editing Co-Authored-By for a single run requires the Turbo Engine DLC. For the other options, follow the prompts in the interface.
+A: Editing Co-Authored-By requires the Turbo Engine DLC, both for a single run and for the default options in Git settings. For the other options, follow the prompts in the interface.
 
 **Q: What do I need to prepare for the first use?**
 
@@ -302,7 +304,7 @@ A: Yes. The AI analyzes both staged and unstaged changes. We suggest staging the
 
 **Problem: nothing happens after clicking the button**
 
-- The Git tab shows *No changes to commit*: the selected repository has no uncommitted changes, so Super Commit does not start.
+- The **Super Commit** button is disabled and shows *Super Commit needs uncommitted changes in this repository.*: the selected repository has no uncommitted changes, so Super Commit does not start.
 - The message *the repository status could not be read* appears: check that the repository path exists and that it is a valid Git repository.
 - The confirm button in the drawer is unavailable: create or fix a Git Profile in [Git settings](/en-US/user-guide/settings#git).
 
