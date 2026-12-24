@@ -50,15 +50,15 @@ Super Commit wirkt auf das Repository, das im Git-Tab gerade fokussiert ist.
 
 ### Bestätigung vor dem Start
 
-Nach dem Klick startet der Vorgang nicht sofort. Zuerst öffnet sich die Bestätigungsschublade „Super Commit-Bestätigung“. Sie fasst die Anzahl der Repositories mit Änderungen zusammen und zeigt die Optionen für diesen Lauf zur Bestätigung. Hat ein Repository keine Änderungen, startet Super Commit nicht, und der Git-Tab zeigt *No changes to commit* (keine Änderungen zum Committen) an.
+Nach dem Klick startet der Vorgang nicht sofort. Zuerst öffnet sich die Bestätigungsschublade „Super Commit-Bestätigung“. Sie fasst die Anzahl der Repositories mit Änderungen zusammen und zeigt die Optionen für diesen Lauf zur Bestätigung. Hat das ausgewählte Repository keine nicht committeten Änderungen, ist die Schaltfläche **Super Commit** deaktiviert und zeigt den Hinweis „Super Commit benötigt nicht committete Änderungen in diesem Repository.“ an.
 
 ![Bestätigungsschublade von Super Commit](../../img/screenshots/guides/super-commit-confirmation/original.avif)
 
 Die Schublade enthält folgende Optionen:
 - **Git Profile** (Git-Autorenprofil): Pflichtfeld. Wählen Sie ein gültiges, gespeichertes Git-Profil. Es wird in den Prompt der KI geschrieben und dient als Autor dieses Commits. Ohne gültiges Profil müssen Sie es zuerst unter [Git-Einstellungen](/de-DE/user-guide/settings#git) anlegen.
-- **Target branch strategy** (Strategie für den Zielbranch): Entweder bleiben Sie beim aktuellen Branch oder Sie erstellen auf Basis des aktuellen Branches einen neuen. Der neue Branch kann den von Ihnen eingegebenen Namen erhalten (ist der Name bereits vergeben, schlägt das Anlegen des Branches fehl) oder die KI erzeugt anhand der Änderungen einen Namen im kebab-case.
+- **Target branch strategy** (Strategie für den Zielbranch): Entweder bleiben Sie beim aktuellen Branch oder Sie erstellen auf Basis des aktuellen Branches einen neuen. Der neue Branch kann den von Ihnen eingegebenen Namen erhalten (ist der Name bereits vergeben, bleibt die Bestätigungsschaltfläche deaktiviert, und es erscheint der Hinweis „Der Branch-Name ist bereits vorhanden, bitte wählen Sie einen anderen Namen.“) oder die KI erzeugt anhand der Änderungen einen Namen im kebab-case.
 - **Push to remote after commit** (nach dem Commit an das Remote pushen): Optional. Beim aktuellen Branch wird eine Fast-Forward-Sicherheitsprüfung durchgeführt. Ein neuer Branch wird beim ersten Veröffentlichen gepusht und mit einem Upstream-Branch verknüpft.
-- **Git Pull --rebase Before Push** (vor dem Push pull --rebase ausführen): Nur verfügbar, wenn gepusht wird und der aktuelle Branch beibehalten wird.
+- **Git Pull --rebase Before Push** (vor dem Push pull --rebase ausführen): Setzt voraus, dass Push aktiviert ist. Die Option gilt nur für das Beibehalten des aktuellen Branches; bei einem neuen Branch wird sie nicht ausgeführt.
 - **Signed-off-by** (nur für diesen Lauf): Ist die Option aktiviert, erzeugt dieser Lauf gemäß dem gewählten Git-Profil den Git-Standard-Trailer Signed-off-by. Der Standardwert wird in den Git-Einstellungen konfiguriert, der Schalter hier wirkt nur auf diesen Lauf.
 - **Co-Authored-By**: Die Signaturart für diesen Lauf, siehe unten [Signatur bei einzelnen Läufen](#signatur-bei-einzelnen-läufen).
 - **Execution Assignee** (ausführender Agent): Sie können für diesen Lauf einen Agent festlegen. Ohne Angabe wird der aktuelle Ersatz-Executor von Super Commit verwendet.
@@ -68,7 +68,7 @@ Prüfen Sie bei der ersten Verwendung zuerst den Repository-Umfang, den Zielbran
 
 ### Ergebnis ansehen
 
-Nach der Bestätigung läuft die Aufgabe im Hintergrund. Wenn sie fertig ist, benachrichtigt Sie HagiCode. Dann ist der Commit bereits ausgeführt. Die Laufleiste oben im Git-Tab zeigt den Fortschritt beim Prüfen der Repositories und beim Starten der Aufgabe.
+Nach der Bestätigung läuft die Aufgabe im Hintergrund. Die Laufleiste oben im Git-Tab zeigt den Fortschritt beim Prüfen der Repositories und beim Starten der Aufgabe. Ist die Aufgabe beendet, ist der Commit angelegt. Wie Sie das Ergebnis ansehen, steht im folgenden Abschnitt.
 
 **Hinweis**: Super Commit führt den Git-Commit automatisch aus, Sie müssen keinen `git commit` mehr manuell ausführen. Um das Ergebnis anzusehen, können Sie:
 
@@ -116,7 +116,7 @@ The login component now supports:
 - GitHub OAuth integration
 - Session management with JWT tokens
 
-Co-Authored-By: HagiCode <noreply@hagicode.com>
+Co-Authored-By: Hagicode <noreply@hagicode.com>
 ```
 
 ### Unterstützung für Unterrepositories
@@ -127,6 +127,8 @@ In Projekten, die mit MonoSpecs verwaltet werden, kann Super Commit:
 2. **Dateipfade zuordnen**: Jede geänderte Datei wird dem passenden Unterrepository zugeordnet
 3. **Intelligent gruppieren**: Änderungen werden nach Unterrepository gruppiert, sodass jeder Commit nur Änderungen eines einzigen Repositories enthält
 4. **Getrennt committen**: In jedem Unterrepository wird ein eigener Commit erstellt, damit die Historien unabhängig bleiben
+
+Jedes Unterrepository wird von einer eigenen Sitzung bearbeitet, deren Titel mit `ACC ·` beginnt. Innerhalb eines Repositorys kann die KI weiterhin mehrere Commits erstellen.
 
 Betreffen Ihre Änderungen zum Beispiel die Unterrepositories `repos/frontend` und `repos/backend`, geht die KI so vor:
 
@@ -140,11 +142,11 @@ Die Option **Push to remote after commit** in der Bestätigungsschublade entsche
 
 - **Aktueller Branch**: Vor dem Push erfolgt eine Fast-Forward-Sicherheitsprüfung. Ist der Remote-Branch bereits weiter, schlägt die Prüfung fehl und es wird nicht gepusht.
 - **Neu erstellter Branch**: Es wird versucht, ihn erstmals zu veröffentlichen und einen Upstream-Branch festzulegen.
-- **Git Pull --rebase Before Push**: Vor dem Push wird der aktuelle Branch auf den Upstream-Branch rebased. Diese Option ist nur verfügbar, wenn Push und das Beibehalten des aktuellen Branches gleichzeitig aktiviert sind.
+- **Git Pull --rebase Before Push**: Vor dem Push wird der aktuelle Branch auf den Upstream-Branch rebased. Diese Option setzt voraus, dass Push aktiviert ist, und gilt nur für das Beibehalten des aktuellen Branches.
 
 Die Anfangswerte dieser Schalter in den Git-Einstellungen sind: Push nach dem Commit ist standardmäßig ausgeschaltet, `pull --rebase` vor dem Push ist standardmäßig eingeschaltet, wirkt aber nur, wenn der Push eingeschaltet ist. Standardmäßig erstellt Super Commit daher nur einen lokalen Commit und pusht nicht.
 
-Die Schaltflächen **Push**, **Pull** und **Rebase Upstream** im Git-Tab führen diese Aktionen auch einzeln aus. Vor einem Rebase muss das Arbeitsverzeichnis sauber sein. Kommt es bei **Rebase Upstream** zu Konflikten, bricht HagiCode den Rebase ab und stellt das Repository wieder her. Das **Pull --rebase** von Super Commit arbeitet anders: Schlägt der Rebase fehl, wird in diesem Lauf nicht gepusht, und das Ergebnis meldet, dass das Remote-Repository nicht veröffentlicht wurde. Super Commit bricht den Rebase jedoch nicht ab, sodass das Repository mitten im Rebase stehen bleiben kann. Lösen Sie den Konflikt dann im Terminal oder führen Sie `git rebase --abort` aus. Die vollständige Bedienung des Git-Tabs finden Sie im [Git-Panel](/de-DE/user-guide/git).
+Die Schaltflächen **Push**, **Pull** und **Rebase Upstream** im Git-Tab führen diese Aktionen auch einzeln aus. Vor einem Rebase muss das Arbeitsverzeichnis sauber sein. Kommt es bei **Rebase Upstream** zu Konflikten, bricht HagiCode den Rebase ab und stellt das Repository wieder her. Das **Pull --rebase** von Super Commit arbeitet anders: Schlägt der Rebase fehl, wird in diesem Lauf nicht gepusht. Das Ergebnis vermerkt, dass der Push übersprungen wurde, und nennt die Fehlermeldung von Git. Super Commit bricht den Rebase jedoch nicht ab, sodass das Repository mitten im Rebase stehen bleiben kann. Lösen Sie den Konflikt dann im Terminal oder führen Sie `git rebase --abort` aus. Die vollständige Bedienung des Git-Tabs finden Sie im [Git-Panel](/de-DE/user-guide/git).
 
 ### Signatur bei einzelnen Läufen
 
@@ -156,7 +158,7 @@ Super Commit hängt an jeden erzeugten Commit einen `Co-Authored-By`-Trailer an.
 | **Custom** (benutzerdefiniert) | Dieser Lauf verwendet den von Ihnen eingetragenen Namen und die E-Mail-Adresse, ohne Konfigurationen zu ändern. |
 | **None** (keine) | Die Commits dieses Laufs erhalten keinen `Co-Authored-By`-Trailer. |
 
-Das Ändern von Co-Authored-By in einem einzelnen Lauf erfordert die Aktivierung des Turbo Engine DLC. Ist sie nicht aktiviert, ist die Option nicht bearbeitbar.
+Das Bearbeiten von Co-Authored-By erfordert die Aktivierung des Turbo Engine DLC. Ist sie nicht aktiviert, ist die Option im einzelnen Lauf nicht bearbeitbar, und auch die Standardoptionen in den Git-Einstellungen lassen sich nicht ändern.
 
 ### Co-Authored-By-Trailer
 
@@ -173,7 +175,7 @@ Fehlt auf einer Ebene `name` oder `email`, oder ist die E-Mail-Adresse ungültig
 Das Standardausgabeformat lautet:
 
 ```
-Co-Authored-By: HagiCode <noreply@hagicode.com>
+Co-Authored-By: Hagicode <noreply@hagicode.com>
 ```
 
 Um die Standardsignatur für das aktuelle Repository zu überschreiben, führen Sie im Wurzelverzeichnis des Repositorys aus:
@@ -213,7 +215,7 @@ Der Schalter **Signed-off-by** in der Bestätigungsschublade fügt für diesen L
 
 ### Ausführung im Vault
 
-In der [Vault](/de-DE/user-guide/vault)-Verwaltungsoberfläche bietet das Vault-Aktionsmenü ebenfalls **Super Commit**. Dafür wird eine Sitzung angelegt, deren Titel mit `ACC ·` beginnt, und der Commit wird darin ausgeführt.
+In der Detailansicht einer [Vault](/de-DE/user-guide/vault) gibt es eine Schaltfläche **Super Commit**. Sie öffnet zuerst die Bestätigungsschublade. Nach der Bestätigung wird für diese Vault eine Sitzung angelegt, deren Titel mit `ACC ·` beginnt, und der Commit wird darin ausgeführt.
 
 ### Kommandozeile: hagi commit
 
@@ -280,7 +282,7 @@ A: Ja. Nachdem die KI den Commit erzeugt hat, können Sie die Nachricht mit `git
 
 **F: Kostet die Nutzung von Super Commit etwas?**
 
-A: Nur das Ändern von Co-Authored-By in einem einzelnen Lauf erfordert die Aktivierung des Turbo Engine DLC. Für alle anderen Optionen gelten die Hinweise in der Oberfläche.
+A: Das Ändern von Co-Authored-By, sowohl in einem einzelnen Lauf als auch bei den Standardoptionen in den Git-Einstellungen, erfordert die Aktivierung des Turbo Engine DLC. Für alle anderen Optionen gelten die Hinweise in der Oberfläche.
 
 **F: Was brauche ich für die erste Verwendung?**
 
@@ -302,7 +304,7 @@ A: Ja. Die KI analysiert gestagte und ungestagte Änderungen gleichermaßen. Emp
 
 **Problem: Nach dem Klick auf die Schaltfläche passiert nichts**
 
-- Der Git-Tab zeigt *No changes to commit* (keine Änderungen zum Committen) an: Im ausgewählten Repository gibt es keine nicht committeten Änderungen, Super Commit startet nicht.
+- Die Schaltfläche **Super Commit** ist deaktiviert, und es erscheint „Super Commit benötigt nicht committete Änderungen in diesem Repository.“: Im ausgewählten Repository gibt es keine nicht committeten Änderungen, Super Commit startet nicht.
 - Die Meldung *the repository status could not be read* (Repository-Status konnte nicht gelesen werden) erscheint: Prüfen Sie, ob der Repository-Pfad existiert und ob es sich um ein gültiges Git-Repository handelt.
 - Die Bestätigungsschaltfläche der Schublade ist nicht verfügbar: Legen Sie unter [Git-Einstellungen](/de-DE/user-guide/settings#git) ein Git-Profil an oder reparieren Sie es.
 
