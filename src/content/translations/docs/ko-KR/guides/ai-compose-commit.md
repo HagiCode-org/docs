@@ -50,15 +50,15 @@ Super Commit은 Git 탭에서 현재 포커스된 저장소를 대상으로 합�
 
 ### 실행 전 확인
 
-버튼을 클릭해도 바로 실행되지 않고, 먼저 “Super Commit 확인” 드로어가 열려 변경이 있는 저장소 수를 요약하고 이번 실행의 옵션을 확인하도록 합니다. 저장소에 변경 사항이 없으면 Super Commit은 시작되지 않고, Git 탭에 *No changes to commit* (커밋할 변경 사항 없음)이 표시됩니다.
+버튼을 클릭해도 바로 실행되지 않고, 먼저 “Super Commit 확인” 드로어가 열려 변경이 있는 저장소 수를 요약하고 이번 실행의 옵션을 확인하도록 합니다. 선택한 저장소에 커밋되지 않은 변경 사항이 없으면 **Super Commit** 버튼이 비활성화되고, “Super Commit에는 이 저장소의 커밋되지 않은 변경이 필요합니다.”라는 이유가 표시됩니다.
 
 ![Super Commit 확인 드로어](../../img/screenshots/guides/super-commit-confirmation/original.avif)
 
 드로어에는 다음 옵션이 있습니다:
 - **Git Profile** (Git 작성자 프로필): 필수 항목입니다. 유효한 저장된 Git 신원 정보를 하나 선택하면, 이 값이 AI prompt에 기록되어 이번 커밋의 작성자로 사용됩니다. 유효한 프로필이 없으면 먼저 [Git 설정](/ko-KR/user-guide/settings#git)에서 만들어야 합니다.
-- **Target branch strategy** (대상 브랜치 전략): 현재 브랜치를 계속 사용하거나, 현재 브랜치를 기준으로 새 브랜치를 만들 수 있습니다. 새 브랜치는 입력한 이름을 사용할 수 있으며(이름이 이미 있으면 브랜치 생성이 실패합니다), AI가 변경 내용을 바탕으로 kebab-case 이름을 생성하도록 할 수도 있습니다.
+- **Target branch strategy** (대상 브랜치 전략): 현재 브랜치를 계속 사용하거나, 현재 브랜치를 기준으로 새 브랜치를 만들 수 있습니다. 새 브랜치는 입력한 이름을 사용할 수 있으며(이름이 이미 있으면 확인 버튼을 사용할 수 없고 “지점 이름이 이미 존재합니다. 다른 이름을 선택하세요.”가 표시됩니다), AI가 변경 내용을 바탕으로 kebab-case 이름을 생성하도록 할 수도 있습니다.
 - **Push to remote after commit** (커밋 후 원격으로 푸시): 선택 항목입니다. 현재 브랜치는 fast-forward 안전 검사를 거치며, 새 브랜치는 처음 게시를 시도하고 업스트림 브랜치를 설정합니다.
-- **Git Pull --rebase Before Push** (푸시 전 pull --rebase): 푸시를 선택하고 현재 브랜치를 유지할 때만 사용할 수 있습니다.
+- **Git Pull --rebase Before Push** (푸시 전 pull --rebase): 푸시를 선택해야 합니다. 현재 브랜치를 유지할 때만 적용되며, 새 브랜치를 선택하면 실행되지 않습니다.
 - **Signed-off-by** (이번 실행에만 적용): 켜면 이번 실행에서 선택한 Git 프로필을 기준으로 Git 표준 Signed-off-by 트레일러를 생성합니다. 기본값은 Git 설정에서 지정하며, 여기의 스위치는 이번 실행에만 영향을 줍니다.
 - **Co-Authored-By**: 이번 실행의 서명 방식입니다. 아래 [단일 실행의 공동 작성자 표기](#단일-실행의-공동-작성자-표기)를 참고하세요.
 - **Execution Assignee** (실행 Agent): 이번 실행에 사용할 Agent를 지정할 수 있습니다. 지정하지 않으면 Super Commit의 현재 대체 실행기를 사용합니다.
@@ -68,7 +68,7 @@ Super Commit은 Git 탭에서 현재 포커스된 저장소를 대상으로 합�
 
 ### 결과 확인
 
-확인하면 작업이 백그라운드에서 실행됩니다. 완료되면 HagiCode가 알림을 보내며, 이때 커밋은 이미 실행된 상태입니다. Git 탭 상단의 실행 바에서 저장소 확인과 작업 시작 진행 상황을 볼 수 있습니다.
+확인하면 작업이 백그라운드에서 실행됩니다. Git 탭 상단의 실행 바에서 저장소 확인과 작업 시작 진행 상황을 볼 수 있습니다. 작업이 끝나면 커밋이 이미 생성된 상태이며, 아래 방법으로 결과를 확인할 수 있습니다.
 
 **참고**: Super Commit이 Git 커밋 명령을 자동으로 실행하므로, `git commit`을 따로 실행할 필요가 없습니다. 커밋 결과는 다음 방법으로 확인할 수 있습니다:
 
@@ -116,7 +116,7 @@ The login component now supports:
 - GitHub OAuth integration
 - Session management with JWT tokens
 
-Co-Authored-By: HagiCode <noreply@hagicode.com>
+Co-Authored-By: Hagicode <noreply@hagicode.com>
 ```
 
 ### 하위 저장소 지원
@@ -127,6 +127,8 @@ MonoSpecs로 관리하는 프로젝트에서 Super Commit은 다음을 수행할
 2. **파일 경로 매칭**: 각 변경 파일을 해당 하위 저장소에 매칭합니다
 3. **지능형 그룹화**: 하위 저장소별로 변경을 묶어, 각 커밋에 하나의 저장소 변경만 포함되도록 합니다
 4. **개별 커밋**: 각 하위 저장소에 독립된 커밋을 만들어 저장소 히스토리의 독립성을 유지합니다
+
+각 하위 저장소는 독립된 세션에서 처리되며, 세션 제목은 `ACC ·`로 시작합니다. 같은 저장소 안에서도 AI가 여러 커밋으로 나눌 수 있습니다.
 
 예를 들어 변경이 `repos/frontend`와 `repos/backend` 두 하위 저장소에 걸쳐 있다면, AI는 다음과 같이 처리합니다:
 
@@ -140,11 +142,11 @@ MonoSpecs로 관리하는 프로젝트에서 Super Commit은 다음을 수행할
 
 - **현재 브랜치**: 푸시 전에 fast-forward 안전 검사를 수행합니다. 원격 브랜치가 이미 앞서 있으면 fast-forward 검사가 실패하고 푸시는 실행되지 않습니다.
 - **새로 만든 브랜치**: 처음 게시를 시도하고 업스트림 브랜치를 설정합니다.
-- **Git Pull --rebase Before Push**: 푸시 전에 현재 브랜치를 업스트림 브랜치로 rebase합니다. “푸시”와 “현재 브랜치 유지”를 함께 켰을 때만 사용할 수 있습니다.
+- **Git Pull --rebase Before Push**: 푸시 전에 현재 브랜치를 업스트림 브랜치로 rebase합니다. “푸시”를 켜야 하며, “현재 브랜치 유지”를 선택했을 때만 적용됩니다.
 
 이 스위치들의 Git 설정 초기값은 다음과 같습니다. 커밋 후 푸시는 기본적으로 꺼져 있고, 푸시 전 pull --rebase는 기본적으로 켜져 있지만 푸시가 켜져 있을 때만 적용됩니다. 따라서 기본 설정에서 Super Commit은 로컬 커밋만 만들고 푸시하지 않습니다.
 
-Git 탭의 **Push**, **Pull**, **Rebase Upstream** 버튼으로도 이 작업을 개별적으로 실행할 수 있습니다. rebase 전에는 작업 공간이 깨끗한 상태여야 합니다. **Rebase Upstream**에서 충돌이 발생하면 HagiCode가 rebase를 중단하고 저장소를 복원합니다. **Super Commit**의 Pull --rebase는 동작이 다릅니다. rebase가 실패하면 이번 실행에서는 푸시하지 않으며, 결과에 원격 저장소에 게시되지 않았다고 표시됩니다. Super Commit은 rebase를 중단하지 않으므로, 저장소가 rebase 진행 중인 상태로 남을 수 있습니다. 터미널에서 충돌을 해결하거나 `git rebase --abort`를 실행하십시오. Git 패널의 전체 작업 흐름은 [Git 패널](/ko-KR/user-guide/git)을 참고하십시오.
+Git 탭의 **Push**, **Pull**, **Rebase Upstream** 버튼으로도 이 작업을 개별적으로 실행할 수 있습니다. rebase 전에는 작업 공간이 깨끗한 상태여야 합니다. **Rebase Upstream**에서 충돌이 발생하면 HagiCode가 rebase를 중단하고 저장소를 복원합니다. **Super Commit**의 Pull --rebase는 동작이 다릅니다. rebase가 실패하면 이번 실행에서는 푸시하지 않으며, 결과에 푸시를 건너뛰었다고 표시되고 Git의 실패 정보가 함께 나옵니다. Super Commit은 rebase를 자동으로 중단하지 않으므로, 저장소가 rebase 진행 중인 상태로 남을 수 있습니다. 이때는 터미널에서 충돌을 해결하거나 `git rebase --abort`를 실행하십시오. Git 패널의 전체 작업 흐름은 [Git 패널](/ko-KR/user-guide/git)을 참고하십시오.
 
 ### 단일 실행의 공동 작성자 표기
 
@@ -156,7 +158,7 @@ Super Commit은 생성되는 각 커밋에 `Co-Authored-By` 트레일러를 추�
 | **Custom** (사용자 정의) | 이번 실행에서 입력한 이름과 이메일을 사용하며, 어떤 설정도 변경하지 않습니다. |
 | **None** (없음) | 이번 실행의 커밋에는 `Co-Authored-By` 트레일러를 붙이지 않습니다. |
 
-단일 실행에서 Co-Authored-By를 수정하려면 Turbo Engine DLC를 활성화해야 하며, 활성화하지 않으면 이 옵션을 편집할 수 없습니다.
+Co-Authored-By를 편집하려면 Turbo Engine DLC를 활성화해야 합니다. 활성화하지 않으면 단일 실행의 이 옵션은 편집할 수 없으며, Git 설정의 기본 옵션도 마찬가지입니다.
 
 ### Co-Authored-By 트레일러
 
@@ -173,7 +175,7 @@ Super Commit은 생성되는 각 커밋에 현재 적용되는 `Co-Authored-By` 
 기본 출력 형식은 다음과 같습니다:
 
 ```
-Co-Authored-By: HagiCode <noreply@hagicode.com>
+Co-Authored-By: Hagicode <noreply@hagicode.com>
 ```
 
 현재 저장소에만 기본 공동 작성자 표기를 바꾸려면 저장소 루트 디렉터리에서 다음을 실행할 수 있습니다:
@@ -213,7 +215,7 @@ Co-Authored-By: Platform Bot <platform-bot@example.com>
 
 ### Vault에서 실행
 
-[Vault](/ko-KR/user-guide/vault) 관리 화면에서 Vault의 작업 메뉴에도 **Super Commit**이 있습니다. 이 메뉴를 사용하면 해당 Vault에 대해 제목이 `ACC ·`로 시작하는 세션이 만들어지며, 그 세션에서 커밋이 실행됩니다.
+[Vault](/ko-KR/user-guide/vault)의 상세 패널에 **Super Commit** 버튼이 있습니다. 버튼을 클릭하면 먼저 확인 드로어가 열리고, 확인하면 해당 Vault에 대해 제목이 `ACC ·`로 시작하는 세션을 만든 뒤 그 세션에서 커밋을 실행합니다.
 
 ### 명령줄: hagi commit
 
@@ -280,7 +282,7 @@ A: 가능합니다. AI가 커밋을 생성한 뒤에는 `git commit --amend` 또
 
 **Q: Super Commit을 사용하려면 비용을 지불해야 합니까?**
 
-A: 단일 실행에서 Co-Authored-By를 수정하려면 Turbo Engine DLC를 활성화해야 합니다. 그 밖의 옵션은 화면의 안내를 따릅니다.
+A: Co-Authored-By를 수정하려면 Turbo Engine DLC를 활성화해야 합니다. 여기에는 단일 실행의 옵션과 Git 설정의 기본 옵션이 포함됩니다. 그 밖의 옵션은 화면의 안내를 따릅니다.
 
 **Q: 처음 사용할 때 무엇을 준비해야 합니까?**
 
@@ -302,7 +304,7 @@ A: 가능합니다. AI는 스테이징된 변경과 스테이징되지 않은 �
 
 **문제: 버튼을 클릭해도 반응이 없음**
 
-- Git 탭에 *No changes to commit* (커밋할 변경 사항 없음)이 표시됩니다: 선택한 저장소에 커밋되지 않은 변경이 없어 Super Commit이 시작되지 않습니다.
+- **Super Commit** 버튼이 비활성화되고 “Super Commit에는 이 저장소의 커밋되지 않은 변경이 필요합니다.”가 표시됩니다: 선택한 저장소에 커밋되지 않은 변경이 없어 Super Commit이 시작되지 않습니다.
 - *the repository status could not be read* (저장소 상태를 읽을 수 없음)이 표시됩니다: 저장소 경로가 있는지 확인하고, 유효한 Git 저장소인지 확인합니다.
 - 확인 드로어의 확인 버튼을 사용할 수 없습니다: [Git 설정](/ko-KR/user-guide/settings#git)에서 Git Profile을 만들거나 수정합니다.
 
