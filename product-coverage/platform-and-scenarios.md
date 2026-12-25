@@ -27,6 +27,7 @@
 | hagiscript 命令行安装与运维 | 无界面安装并管理托管运行时与服务 | hagiscript `src/commands/*.ts`；`runtime/manifest.yaml` | installation/hagiscript.mdx | 一致 |
 | hagiscript 运行时组件与 Node 24 要求（退出码 37） | 排查 Node 版本问题 | hagiscript `runtime/manifest.yaml:19, 24-60`；cli `src/runtime/node-version.ts:6, 15` | installation/hagiscript.mdx:81, 360；installation/desktop.mdx:322 | 一致 |
 | hagiscript 服务配置（127.0.0.1:39150） | 说明 hagiscript 启动的服务地址 | hagiscript `runtime/manifest.yaml:60` | user-guide/server-configuration.mdx:82 | 一致 |
+| Web 与 Desktop 在线演示（web-demo、desktop-demo.hagicode.com） | 安装前先在浏览器里试用界面 | `web/web/docs/web-demo.md`；`hagicode-desktop/docs/web-demo.md` | product-overview.mdx（三步开始） | 一致（本轮已补充） |
 
 不计入本清单：`hagicode-local-deployment` 的发布与验证脚本只供开发者内部使用，README 说明它不依赖 hagiscript，用户文档不需要介绍。
 
@@ -56,7 +57,7 @@
 | 扫码配对，无账号登录 | 把手机连到本机服务 | `repos/web/mobile/src/lib/scan-check.ts`；`address-entry.ts`；`web/lib/src/url/typed-address.ts:186-187` | user-guide/mobile.mdx | 一致 |
 | 会话标题与描述编辑 | 在手机上改会话信息 | `web/lib/src/sessions/session-info-rules.ts:76-83`；mobile session-info 页面 | user-guide/mobile.mdx:282-291, 474 | 一致 |
 | Android 安装包来源 | 下载并安装 APK | `web/.gitea/workflows/mobile-android-build.yml`（现行）；`web/.github/workflows/mobile-build-and-draft-release.yml:61, 115-124`（EAS 构建 `if: false`，已暂停） | user-guide/mobile.mdx:30 | 一致（本轮已修正） |
-| iOS 安装 | iOS 用户能否使用 | `mobile/app.json`；没有 `ios/` 目录，构建已推迟 | user-guide/mobile.mdx | 未核实（见第十一节） |
+| iOS 安装 | iOS 用户能否使用 | `mobile/app.json`；没有 `ios/` 目录，构建已推迟 | user-guide/mobile.mdx | 一致（页面写明只提供 Android） |
 | 提案阶段进度（9 个阶段、4 组） | 在手机上查看提案进度 | `web/lib/src/sessions/proposal-stage-rail.ts:43` | user-guide/mobile.mdx:307 | 一致 |
 | Saga 工作组与文件面板 | 在手机上查看 Saga | `mobile/App.tsx:226`；`mobile/src/screens/session-detail-screen.tsx` | user-guide/mobile.mdx（仅表格一行，第 485 行） | 一致（本轮已修正：新增 Saga 小节） |
 | 远程输入（手机发文字到电脑）的 15 秒无回应提示 | 发送失败时知道原因 | `web/lib/src/signalr/remote-voice-input.ts:9` | scenarios/on-the-go.mdx:253 | 一致 |
@@ -134,7 +135,7 @@
 | `HAGICODE_LOG_FORMAT` 与 `HAGICODE_LANGUAGE` | 容器日志格式与首次语言 | `PCodeWebHostBootstrap.cs:461-466`；`FrontendConfigStore.cs:226-260`；desktop `src/main/web-service-env.ts:86-93` | user-guide/server-configuration.mdx | 一致 |
 | 会话并发上限（正式 3，开发 20） | 知道同时能运行几个会话 | `appsettings.Production.yml:41`；`appsettings.Development.yml:57` | scenarios/parallel-agents.mdx:107 | 一致（本轮已修正） |
 | `HAGICODE_AGENT_CLI_PATH` | 指定 Agent CLI 的路径 | `hagicode-core/src/PCode.ClaudeHelper/Utils/BundledHagiPath.cs:87` | faq/desktop-node-environment.mdx | 一致（本轮已修正） |
-| 配置目录 `apps/installed/<版本>/config/` 放置 `appsettings.Local.yml` | 放置本地覆盖配置 | `hagicode-desktop/src/main/path-manager.ts:367` | user-guide/server-configuration.mdx:56-62 | 一致（服务端是否读取该目录未追到代码，见第十一节） |
+| 配置目录 `apps/installed/<版本>/config/` 放置 `appsettings.Local.yml` | 放置本地覆盖配置 | `hagicode-desktop/src/main/path-manager.ts:367` | user-guide/server-configuration.mdx:56-62 | 一致（服务端读取逻辑已核实，见第十一节） |
 | Docker 容器端口 5000，生成器默认 45000 | 容器部署的端口 | `hagicode-release/docker_deployment/Dockerfile.template:140`；docker-compose-builder-web `generator.ts:389` | user-guide/server-configuration.mdx:76, 137 | 一致 |
 | 超级冲刺（Super Burn）额度模式，窗口重置后关闭 | 额度模式的生命周期 | `hagicode-core/src/PCode.Application/Services/SessionQuotaProfileService.cs:147`；`QuotaPolicyWorker.cs:54` | product-overview.mdx:123 | 一致 |
 | 超级冲刺仅限 Claude Code 与 Codex | 说明哪些 Agent 能用 | `hagicode-core/.../TokenMonitorExtremeModeRules.cs:72-76, 141-149` | related-software-installation/ai-agent-cli/index.mdx | 一致（复核属实） |
@@ -204,15 +205,18 @@
 - Pi 要求 Node.js 22.19.0：属实（npm 包 `@earendil-works/pi-coding-agent@1.10.0` 的 `engines`）。
 - Node.js 24：属实（hagi CLI）。Windows 10 64 位：仓库里没有显式声明，属于 Electron 44 的平台下限，保留。
 
-仍未核实（页面未改）：
+后续复核（同日，对照源码）：
 
-- `user-guide/mobile.mdx` 是否写明 iOS 暂不提供：本轮未核对。
-- `user-guide/server-configuration.mdx` 中服务端是否读取版本目录下的 `appsettings.Local.yml`：未追到服务端代码。
-- `faq/troubleshooting.mdx` 的 proposal 优化重试间隔（5、10、15 秒）：只核到首个延迟，数组未完整读取。
-- `faq/index.mdx` 与 `faq/limits-and-caveats.mdx` 的会话标题 200 字：只找到 web 端常量（`web/lib/src/sessions/session-edit.ts:11`），服务端校验未核实。保留原说法。
-- `llm-guide/model-comparison-evaluation.mdx` 的模型对比与评测结论：属于观点或基准数据，源码无法验证。
-- 文档翻译技能的其他文件仍写“把 `attempts` 改回 0 即可重试”（`bis/doc-translation/templates/translations-README.md:5`、`state-and-recovery.md:54`、`scripts/lib/core.mjs:237`），与分类逻辑矛盾。不在本轮范围，需文档翻译技能的维护者修正。
-- `installation/windows-store.mdx` 的评分提示位置：本轮未核对。
+- iOS：`user-guide/mobile.mdx` 已写明目前只提供 Android 版本。
+- 版本目录下的 `config/appsettings.Local.yml`：服务端读取程序目录上一级的 `config`（`PCodeWebHostBootstrap.cs:119-176`），说法成立。
+- 提案优化重试间隔 5、10、15 秒：属实（`ProposalCreationAutomation.cs:30-35`）。
+- 会话标题 200 字：属实（`PCodeDbContext.cs:60`）。
+- Windows 商店版评分提示位于仪表盘：与第二节的源码依据一致。
+
+仍无法由源码验证：
+
+- `llm-guide/model-comparison-evaluation.mdx` 的模型对比与评测结论属于观点或基准数据。
+- 文档翻译技能的其他文件仍写“把 `attempts` 改回 0 即可重试”，需在该技能所在仓库修正，不在 Docs 范围内。
 
 已删去的未核实说法（页面中已不再出现）：
 
@@ -228,6 +232,6 @@
 
 ## 十二、统计
 
-- 清单条目：一至十节共 131 项（含第八节的 20 个场景）。
+- 清单条目：一至十节共 132 项（含第八节的 20 个场景）。
 - 修改前状态（第一步记录）：一致 81 项，过时 34 项，缺失 11 项。
-- 最终状态（复核后）：一致 129 项，过时 0 项，缺失 0 项，其他 2 项（iOS 安装未核实，第八节的 keep-docs-accurate-with-loop 当时不在核对范围）。
+- 最终状态（复核后）：一致 131 项，过时 0 项，缺失 0 项，其他 1 项（第八节的 keep-docs-accurate-with-loop 由另一 worker 编写，见第 1 轮）。
