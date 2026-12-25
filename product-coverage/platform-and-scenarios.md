@@ -103,7 +103,6 @@
 | 中文去 AI 味扫描（`ai_tone_scan.py`） | 写作后的文风检查 | `built-in-skills/content/chinese-writing-style/scripts/ai_tone_scan.py` | scenarios/writing-and-promotion.mdx:206 | 一致 |
 | 标准用词与 `standard_words.yaml`、`.user.yaml` | 统一项目用词 | `hagicode-core/src/PCode.Application/Services/ProjectStandardWordsStore.cs:33-34` | scenarios/writing-and-promotion.mdx:132 | 一致 |
 | 标准用词入口（设置中的"标准用词配置"） | 找到配置入口 | `web/web/src/locales/zh-CN/config.yml:40, 49`；`common/settings.yml:761` | scenarios/writing-and-promotion.mdx:132 | 一致（核对后撤回：页面路径正确，仅去掉英文括注） |
-| Smart Scope 范围提示（240 / 120 / 8） | 说明范围提示的上限 | `hagicode-core/src/PCode.Application/ScopeSuggestion/ScopeHintCardResolver.cs:39-41` | guides/monospecs.mdx | 一致 |
 | MonoSpecs 配置（`commit_when_archive` 默认 false，`monospecs.local.yaml` 覆盖） | 管理多仓库清单 | `hagicode-core/src/PCode.Models/MonoSpecs/MonoSpecsConfig.cs:27-28`；`MonoSpecsLocalOverrides.cs:21, 164-176` | guides/monospecs.mdx | 一致 |
 | HagiTask 社区网关（缓存 3 分钟，包 32 MB，文档 4 MB） | 安装社区任务前了解限制 | `hagicode-core/src/PCode.Application/Options/HagiTaskCommunityGalleryOptions.cs:15, 25, 35, 40` | guides/hagitask/installation.mdx:32-34 | 一致 |
 | HagiTask 社区包 8 个 taskId | 引用规范的 ID | `repos/hagitask-community-packages/data/*/manifest.json` | guides/hagitask/community.mdx:41-54 | 一致 |
@@ -232,6 +231,6 @@
 
 ## 十二、统计
 
-- 清单条目：一至十节共 132 项（含第八节的 20 个场景）。
+- 清单条目：一至十节共 131 项（含第八节的 20 个场景）。
 - 修改前状态（第一步记录）：一致 81 项，过时 34 项，缺失 11 项。
-- 最终状态（复核后）：一致 132 项，过时 0 项，缺失 0 项。
+- 最终状态（复核后）：一致 131 项，过时 0 项，缺失 0 项。

@@ -51,7 +51,6 @@
 | 智能体资源限制 | 限制每个智能体及其子进程的内存与 CPU，仅 Linux 显示 | components/settings/tabs/flow/AgentResourceLimitsTab.tsx；types/settings.ts | user-guide/settings.mdx | 一致 |
 | 错误重试 | 终态失败后自动补发尝试的次数与间隔 | components/settings/tabs/flow/ProviderErrorRetryPanel.tsx；types/settings.ts | user-guide/settings.mdx | 一致 |
 | 状态后续动作 | 会话进入指定状态后自动执行动作，例如归档 | components/settings/tabs/flow/PostStateActionsSettingsTab.tsx | user-guide/settings.mdx | 一致 |
-| 批注模板 | 保存常用的行评注和文件评注模板，并用于审阅时快速添加 | components/configPanel/CommentsEditorContent.tsx；components/commonComments/CommentEditDialog.tsx | user-guide/settings.mdx | 一致 |
 | 快速操作 | 把常用项目命令做成按钮，执行后保留历史 | components/settings/tabs/quickActions/QuickActionForm.tsx；components/settings/tabs/quickActions/ExecutionHistory.tsx | user-guide/settings.mdx | 一致 |
 | 常用短语 | 在消息框的 @ 选择器中插入路径和预存短语 | components/settings/tabs/flow/CommonPhrasesSettingsTab.tsx；components/path-reference/PathReferencePicker.tsx | user-guide/sessions.mdx；user-guide/settings.mdx | 一致 |
 | Haginput 设置 | 选择输入模式，设置自动连接、提示音和远程输入测试框 | components/configPanel/VoiceRecognitionSettings.tsx；services/frontendConfigBootstrap.ts | user-guide/settings.mdx；user-guide/voice-input.mdx | 一致 |
@@ -69,7 +68,7 @@
 | 下一步卡片 | 把 Agent 给出的后续建议做成可选项，选中后一并采纳执行 | components/conversation/NextStepStepItem.tsx；components/conversation/nextStepSelection.ts | quick-start/conversation-session.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
 | 会话文件与变更文件 | 查看本会话改动过的文件，区分新建与修改 | components/conversation/SessionChangedFilesPanel.tsx；components/conversation/changedFilesModel.ts | user-guide/session-files-and-diff.mdx | 一致 |
 | 文件差异页面 | 在单独页面查看单个文件的改动，可切换范围与换行 | pages/SessionFileDiffPage.tsx；pages/sessionFileDiffViewPreference.ts | user-guide/session-files-and-diff.mdx | 一致 |
-| 范围选择 | 为提案或任务选定可修改与只读参考的仓库、Vault 和项目，可智能圈定范围 | components/scope-selection/SmartScopeButton.tsx；components/scope-selection/SmartScopeSummary.tsx | user-guide/scope-and-checklist.mdx | 一致 |
+| 范围选择 | 为提案或任务选定可修改与只读参考的仓库、Vault 和项目 | components/proposal/MonoSpecsRepositorySelector/index.tsx；components/proposal/ProposalVaultSelector.tsx；components/scope-selection/OtherProjectsSelector.tsx | user-guide/scope-and-checklist.mdx | 一致 |
 | 创建清单 | 提交前列出必填项，逐项完成后才允许提交 | components/creation-checklist/creationChecklist.ts；components/creation-checklist/CreationChecklistPanel.tsx | user-guide/scope-and-checklist.mdx | 一致 |
 | 会话编辑与只读模式 | 切换 Agent 能否修改文件，默认值由会话类型和设置决定 | components/conversation/ConversationModeSwitch.tsx；utils/conversationModePreferenceStorage.ts | user-guide/sessions.mdx；user-guide/settings.mdx | 一致 |
 | 提示词库 | 项目提示词以 Markdown 文件随 Git 共享，可分集合、建索引，并在 HagiTask 中作为文件输入 | components/prompt-library/PromptLibraryWorkspace.tsx；components/preset-task/presetTaskFileInput.ts | user-guide/prompt-library.mdx | 一致 |
