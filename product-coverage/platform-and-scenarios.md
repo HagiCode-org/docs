@@ -217,7 +217,7 @@
 已删去的未核实说法（页面中已不再出现）：
 
 - `guides/scenarios/parallel-agents.mdx`：锁持有 24 小时、排队 32 人、排队存活 60 秒、120 秒心跳。
-- `guides/scenarios/plan-a-release-with-backlog.mdx`：“完成”列只保留最近 7 天；到期段最多列 5 条。
+- `guides/scenarios/plan-a-release-with-backlog.mdx`：到期段最多列 5 条。（同时删去的“完成列只保留最近 7 天”后来核实属实，见 web `backlogRules.ts` 的 `BOARD_DONE_WINDOW_DAYS`，已恢复。）
 - `guides/scenarios/review-ai-changes.mdx`：Codex 只读沙箱的行为；CodeBuddy 与 Hermes 只读开关不生效的说法。
 - `guides/scenarios/use-reference-docs.mdx`：系统维护的 Vault 在提案中只能作为参考。
 - `guides/scenarios/unattended-night-runs.mdx`：“设置 → General”的路径。
