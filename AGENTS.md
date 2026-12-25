@@ -154,6 +154,7 @@ Tests: `src/lib/posthog-events.test.ts` (wrapper rules and the exact allowlisted
 - `tests/`: script and content workflow tests
 - `translations/`: state and output of the unattended doc-translation skill; `translations/README.md` lists what humans may edit (`profile.yaml`, glossary entries, snapshot retry fields). Accepted copies reach the site through `translations/publish.mjs` into `src/content/translations/docs/<locale>/`
 - `shared/`: shared TypeScript sources with their own `package.json`
+- `product-coverage/`: internal checklists (`web-features.md`, `platform-and-scenarios.md`) that match each product feature against the Docs page that covers it and the source it was checked against. They are not published, and nothing in the repository reads them; each file's header defines its status values
 - `templates/seo/`, `prompts/`: SEO article templates and prompts used by the SEO article workflow
 - `.hagicode/project.yaml`: MonoSpecs project declaration. `skillKits` lists the Skill Kits this repository uses (`writer`, `localization`, `marketing`) and its `hagicode-extend` workflow (`local-hub-source`). Check `hagi:monospecs` before changing it.
 
