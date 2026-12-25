@@ -118,7 +118,7 @@
 | TurboEngine 超频冷却的起点 | 知道下一次超频何时可用 | `ConcurrencyOverclockConstants.cs:6-8`；`SessionManagerGrain.cs:744-747` | dlc/turbo-engine-dlc.mdx:63 | 一致（本轮已修正） |
 | Turbo 生效时超频不可用 | 说明两者的关系 | `hagicode-core/src/PCode.HttpApi/Services/PlatformAppServices.cs:194-199` | dlc/turbo-engine-dlc.mdx | 一致 |
 | TurboEngine 与赞助者计划的商店 ID（9NSD809W18Z6、9N0BTGWV23M1） | 在商店找到对应页面 | `hagicode-desktop/src/types/turboengine-license.ts:11`；`subscription.ts:20` | dlc/turbo-engine-dlc.mdx；dlc/sponsor-pack.mdx | 一致 |
-| 赞助者计划的商店名称 | 在商店搜到正确名称 | `hagicode-desktop/src/types/subscription.ts:20` | dlc/sponsor-pack.mdx:8；product-overview.mdx:216-217 | 一致（本轮已统一写法；商店显示名待确认，见第十一节） |
+| 赞助者计划的商店名称 | 在商店搜到正确名称 | `hagicode-desktop/src/types/subscription.ts:20` | dlc/sponsor-pack.mdx:8；product-overview.mdx:216-217 | 一致（上架名已用商店目录核对） |
 | 赞助者成就（`desktop.msstore-sponsor.detected`） | 赞助者在成就面板看到的变化 | `hagicode-core/.../DesktopSponsorAchievementBootstrapService.cs:84`；`DailyAchievementContracts.cs:494` | dlc/sponsor-pack.mdx:8 | 一致（本轮已修正） |
 | 订阅与许可同步周期（6 小时） | 知道状态多久刷新 | `hagicode-desktop/src/main/main.ts:113-114, 2869-2877` | dlc/turbo-engine-dlc.mdx；dlc/sponsor-pack.mdx | 一致 |
 | 变更 Turbo 后重启后端 | 知道何时生效 | `hagicode-desktop/src/main/main.ts:912-927` | dlc/turbo-engine-dlc.mdx | 一致 |
@@ -137,7 +137,7 @@
 | 配置目录 `apps/installed/<版本>/config/` 放置 `appsettings.Local.yml` | 放置本地覆盖配置 | `hagicode-desktop/src/main/path-manager.ts:367` | user-guide/server-configuration.mdx:56-62 | 一致（服务端是否读取该目录未追到代码，见第十一节） |
 | Docker 容器端口 5000，生成器默认 45000 | 容器部署的端口 | `hagicode-release/docker_deployment/Dockerfile.template:140`；docker-compose-builder-web `generator.ts:389` | user-guide/server-configuration.mdx:76, 137 | 一致 |
 | 超级冲刺（Super Burn）额度模式，窗口重置后关闭 | 额度模式的生命周期 | `hagicode-core/src/PCode.Application/Services/SessionQuotaProfileService.cs:147`；`QuotaPolicyWorker.cs:54` | product-overview.mdx:123 | 一致 |
-| 超级冲刺仅限 Claude Code 与 Codex | 说明哪些 Agent 能用 | `hagicode-core/.../TokenMonitorExtremeModeRules.cs:72-76, 141-149` | related-software-installation/ai-agent-cli/index.mdx | 未核实（保留原文，见第十一节） |
+| 超级冲刺仅限 Claude Code 与 Codex | 说明哪些 Agent 能用 | `hagicode-core/.../TokenMonitorExtremeModeRules.cs:72-76, 141-149` | related-software-installation/ai-agent-cli/index.mdx | 一致（复核属实） |
 | Magpie 模型路由覆盖的 Agent | 说明模型从哪里来 | `hagicode-core/src/PCode.ClaudeHelper/AI/Providers/`（仅 Codex、OpenCode、Copilot、Grok 等经 Magpie） | product-overview.mdx:124 | 一致（本轮已修正） |
 | Agent CLI 数量 16 | 概览中的数字 | `hagicode-core/src/PCode.Models/AIProviderType.cs`；`PCode.ClaudeHelper/AI/AIProviderTypeExtensions.cs:150-160`（三个兼容项不计入） | product-overview.mdx:17, 38, 78；related-software-installation/ai-agent-cli/index.mdx:11 | 一致 |
 | Agent CLI 版本下限与推荐版本 | 安装前知道要哪个版本 | `hagicode-core/metadata/agent-cli-metadata.json` | related-software-installation/ai-agent-cli/index.mdx | 一致 |
@@ -193,19 +193,23 @@
 
 ## 十一、未核实、需决定与已删去的说法
 
-需要用户或维护者决定（页面未改）：
+复核结果（2026-12-24，对照源码与公开接口）：
 
-- 超级燃烧模式只能在 Claude Code 与 Codex 上开启：`related-software-installation/ai-agent-cli/index.mdx` 第 89 行与第 120 行，以及 `faq/limits-and-caveats.mdx` 第 69 行。源码的子会话执行器还包括 `AntigravityCli`，但它的额度窗口未确认。三处保留原说法，待确认后统一改。
-- 随包 OpenSpec 版本：`related-software-installation/openspec/intro-openspec.mdx` 第 30 行写 2.3.0。元数据推荐 2.3.0，`hagiscript/runtime/manifest.yaml:96-97` 固定为 1.3.1。页面未改。
-- 赞助者计划的商店显示名：源码只有应用内标题“Hagicode 赞助者计划”，没有商店上架名。两处已统一为该写法，请确认商店上架名。
-- `faq/index.mdx` 第 92 行的 `ANTHROPIC_BASE_URL` 与 `ANTHROPIC_AUTH_TOKEN`：这是 Claude Code 的原生变量，HagiCode 源码中没有引用。页面未改。
-- `guides/skills.mdx` 第 228 行的“覆盖 Claude Code 和 Copilot 的运行”：遥测写入端没有找到依据。页面未改。
-- `installation/windows-store.mdx` 的商店页 ID 9N3PM0N3SVDW：只在文档站 `InstallButton.tsx:69` 出现，Desktop 源码中没有，需从商店后台或 ms-store-info 核对。
+- 超级燃烧模式只能在 Claude Code 与 Codex 上开启：属实。`TokenMonitorExtremeModeRules` 的子会话执行器含 Antigravity，但 `TokenMonitorExtremeModeQuotaWindow.ConfirmedWindows` 只有 Claude 与 Codex，Antigravity 的开关不可用。
+- 随包 OpenSpec 版本 2.3.0：属实（hagibuild `deployment/openspec-cli.json`）。hagiscript 清单里的 1.3.1 只用于 hagiscript 托管的运行时与 Docker 工具同步。
+- 随包 Skills CLI：hagibuild 提交 `cd50b1c`（2026-12-22）起不再打包，Desktop、FAQ 与 Steam 分发页已改正。
+- Microsoft Store 上架名（公开目录接口 displaycatalog）：`9N0BTGWV23M1` 中文为“hagicode 赞助者计划”，英文为“Hagicode Sponsorship Program”，赞助页已改正。`9N3PM0N3SVDW` 与 `9NSD809W18Z6` 的商店页 ID 属实。
+- `faq/index.mdx` 的 `ANTHROPIC_BASE_URL` 与 `ANTHROPIC_AUTH_TOKEN`：Claude Code 的原生变量，服务端启动 CLI 时继承进程环境，说法成立。
+- `guides/skills.mdx` 的“覆盖 Claude Code 和 Copilot 的运行”：属实（Hagicode.Libs 的两个遥测提取器）。动态套件加载的技能另由服务端记录。
+- Pi 要求 Node.js 22.19.0：属实（npm 包 `@earendil-works/pi-coding-agent@1.10.0` 的 `engines`）。
+- Node.js 24：属实（hagi CLI）。Windows 10 64 位：仓库里没有显式声明，属于 Electron 44 的平台下限，保留。
+
+仍未核实（页面未改）：
+
 - `user-guide/mobile.mdx` 是否写明 iOS 暂不提供：本轮未核对。
 - `user-guide/server-configuration.mdx` 中服务端是否读取版本目录下的 `appsettings.Local.yml`：未追到服务端代码。
 - `faq/troubleshooting.mdx` 的 proposal 优化重试间隔（5、10、15 秒）：只核到首个延迟，数组未完整读取。
 - `faq/index.mdx` 与 `faq/limits-and-caveats.mdx` 的会话标题 200 字：只找到 web 端常量（`web/lib/src/sessions/session-edit.ts:11`），服务端校验未核实。保留原说法。
-- Desktop 的 Windows 10 64 位要求、Node 最低版本、Pi 的 Node 22.19.0：源码中没有依据，页面未改，需作者决定保留或删去。
 - `llm-guide/model-comparison-evaluation.mdx` 的模型对比与评测结论：属于观点或基准数据，源码无法验证。
 - 文档翻译技能的其他文件仍写“把 `attempts` 改回 0 即可重试”（`bis/doc-translation/templates/translations-README.md:5`、`state-and-recovery.md:54`、`scripts/lib/core.mjs:237`），与分类逻辑矛盾。不在本轮范围，需文档翻译技能的维护者修正。
 - `installation/windows-store.mdx` 的评分提示位置：本轮未核对。
@@ -226,4 +230,4 @@
 
 - 清单条目：一至十节共 131 项（含第八节的 20 个场景）。
 - 修改前状态（第一步记录）：一致 81 项，过时 34 项，缺失 11 项。
-- 最终状态（第四步）：一致 128 项，过时 0 项，缺失 0 项，其他 3 项（见第十一节，以及第八节的 keep-docs-accurate-with-loop 不在本轮范围）。
+- 最终状态（复核后）：一致 129 项，过时 0 项，缺失 0 项，其他 2 项（iOS 安装未核实，第八节的 keep-docs-accurate-with-loop 当时不在核对范围）。
