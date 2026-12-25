@@ -170,7 +170,7 @@
 | 使用参考文档 | 让 Agent 参考 Vault 中的资料 | guides/scenarios/use-reference-docs.mdx | 一致（删去未核实的 Vault 句） |
 | 写作与推广 | 用标准用词与去 AI 味技能写文章 | guides/scenarios/writing-and-promotion.mdx | 一致（核对后撤回：路径正确） |
 | 提交与超级提交（AI 提交） | 让 AI 分组提交并推送 | guides/ai-compose-commit.md | 一致（本轮已修正） |
-| 持续保持文档准确（Loop） | 用 Agent Loop 维护文档准确 | guides/scenarios/keep-docs-accurate-with-loop.mdx | 不在本轮范围（另一 worker 负责） |
+| 持续保持文档准确（Loop） | 用 Agent Loop 维护文档准确 | guides/scenarios/keep-docs-accurate-with-loop.mdx | 一致（第 1 轮按源码编写） |
 
 ## 九、FAQ 与排查
 
@@ -234,4 +234,4 @@
 
 - 清单条目：一至十节共 132 项（含第八节的 20 个场景）。
 - 修改前状态（第一步记录）：一致 81 项，过时 34 项，缺失 11 项。
-- 最终状态（复核后）：一致 131 项，过时 0 项，缺失 0 项，其他 1 项（第八节的 keep-docs-accurate-with-loop 由另一 worker 编写，见第 1 轮）。
+- 最终状态（复核后）：一致 132 项，过时 0 项，缺失 0 项。
