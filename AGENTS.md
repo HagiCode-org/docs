@@ -166,6 +166,7 @@ Tests: `src/lib/posthog-events.test.ts` (wrapper rules and the exact allowlisted
 - Use repo scripts for content materialization, translation, release notes, and screenshot workflows instead of editing generated output directly.
 - Keep docs-specific concerns here; broader product marketing belongs in `repos/site`.
 - Tag new calls to action for Google Analytics with `gaEventAttributes()`.
+- Every web demo tour has a button on the Docs page that covers it: `<TryDemo tour="<id>" />` under the matching heading, with `step="<key>"` for a section about one step (`src/components/TryDemo.astro`). Write the same tag in the baseline page and in all nine translations, under the heading at the same position, and import the component with `import TryDemo from '@/components/TryDemo.astro';`. Tour ids and step keys are in `repos/web/web/src/web-demo/tour-<id>.ts`.
 - Git: workflow form `local-hub-source` (see `hagi:repo-workflow`). Commit on `main` and `git push origin main` to the NAS hub. `.gitea/workflows/sync-main.yml` relays `main` to GitHub (fast-forward only, on push and every 30 minutes). Never push to the GitHub remote directly, and never force-push.
 
 ## References
