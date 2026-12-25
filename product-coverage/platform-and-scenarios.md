@@ -72,7 +72,7 @@
 | --- | --- | --- | --- | --- |
 | 全局选项与配置文件（`--base-url`、`HAGI_API_BASE_URL`、配置文件路径） | 配置 CLI 连接的后端 | `cli/src/runtime/apiRuntime.ts:29, 70, 84, 88`；`runtime/commandContext.ts:94-103` | user-guide/hagi-cli.mdx（配置节） | 一致 |
 | 退出码（2、30、31、32、37、60 等） | 脚本判断失败原因 | `cli/src/runtime/errors.ts:5-30` | user-guide/hagi-cli.mdx；faq/troubleshooting.mdx | 一致 |
-| 危险命令的确认参数（如 `system reset --confirm RESET`） | 防止误删数据 | `cli/src/commands/system.ts:258-263`；`hero/delete.ts:14`；`vault/delete.ts:15` | user-guide/hagi-cli.mdx | 一致 |
+| 危险命令的确认参数（如 `system app reset --confirm RESET`） | 防止误删数据 | `cli/src/commands/system.ts:258-263`；`hero/delete.ts:14`；`vault/delete.ts:15` | user-guide/hagi-cli.mdx | 一致 |
 | 命令族总览 | 找到对应的命令族 | `cli/src/main.ts:66, 72`；`cli/src/commands/loop.ts`；`cli/src/commands/quota.ts` | user-guide/hagi-cli.mdx:112-138 | 一致（本轮已修正：加 loop、quota） |
 | `scan-repos` 扫描深度 | 限制仓库扫描范围 | `cli/src/commands/project/extras.ts:15-17`；hagicode-core `ProjectAppService.cs:666`（后端只接受 10 以内） | user-guide/hagi-cli.mdx:156, 756 | 一致（CLI 帮助写 1 至 20，属代码问题，文档不改） |
 | 提交计划的 `--allow` 参数与 Commits Incomplete（退出码 30） | 提交前放行某条检查，或处理未归组文件 | `cli/src/commands/commit/apply.ts:146, 151, 190, 193`；`inspect.ts:10` | guides/ai-compose-commit.md:242-243 | 一致（本轮已修正） |
@@ -80,7 +80,7 @@
 | 提交身份参数 | 指定作者与尾注 | `cli/src/commands/commit/identity.ts:87-91` | scenarios/review-ai-changes.mdx:195 | 一致 |
 | Agent 锁（退出码 31、32；默认等待 900 秒；requisition 理由 1 至 200 字） | 并行 Agent 排队与接管 | `cli/src/runtime/errors.ts:5-30`；`runtime/lockWait.ts:4`；`agent/lock/requisition.ts:18` | scenarios/parallel-agents.mdx | 一致 |
 | 额度等待（`usage limits --wait-until-above --max-wait`） | 脚本里等额度恢复 | `cli/src/commands/usage.ts:21-36` | scenarios/parallel-agents.mdx:275 | 一致 |
-| Backlog 写入失败的退出码（页面写 29、30） | 计划写入被拒后的处理 | `cli/src/commands/backlog/writeSupport.ts:185-210` | scenarios/plan-a-release-with-backlog.mdx:251 | 一致（本轮已修正：去掉退出码 29） |
+| Backlog 写入失败的退出码 | 计划写入被拒后的处理 | `cli/src/commands/backlog/writeSupport.ts:185-210` | scenarios/plan-a-release-with-backlog.mdx:251 | 一致（本轮已修正：去掉退出码 29） |
 | 指定 Agent 与执行方式（`hero`、`chat create --executor-type`、`hagitask create --hero-selection-mode`） | 为任务选 Agent | `cli/src/commands/hero/*.ts`；`chat/create.ts:24`；`hagitask/create.ts:138-142` | scenarios/choose-agents-and-models.mdx | 一致 |
 | Saga 命令（`amend`、`release`、`archive --force`） | Saga 的修正与收尾 | `cli/src/commands/saga.ts:113-129`；`saga/write.ts:220` | scenarios/long-goal-with-saga.mdx；scenarios/parallel-agents.mdx | 一致 |
 
@@ -89,7 +89,7 @@
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
 | 核心套件（19 个成员，保留名 `default`） | 每个 Agent 都有的基础技能 | `hagicode-core/src/PCode.Application/Services/SkillKitStore.cs:9-45` | guides/built-in-skills.mdx；guides/skills.mdx | 一致 |
-| 内置技能 319 个、44 个非核心套件 | 找到内置技能 | `built-in-skills/content/`（`built-in-skills.lock.json`，`.kits/*/kit.json`） | guides/built-in-skills.mdx:3 | 一致 |
+| 内置技能 313 个、44 个非核心套件 | 找到内置技能 | `built-in-skills/content/`（`built-in-skills.lock.json`，`.kits/*/kit.json`） | guides/built-in-skills.mdx:3 | 一致 |
 | 套件表的说明（"全部 44 个"） | 读懂套件表的范围 | 同上 | guides/built-in-skills.mdx:127 | 一致（本轮已修正） |
 | 自定义技能库扫描：深度 6、2000 个文件夹、200 个技能 | 管理自己的技能库 | `RecursiveSkillFolderScanner.cs:16-25` | guides/skills.mdx | 一致 |
 | 扫描排除目录 | 说明哪些目录会被跳过 | `RecursiveSkillFolderScanner.cs:31-44` | guides/skills.mdx:38 | 一致（本轮已修正） |

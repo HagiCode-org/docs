@@ -140,6 +140,6 @@
 | 调试设置 | 开发构建中提供 SignalR 事件日志开关和 DLC 强制启用开关 | components/configPanel/tabs.tsx；components/settings/tabs/debug/DebugSettingsTab.tsx | user-guide/settings.mdx | 一致 |
 | 数据库与图片存储信息 | 显示主数据库、消息分片和图片的大小、文件数与路径 | components/settings/tabs/data/DatabaseInfoDisplay.tsx；components/settings/tabs/data/ImageStorageOverviewCard.tsx | user-guide/data-management.mdx | 一致 |
 | Agent Loop 创建与转为 Loop | 让一个长期目标在主控会话中分轮推进，可从普通会话转换或新建 | components/loop/LoopCreateDialog.tsx；components/session/SessionList/loopSessions.ts | user-guide/loop.mdx | 一致 |
-| Agent Loop 监控面板与状态栏入口 | 集中查看、运行、暂停和归档各 Loop，并设置间隔、超时与额度保留等参数 | components/loop/LoopMonitorPanel.tsx；components/loop/LoopStatusIndicator.tsx（默认值见 repos/hagicode-core/src/PCode.Models/Loop/LoopConstants.cs） | user-guide/loop.mdx | 一致 |
+| Agent Loop 监控面板与顶栏入口 | 集中查看、运行、暂停和归档各 Loop，并设置间隔、超时与额度保留等参数 | components/loop/LoopMonitorPanel.tsx；components/loop/HeaderLoopButton.tsx（默认值见 repos/hagicode-core/src/PCode.Models/Loop/LoopConstants.cs） | user-guide/loop.mdx | 一致 |
 | Agent Loop 账本与待你决定 | 记录目标、下一步与已完成事项，并接收你对待决定问题的答复 | components/loop/LoopLedgerTab.tsx | user-guide/loop.mdx | 一致 |
 | Agent Loop 轮次与停止条件 | 显示每轮阶段与 Worker 会话，连续失败或无进展时自动暂停 | components/loop/LoopRoundsTab.tsx；components/loop/loopPresentation.ts（阈值见 repos/hagicode-core/src/PCode.Models/Loop/LoopConstants.cs） | user-guide/loop.mdx | 一致 |
