@@ -136,7 +136,7 @@
 | `HAGICODE_AGENT_CLI_PATH` | 指定 Agent CLI 的路径 | `hagicode-core/src/PCode.ClaudeHelper/Utils/BundledHagiPath.cs:87` | faq/desktop-node-environment.mdx | 一致（本轮已修正） |
 | 配置目录 `apps/installed/<版本>/config/` 放置 `appsettings.Local.yml` | 放置本地覆盖配置 | `hagicode-desktop/src/main/path-manager.ts:367` | user-guide/server-configuration.mdx:56-62 | 一致（服务端读取逻辑已核实，见第十一节） |
 | Docker 容器端口 5000，生成器默认 45000 | 容器部署的端口 | `hagicode-release/docker_deployment/Dockerfile.template:140`；docker-compose-builder-web `generator.ts:389` | user-guide/server-configuration.mdx:76, 137 | 一致 |
-| 超级冲刺（Super Burn）额度模式，窗口重置后关闭 | 额度模式的生命周期 | `hagicode-core/src/PCode.Application/Services/SessionQuotaProfileService.cs:147`；`QuotaPolicyWorker.cs:54` | product-overview.mdx:123 | 一致 |
+| 超级冲刺（Super Burn）额度模式，窗口重置后关闭 | 额度模式的生命周期 | `hagicode-core/src/PCode.Application/Services/TokenMonitorExtremeModeAutoCloser.cs:19`；`TokenMonitorExtremeModeAutoCloseWorker.cs:8` | product-overview.mdx:123 | 一致 |
 | 超级冲刺仅限 Claude Code 与 Codex | 说明哪些 Agent 能用 | `hagicode-core/.../TokenMonitorExtremeModeRules.cs:72-76, 141-149` | related-software-installation/ai-agent-cli/index.mdx | 一致（复核属实） |
 | Magpie 模型路由覆盖的 Agent | 说明模型从哪里来 | `hagicode-core/src/PCode.ClaudeHelper/AI/Providers/`（仅 Codex、OpenCode、Copilot、Grok 等经 Magpie） | product-overview.mdx:124 | 一致（本轮已修正） |
 | Agent CLI 数量 16 | 概览中的数字 | `hagicode-core/src/PCode.Models/AIProviderType.cs`；`PCode.ClaudeHelper/AI/AIProviderTypeExtensions.cs:150-160`（三个兼容项不计入） | product-overview.mdx:17, 38, 78；related-software-installation/ai-agent-cli/index.mdx:11 | 一致 |

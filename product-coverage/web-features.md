@@ -41,7 +41,7 @@
 | 启动画面 | 设定启动时插画的显示与选择方式 | components/settings/tabs/startup-splash/StartupSplashSettingsTab.tsx | user-guide/settings.mdx | 一致 |
 | 状态栏滚动与推广 | 控制状态栏滚动区及其中的推广内容 | components/settings/tabs/status-bar-scroll/StatusBarScrollSettingsTab.tsx；store/slices/statusBarScrollSlice.ts | user-guide/settings.mdx | 一致 |
 | 信息槽 | 在看板泳道等位置轮换显示用量、统计等简短摘要 | components/settings/tabs/ambient-slots/AmbientSlotsSettingsView.tsx；store/slices/ambientSlotsSlice.ts | user-guide/settings.mdx | 一致 |
-| TokenMonitor 设置 | 配置状态栏今日用量、用量与限额来源、配额进度和网关地址 | components/settings/tabs/tokenmonitor/TokenMonitorSettingsTab.tsx；components/settings/tabs/tokenmonitor/QuotaProfilesSettingsSection.tsx；页面写内置档位为 Priority、Standard、Background yield、Surplus parallel 和 Unlimited，源码中文界面为 优先、标准、后台让路、超量并行和不限额 〔本轮已修正〕 | user-guide/settings.mdx | 一致 |
+| TokenMonitor 设置 | 配置状态栏今日用量、用量与限额来源、配额进度和网关地址 | components/settings/tabs/tokenmonitor/TokenMonitorSettingsTab.tsx | user-guide/settings.mdx | 一致 |
 | Mermaid 图表外观 | 选择 Mermaid 图表的视觉预设 | components/settings/tabs/flow/MermaidAppearanceSettingsTab.tsx；store/slices/themeSlice.ts | user-guide/settings.mdx | 一致 |
 | 视图通用 | 对所有视图生效的会话排序、归档显示和背景图 | components/settings/tabs/session-list/SessionListSettings.tsx；components/settings/tabs/session-background/SessionBackgroundImageSettingsTab.tsx | user-guide/settings.mdx | 一致 |
 | 项目 × 状态矩阵创建按钮 | 设定矩阵每个项目行显示哪些创建按钮 | components/settings/tabs/kanban/MatrixViewSettingsTab.tsx；types/kanbanViews.ts | user-guide/settings.mdx | 一致 |
@@ -116,7 +116,6 @@
 | 提交尾注 | 设置 Signed-off-by 与 Co-Authored-By 的默认值，未启用 Turbo Engine 时锁定 | components/settings/tabs/git/GitSettingsTab.tsx；store/slices/gitConfigSlice.ts | user-guide/settings.mdx；user-guide/git.mdx | 一致 |
 | 超级提交的推送与变基默认 | 设定超级提交默认是否推送，以及推送前是否先 pull --rebase | store/slices/gitConfigSlice.ts；components/git/superCommitOptions.ts | user-guide/settings.mdx；user-guide/git.mdx | 一致 |
 | 用量与额度显示 | 在状态栏和面板中查看今日用量、各额度窗口的已用与剩余比例及重置时间 | components/statusbar/TokenMonitorUsageIndicator.tsx；components/statusbar/TokenMonitorLimitsSection.tsx | user-guide/usage-and-quota.mdx；user-guide/status-bar-and-progress.mdx | 一致 |
-| 额度档位 | 为会话设定预警线、暂停线和窗口重置后的恢复顺序 | components/settings/tabs/tokenmonitor/QuotaProfilesSettingsSection.tsx；页面写内置档位名为 Priority、Standard、Background yield、Surplus parallel 和 Unlimited，中文界面为 优先、标准、后台让路、超量并行和不限额 〔本轮已修正〕 | user-guide/usage-and-quota.mdx；user-guide/settings.mdx | 一致 |
 | 用量来源与限额来源 | 分别选择用量与限额的读取来源，自动模式按固定顺序挑选 | components/settings/tabs/tokenmonitor/TokenMonitorSettingsTab.tsx；store/slices/tokenMonitorSlice.ts | user-guide/usage-and-quota.mdx；user-guide/settings.mdx；user-guide/magpie-gateway.mdx | 一致 |
 | Agent CLI 额度探针 | 从本机已登录的 Agent CLI 读取额度窗口，读不到时给出原因 | components/statusbar/TokenMonitorLimitsSection.tsx | user-guide/usage-and-quota.mdx | 一致 |
 | 超级燃烧模式 | 额度窗口快重置时让 Agent 并行用掉剩余额度，按执行器分别开关 | components/statusbar/ExtremeModeRow.tsx；components/settings/tabs/tokenmonitor/ExtremeModeSettingsSection.tsx | user-guide/usage-and-quota.mdx；user-guide/settings.mdx | 一致 |
