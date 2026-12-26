@@ -44,7 +44,6 @@
 | TokenMonitor 设置 | 配置状态栏今日用量、用量与限额来源、配额进度和网关地址 | components/settings/tabs/tokenmonitor/TokenMonitorSettingsTab.tsx；components/settings/tabs/tokenmonitor/QuotaProfilesSettingsSection.tsx；页面写内置档位为 Priority、Standard、Background yield、Surplus parallel 和 Unlimited，源码中文界面为 优先、标准、后台让路、超量并行和不限额 〔本轮已修正〕 | user-guide/settings.mdx | 一致 |
 | Mermaid 图表外观 | 选择 Mermaid 图表的视觉预设 | components/settings/tabs/flow/MermaidAppearanceSettingsTab.tsx；store/slices/themeSlice.ts | user-guide/settings.mdx | 一致 |
 | 视图通用 | 对所有视图生效的会话排序、归档显示和背景图 | components/settings/tabs/session-list/SessionListSettings.tsx；components/settings/tabs/session-background/SessionBackgroundImageSettingsTab.tsx | user-guide/settings.mdx | 一致 |
-| 看板右区显示方式 | 选择右侧区域隐藏、GitHub 讨论或快速操作面板 | components/settings/tabs/kanban/KanbanRightPanelSettingsTab.tsx；types/settings.ts | user-guide/settings.mdx | 一致 |
 | 项目 × 状态矩阵创建按钮 | 设定矩阵每个项目行显示哪些创建按钮 | components/settings/tabs/kanban/MatrixViewSettingsTab.tsx；types/kanbanViews.ts | user-guide/settings.mdx | 一致 |
 | 指挥视图设置 | 设定指挥墙的磁贴数、固定方式和布局 | components/settings/tabs/kanban/CommandViewSettingsTab.tsx；types/kanbanViews.ts | user-guide/settings.mdx | 一致 |
 | 聊天视图设置 | 设定普通会话的编辑模式、历史工具调用折叠、回到顶部位置和默认发送动作 | components/settings/tabs/flow/ChatHistorySettingsTab.tsx；store/chatRunningDefaultActionStore.ts | user-guide/settings.mdx | 一致 |
