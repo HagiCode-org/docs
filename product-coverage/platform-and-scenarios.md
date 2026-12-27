@@ -6,6 +6,8 @@
 
 2026-12-26 追加 10 行（手机应用 8 项、`hagi activity list`、TurboEngine Ultra），对照 web `dbe685ec5`、cli `57f6a75`、hagicode-core `a13bf4fa`，只查了中文页面。
 
+2026-12-27 同步批次，对照 cli `8758ef8..9dbc785`（含超级燃烧移除 `649a510`）、hagicode-desktop `58960a3..8eb58ad`、web `f1da8d498`、hagicode-core `fcd5ba48`。本批逐项结果见第十三节，中文与 9 种译文已同步。
+
 对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `33375939`，cli `8758ef8`，built-in-skills `290d6d0`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
 
 对应 Docs 页面中标注〔另一 worker〕的页面不在本轮编辑范围内。
@@ -48,7 +50,7 @@
 | 菜单、快捷键与 DevTools | 菜单操作 | `src/main/menu-template.ts:34-84`；`main.ts:676, 991, 1018` | user-guide/desktop.mdx | 一致 |
 | 关闭窗口时最小化到托盘（非 macOS）；托盘只有标题与退出 | 关闭窗口后服务继续运行 | `src/main/main.ts:729-734, 2913-2918`；`src/main/tray.ts:86-98` | user-guide/desktop.mdx | 一致 |
 | 遥测与错误上报（采样 0.1，每次最多 5 条错误） | 说明收集哪些数据 | `src/main/telemetry/config.ts:3, 7-9, 19`；`heartbeat.ts:1`；`error-reporter.ts:6` | user-guide/desktop.mdx:624-653 | 一致 |
-| 评分提示（安装满 7 天，无关闭按钮）与捐赠项（满 3 天，仅商店版） | 说明仪表盘提示何时出现 | `src/renderer/lib/msstore-rating-prompt.ts:1`；`msstore-donation-item.ts:3`；`main.ts:2595` | user-guide/desktop.mdx:670 | 一致 |
+| 评分提示（安装满 7 天，可永久关闭）与捐赠项（满 3 天，仅商店版） | 说明仪表盘提示何时出现 | `src/renderer/lib/msstore-rating-prompt.ts`；`HomeStoreRatingPrompt.tsx`（desktop `34c7e35`） | user-guide/desktop.mdx；installation/windows-store.mdx | 一致 |
 | 首页导览 | 新用户引导 | `src/renderer/.../homepageInteractiveTour.ts:72-97` | user-guide/desktop.mdx:64 | 一致 |
 | 商店版与 Steam 版隐藏版本管理 | 说明侧栏差异 | `src/shared/distribution-mode.ts:9-12`；`pages.yml:256` | user-guide/desktop.mdx:298-301 | 一致（本轮已修正：补便携版说明） |
 
@@ -93,7 +95,7 @@
 | Backlog 写入失败的退出码 | 计划写入被拒后的处理 | `cli/src/commands/backlog/writeSupport.ts:185-210` | scenarios/plan-a-release-with-backlog.mdx:251 | 一致（本轮已修正：去掉退出码 29） |
 | 指定 Agent 与执行方式（`hero`、`chat create --executor-type`、`hagitask create --hero-selection-mode`） | 为任务选 Agent | `cli/src/commands/hero/*.ts`；`chat/create.ts:24`；`hagitask/create.ts:138-142` | scenarios/choose-agents-and-models.mdx | 一致 |
 | Saga 命令（`amend`、`release`、`archive --force`） | Saga 的修正与收尾 | `cli/src/commands/saga.ts:113-129`；`saga/write.ts:220` | scenarios/long-goal-with-saga.mdx；scenarios/parallel-agents.mdx | 一致 |
-| 活动记录（`hagi activity list`） | 分两个列表查看你做过的事和 Agent 做过的事，只含摘要 | `cli/src/commands/activity.ts` | user-guide/hagi-cli.mdx（未收录） | 缺失 |
+| 活动记录（`hagi activity list`） | 分两个列表查看你做过的事和 Agent 做过的事，只含摘要 | `cli/src/commands/activity.ts` | user-guide/hagi-cli.mdx（配置与系统） | 一致 |
 
 ## 五、内置技能、套件与 HagiTask
 
@@ -148,8 +150,8 @@
 | `HAGICODE_AGENT_CLI_PATH` | 指定 Agent CLI 的路径 | `hagicode-core/src/PCode.ClaudeHelper/Utils/BundledHagiPath.cs:87` | faq/desktop-node-environment.mdx | 一致（本轮已修正） |
 | 配置目录 `apps/installed/<版本>/config/` 放置 `appsettings.Local.yml` | 放置本地覆盖配置 | `hagicode-desktop/src/main/path-manager.ts:367` | user-guide/server-configuration.mdx:56-62 | 一致（服务端读取逻辑已核实，见第十一节） |
 | Docker 容器端口 5000，生成器默认 45000 | 容器部署的端口 | `hagicode-release/docker_deployment/Dockerfile.template:140`；docker-compose-builder-web `generator.ts:389` | user-guide/server-configuration.mdx:76, 137 | 一致 |
-| 超级冲刺（Super Burn）额度模式，窗口重置后关闭 | 额度模式的生命周期 | `hagicode-core/src/PCode.Application/Services/TokenMonitorExtremeModeAutoCloser.cs:19`；`TokenMonitorExtremeModeAutoCloseWorker.cs:8` | product-overview.mdx:123 | 一致 |
-| 超级冲刺仅限 Claude Code 与 Codex | 说明哪些 Agent 能用 | `hagicode-core/.../TokenMonitorExtremeModeRules.cs:72-76, 141-149` | related-software-installation/ai-agent-cli/index.mdx | 一致（复核属实） |
+| 超级冲刺（Super Burn）额度模式（已移除） | 功能整体移除，由额度调度接替 | cli `649a510`；hagicode-core `c07ecf63`、`4878f587` | product-overview.mdx 等已改为额度调度 | 已移除 |
+| 超级冲刺仅限 Claude Code 与 Codex（已移除） | 随功能移除；额度策略覆盖 Claude Code、Codex、GitHub Copilot、Grok、Antigravity | `QuotaEvaluator.cs` | related-software-installation/ai-agent-cli/index.mdx | 已移除 |
 | Magpie 模型路由覆盖的 Agent | 说明模型从哪里来 | `hagicode-core/src/PCode.ClaudeHelper/AI/Providers/`（仅 Codex、OpenCode、Copilot、Grok 等经 Magpie） | product-overview.mdx:124 | 一致（本轮已修正） |
 | Agent CLI 数量 16 | 概览中的数字 | `hagicode-core/src/PCode.Models/AIProviderType.cs`；`PCode.ClaudeHelper/AI/AIProviderTypeExtensions.cs:150-160`（三个兼容项不计入） | product-overview.mdx:17, 38, 78；related-software-installation/ai-agent-cli/index.mdx:11 | 一致 |
 | Agent CLI 版本下限与推荐版本 | 安装前知道要哪个版本 | `hagicode-core/metadata/agent-cli-metadata.json` | related-software-installation/ai-agent-cli/index.mdx | 一致 |
@@ -207,7 +209,7 @@
 
 复核结果（2026-12-24，对照源码与公开接口）：
 
-- 超级燃烧模式只能在 Claude Code 与 Codex 上开启：属实。`TokenMonitorExtremeModeRules` 的子会话执行器含 Antigravity，但 `TokenMonitorExtremeModeQuotaWindow.ConfirmedWindows` 只有 Claude 与 Codex，Antigravity 的开关不可用。
+- 超级燃烧模式的执行器限制：该功能已于本批移除，这条结论作废。
 - 随包 OpenSpec 版本 2.3.0：属实（hagibuild `deployment/openspec-cli.json`）。hagiscript 清单里的 1.3.1 只用于 hagiscript 托管的运行时与 Docker 工具同步。
 - 随包 Skills CLI：hagibuild 提交 `cd50b1c`（2026-12-22）起不再打包，Desktop、FAQ 与 Steam 分发页已改正。
 - Microsoft Store 上架名（公开目录接口 displaycatalog）：`9N0BTGWV23M1` 中文为“hagicode 赞助者计划”，英文为“Hagicode Sponsorship Program”，赞助页已改正。`9N3PM0N3SVDW` 与 `9NSD809W18Z6` 的商店页 ID 属实。
@@ -247,3 +249,30 @@
 - 修改前状态（第一步记录）：一致 81 项，过时 34 项，缺失 11 项。
 - 最终状态（复核后）：一致 131 项，过时 0 项，缺失 0 项。
 - 2026-12-26 追加 10 项后：清单条目 141 项，一致 132 项，过时 0 项，缺失 9 项。
+- 2026-12-27 批次后（一至十节的 141 项）：一致 131 项，缺失 8 项（均为手机应用），已移除 2 项。第十三节另记本批 21 项。
+
+## 十三、2026-12-27 同步批次
+
+| 变更 | 说明或不需要文档的原因 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- |
+| `hagi system paths` | 读取服务端实例的数据、配置、日志和监听路径 | user-guide/hagi-cli.mdx | 一致 |
+| `hagi agent resource` 命令族 | 排队使用共享资源、记录运行结果 | user-guide/hagi-cli.mdx（资源队列） | 一致 |
+| 锁与资源命令的 `--callback` | 排队时会话暂停，轮到时唤醒 | user-guide/hagi-cli.mdx；guides/scenarios/parallel-agents.mdx | 一致 |
+| 排队时长 `--timeout` | 资源排队默认 900 秒，超时退出码 31；锁的 `--timeout` 此前已写 | user-guide/hagi-cli.mdx | 一致 |
+| monospecs 同一 `url` 按不同分支声明 | CLI 本地校验按 url 加 branch 判重；后端清单没有 branch 字段，因此只写校验行为 | user-guide/hagi-cli.mdx | 一致 |
+| OpenSpec 变更的产物、任务进度与提示输出 | `change-files` 与 `monospecs show` 的输出变多 | user-guide/hagi-cli.mdx | 一致 |
+| `hagi usage extreme list/stop` 移除 | 随超级燃烧移除 | user-guide/hagi-cli.mdx；user-guide/usage-and-quota.mdx | 已移除 |
+| `hagi proposal scope-suggest` 移除 | Docs 从未提及 | — | 无需文档 |
+| 会话额度档案移除 | 此前提交 `090caee194` 已处理 | — | 无需改动 |
+| `hagi proposal annotate` 的全局提示词 | 已写在 hagi-cli.mdx 与 proposals.mdx | user-guide/proposals.mdx | 一致 |
+| Desktop 包索引 URL 可编辑、本地文件夹可扫描 | 源管理的官方索引、自定义索引与本地文件夹 | user-guide/desktop.mdx | 一致 |
+| Desktop 重新安装前先确认 | 避免误删缓存和已安装版本 | user-guide/desktop.mdx | 一致 |
+| Desktop 活动版本显示卸载按钮并解释原因 | 说明为什么不能卸载 | user-guide/desktop.mdx | 一致 |
+| Desktop 诊断页的 Windows 代码页信息 | 排查乱码时查看 | user-guide/desktop.mdx | 一致 |
+| Desktop 无活动版本时打开 Web App 日志的提示 | 只是错误原因写得更准确 | — | 无需文档 |
+| Desktop 内嵌页面的后退、前进菜单修复 | Docs 已按可用描述，本次为缺陷修复 | — | 无需文档 |
+| Desktop 启动失败提示翻译、首屏语言、同意条款文案、商店加载与失败标签、版本切换失败提示 | 界面文案与缺陷修复，没有新的操作步骤 | — | 无需文档 |
+| Desktop 依赖未就绪提醒的判断条件 | Agent CLI 与开发工具不触发提醒，Docs 已这样写 | installation/desktop.mdx | 一致 |
+| Desktop 侧栏移除“相关站点”区块 | Docs 从未描述该区块 | — | 无需文档 |
+| 网页演示版的启动流程与 Open Hagicode 按钮 | Docs 只说明操作是模拟的，仍然成立 | — | 无需文档 |
+| 依赖升级、gRPC 生成代码、会话 ID 请求头、技能文档、离线缓存与资源运行的内部修复 | 不改变用户操作 | — | 无需文档 |

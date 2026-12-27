@@ -2,6 +2,8 @@
 
 2026-12-26 追加 4 行（Agent 调度、标准用语入口、新提案跳过 specs、额度暂停），对照 web `dbe685ec5`、hagicode-core `a13bf4fa`、cli `57f6a75`，只查了中文页面：一致 1 项，缺失 3 项。
 
+2026-12-27 同步批次：超级燃烧整体移除、由额度调度接替。对照 web `f1da8d498`、hagicode-core `fcd5ba48`（移除提交：web `4e8082519`、`ce44fa0b6`、`9ca7abe8d`、`b70d8e92c`、`186dd6fa8`、`52d85077d`，core `c07ecf63`、`4878f587`），cli `9dbc785`。中文与 9 种译文已同步。web 与 core 的其他提交未对照。
+
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
 | 布局切换器 | 在看板、矩阵、指挥、待办和节律等布局之间切换 | components/layout/LayoutSwitcher.tsx；components/session/SessionListHeader.tsx | user-guide/views.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
@@ -20,7 +22,7 @@
 | 文件差异页面快捷键 | 用 [ 与 ] 切换上一个、下一个变更文件 | pages/SessionFileDiffPage.tsx | user-guide/keyboard-shortcuts.mdx | 一致 |
 | 顶栏页面入口 | 从顶栏进入 Agents（默认主题；其他主题显示各自的名称，如奇幻冒险主题为“冒险团”）、HagiTask、技能、Vault、设置向导和设置 | pages/MainLayout.tsx；locales/zh-CN/common/header.yml | user-guide/index.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
 | 状态栏主要项目 | 底部显示 AI 通道状态、运行中会话、休息提醒、Loop 与版本等 | components/StatusBar.tsx；components/UnifiedAiMonitoringIndicator.tsx | user-guide/status-bar-and-progress.mdx | 一致 |
-| Agent 调度（共享资源的占用、排队与资源池，`hagi agent resource`） | 查看哪个会话占着资源、谁在排队，必要时强制释放 | components/resource/ResourceLayoutPage.tsx；components/resource/ResourceListPanel.tsx；cli/src/commands/agent/resource/run.ts；status-bar-and-progress.mdx 的“运行中会话”一节只简单提到这个页面〔本轮已修正抽屉的旧说法〕 | user-guide/status-bar-and-progress.mdx（未收录调度页） | 缺失 |
+| Agent 调度（共享资源的占用、排队与资源池，`hagi agent resource`） | 查看哪个会话占着资源、谁在排队，必要时强制释放 | components/resource/ResourceLayoutPage.tsx；components/resource/ResourceListPanel.tsx；cli/src/commands/agent/resource/ | user-guide/status-bar-and-progress.mdx；user-guide/hagi-cli.mdx（资源队列） | 一致 |
 | 版本与更新提醒 | 显示当前版本，发现新版本时弹出提示并可打开发布说明 | store/hooks/useUpdateInfo.ts；services/versionCheckService.ts | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
 | 休息提醒 | 定时提醒喝水、拉伸或站起活动，可设间隔与提醒主题 | components/configPanel/HydrationSettingsPanel.tsx；store/slices/hydrationReminderSlice.ts；status-bar-and-progress.mdx 第 78 行写间隔预设为 15、30、45 和 60 分钟，源码为 5、15、30、45 和 60 分钟（HydrationSettingsPanel.tsx 第 131 行） 〔本轮已修正〕 | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
 | 成就与奖杯殿堂 | 显示每日与全局成就，点击打开成就抽屉 | components/statusbar/achievementDrawer；components/statusbar/DailyAchievementPopover.tsx | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
@@ -123,8 +125,10 @@
 | 用量与额度显示 | 在状态栏和面板中查看今日用量、各额度窗口的已用与剩余比例及重置时间 | components/statusbar/TokenMonitorUsageIndicator.tsx；components/statusbar/TokenMonitorLimitsSection.tsx | user-guide/usage-and-quota.mdx；user-guide/status-bar-and-progress.mdx | 一致 |
 | 用量来源与限额来源 | 分别选择用量与限额的读取来源，自动模式按固定顺序挑选 | components/settings/tabs/tokenmonitor/TokenMonitorSettingsTab.tsx；store/slices/tokenMonitorSlice.ts | user-guide/usage-and-quota.mdx；user-guide/settings.mdx；user-guide/magpie-gateway.mdx | 一致 |
 | Agent CLI 额度探针 | 从本机已登录的 Agent CLI 读取额度窗口，读不到时给出原因 | components/statusbar/TokenMonitorLimitsSection.tsx | user-guide/usage-and-quota.mdx | 一致 |
-| 超级燃烧模式 | 额度窗口快重置时让 Agent 并行用掉剩余额度，按执行器分别开关 | components/statusbar/ExtremeModeRow.tsx；components/settings/tabs/tokenmonitor/ExtremeModeSettingsSection.tsx | user-guide/usage-and-quota.mdx；user-guide/settings.mdx | 一致 |
-| 额度不足或撞限时暂停会话（“已暂停”状态与额度策略） | 按 Agent 设定剩余多少时暂停，额度重置后唤醒继续；运行撞到用量上限时暂停而不是失败 | components/resource/QuotaPolicyCard.tsx；hagicode-core/src/PCode.Application/Services/QuotaPausePolicy.cs；hagicode-core/src/PCode.Application/Services/QuotaPausePolicyWorker.cs；loop.mdx 只有一句“因额度暂停的时间不计入超时” | user-guide/usage-and-quota.mdx（未收录） | 缺失 |
+| 超级燃烧模式（已移除） | 功能已从 Web、后端和 CLI 移除，由额度调度接替 | web `4e8082519` 等；hagicode-core `c07ecf63`、`4878f587` | 各页现行描述已删除（博客与发布说明保留） | 已移除 |
+| 额度不足或撞限时暂停会话（“已暂停”状态与额度策略） | 旧的额度暂停已移除；现在由额度调度在暂停线暂停会话，撞限失败的会话在发现额度用尽时一并暂停，额度恢复后按策略逐个恢复；手动暂停不自动恢复 | components/resource/dispatch/；hagicode-core/src/PCode.Application/Services/QuotaDispatch/ | user-guide/usage-and-quota.mdx#额度调度 | 一致 |
+| 额度调度：默认策略与会话单独设置 | 按 Agent 设定预警、偏低与剩余时的处理、重置后行为和暂停线；会话可继承或单独设置 | hagicode-core `Services/QuotaDispatch/`；web `components/resource/dispatch/` | user-guide/usage-and-quota.mdx#额度调度 | 一致 |
+| 额度调度：发送指令、限时冲刺与调度记录 | 向当前会话发预设或自定义指令；冲刺的子会话上限与停止线；记录保留 30 天 | `QuotaCommandService.cs`；`QuotaSprintGuard.cs`；web `locales/zh-CN/common/resource.yml` | user-guide/usage-and-quota.mdx#发送指令 | 一致 |
 | TokenMonitor 报表 | 查看按小时的用量历史、峰值与速度 | components/tokenMonitorReport/TokenMonitorReportScreen.tsx；components/statusbar/TokenMonitorUsageIndicator.tsx | user-guide/status-bar-and-progress.mdx；user-guide/usage-and-quota.mdx | 一致 |
 | Magpie 网关设置 | 保存网关地址与密钥，自动保存，测试已存连接，刷新模型目录 | components/settings/tabs/magpie/MagpieSettingsTab.tsx；components/settings/tabs/magpie/useMagpieAutoSave.ts | user-guide/magpie-gateway.mdx；user-guide/settings.mdx | 一致 |
 | Magpie 网关连接状态 | 显示网关可达性，以及各 Agent CLI 的连接与目录状态 | components/hero/MagpieCatalogStatus.tsx；页面写每个 CLI 行显示连接、安装和目录三类状态，源码健康时只显示“CLI 已连接 Magpie”，安装与目录状态仅在异常时追加 〔本轮已修正〕 | user-guide/magpie-gateway.mdx | 一致 |
