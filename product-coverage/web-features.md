@@ -8,6 +8,8 @@
 
 2026-12-27 Web 非手机端同步批次：按提交标题走查 `b35494c04..f8dbba19d`（不含 `mobile`），对有用户可见变化的部分核对源码并修改中文与 9 种译文（提交 `76d92705de`、`88dd3c1c44`、`f72cd8f335`、`f9d96efb5b`）。表中其余行没有逐行重新核对。无需文档：行内批注、常用评论设置与 Smart Scope 的移除（Docs 现行页面没有相关描述），其他项目的星系视图、矩阵版式、Mermaid 深色配色（只改外观），TurboEngine Ultra 槽位图（已定结论），`X-Hagi-Client` 请求头与组件库替换（内部改动）。web 演示导览均有对应的 TryDemo 按钮，译文位置一致。
 
+2026-12-27 复核批次：全表基线改为 web `f8dbba19d`。做法是对比 `b35494c04..f8dbba19d` 中各行源码依据的文件差异和简体中文界面文案差异，对影响行为的改动读源码，再按提交标题核对有没有漏行。结论：源码依据文件没有变化的行沿用原状态；文件有变化但界面文案和行为没有变化的行（多为换用 `@hagicode/ui` 组件、删除无人引用的代码）沿用原状态，这类文件没有逐行通读；其余行已按上述差异改正或补行。改正：修正 3 处已不存在的源码路径；“快捷输入框”一行原指已移除的聊天坞，改为右键菜单输入框；`views.mdx` 两条泳道补上“已暂停”（`41c2507db9`）；`proposals.mdx` 导入一节的“提交标注”改为在审阅阶段发消息（`d34bb317be`），这两处含 9 种译文。截图本批没有重拍，顶栏视图切换器移位和 Agent 调度改版之前拍的图可能与现界面不一致。手机端见 `platform-and-scenarios.md` 第十四节。
+
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
 | 布局切换器 | 在看板、矩阵、指挥、待办、节律和 Agent 调度之间切换 | components/layout/LayoutSwitcher.tsx；pages/MainLayout.tsx | user-guide/views.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
@@ -26,7 +28,7 @@
 | 文件差异页面快捷键 | 用 [ 与 ] 切换上一个、下一个变更文件 | pages/SessionFileDiffPage.tsx | user-guide/keyboard-shortcuts.mdx | 一致 |
 | 顶栏页面入口 | 从顶栏进入 Agents（默认主题；其他主题显示各自的名称，如奇幻冒险主题为“冒险团”）、HagiTask、技能、Vault、设置向导和设置 | pages/MainLayout.tsx；locales/zh-CN/common/header.yml | user-guide/index.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
 | 状态栏主要项目 | 底部显示 AI 通道状态、运行中会话、休息提醒、Loop 与版本等 | components/StatusBar.tsx；components/UnifiedAiMonitoringIndicator.tsx | user-guide/status-bar-and-progress.mdx | 一致 |
-| Agent 调度（共享资源的占用、排队与资源池，`hagi agent resource`） | 查看哪个会话占着资源、谁在排队，必要时强制释放 | components/resource/ResourceLayoutPage.tsx；components/resource/ResourceListPanel.tsx；cli/src/commands/agent/resource/ | user-guide/status-bar-and-progress.mdx；user-guide/hagi-cli.mdx（资源队列） | 一致 |
+| Agent 调度（共享资源的占用、排队与资源池，`hagi agent resource`） | 查看哪个会话占着资源、谁在排队，必要时强制释放 | components/resource/ResourceLayoutPage.tsx；components/resource/ResourcePoolsPanel.tsx；components/resource/ResourceWaitQueue.tsx；cli/src/commands/agent/resource/ | user-guide/status-bar-and-progress.mdx；user-guide/hagi-cli.mdx（资源队列） | 一致 |
 | 版本与更新提醒 | 显示当前版本，发现新版本时弹出提示并可打开发布说明 | store/hooks/useUpdateInfo.ts；services/versionCheckService.ts | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
 | 休息提醒 | 定时提醒喝水、拉伸或站起活动，可设间隔与提醒主题 | components/configPanel/HydrationSettingsPanel.tsx；store/slices/hydrationReminderSlice.ts；status-bar-and-progress.mdx 第 78 行写间隔预设为 15、30、45 和 60 分钟，源码为 5、15、30、45 和 60 分钟（HydrationSettingsPanel.tsx 第 131 行） 〔本轮已修正〕 | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
 | 成就与奖杯殿堂 | 显示每日与全局成就，点击打开成就抽屉 | components/statusbar/achievementDrawer；components/statusbar/DailyAchievementPopover.tsx | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
@@ -68,7 +70,7 @@
 | 批量操作 | 多选会话后批量发送消息、归档或删除 | components/session/SessionList.tsx；components/session/BulkSessionMessageDialog.tsx | user-guide/sessions.mdx | 一致 |
 | 接续到新会话或新提案 | 把已有会话的摘要带到新会话或新提案中继续 | components/conversation/ContinuationDestinationDialog.tsx；components/conversation/ConversationDetailHeader.tsx | user-guide/sessions.mdx | 一致 |
 | 最近组合 | 在创建对话框中一键套用最近用过的项目、Agent 与设置组合 | utils/proposalSetupMemory.ts；components/proposal/create-dialog/RecentSetupsStrip.tsx | user-guide/sessions.mdx | 一致 |
-| 快捷输入框 | 宽屏抽屉底部直接发送消息，不必切到完整会话 | components/session/DrawerQuickChatDock.tsx；components/layout/SessionDetailDrawer.tsx | user-guide/sessions.mdx | 一致 |
+| 右键菜单快捷输入框 | 不打开会话，直接向它发一句话或插话（抽屉底部的聊天坞已移除，见文末对应行） | components/session/ContextMenuMessageInput.tsx；components/session/QuickSessionMessageInput.tsx | user-guide/sessions.mdx；user-guide/steer-and-answer.mdx | 一致 |
 | 聊天消息与历史折叠 | 折叠长消息和较早的工具调用，便于阅读当前一轮 | components/conversation/MessageRenderer.tsx；components/conversation/HistoricalToolTally.tsx | user-guide/sessions.mdx；user-guide/settings.mdx | 一致 |
 | 排队消息与定时发送 | 运行中排队发送，或定时在指定时间发送 | components/conversation/QueuePopover.tsx；components/conversation/ScheduledSendControl.tsx | user-guide/sessions.mdx；user-guide/steer-and-answer.mdx | 一致 |
 | 运行中插话 | 运行中把新指示插入当前任务，不必等它结束 | utils/agentCliRegistry.ts；components/conversation/steerModel.ts | user-guide/steer-and-answer.mdx | 一致 |
@@ -106,7 +108,7 @@
 | 人工确认门控 | 任务执行前要求人工确认，设置超时，并可在无人值守时段跳过确认 | components/cadence/triggers/GatesEditor.tsx；components/cadence/triggers/triggerForm.ts | user-guide/cadence.mdx；user-guide/settings.mdx | 一致 |
 | 节律运行记录 | 查看每次触发的结果及其去向 | locales/zh-CN/common/cadence.yml | user-guide/cadence.mdx | 一致 |
 | 节律排期 | 按时钟和日期查看触发时间表 | components/cadence/schedule/ClockSchedule.tsx；components/cadence/schedule/RhythmGrid.tsx；cadence.mdx 第 74 行写“展开今天已过的触发”，源码标签为“展开今天已过”（ClockSchedule.tsx 第 244 行） 〔本轮已修正〕 | user-guide/cadence.mdx | 一致 |
-| 待办看板 | 按状态列查看待办，并显示近期关闭的条目 | components/backlog/utils/backlogRules.ts；components/backlog/header/HeaderBacklogStatus.tsx | user-guide/backlog.mdx | 一致 |
+| 待办看板 | 按状态列查看待办，并显示近期关闭的条目 | utils/backlogRules.ts；components/backlog/header/HeaderBacklogStatus.tsx | user-guide/backlog.mdx | 一致 |
 | 待办条目与详情 | 创建、编辑和查看待办条目 | components/backlog/items/BacklogMilestoneDialog.tsx；locales/zh-CN/common/backlogDetail.yml | user-guide/backlog.mdx | 一致 |
 | 待办归档 | 把已完成的条目移入归档 | components/backlog/items/BacklogMilestoneGroup.tsx | user-guide/backlog.mdx | 一致 |
 | 待办链接与归属 | 把待办关联到提案或会话，并记录归属 | components/backlog/link/BacklogItemLinkField.tsx；locales/zh-CN/common/backlogOwnership.yml | user-guide/backlog.mdx | 一致 |
@@ -154,9 +156,17 @@
 | Agent Loop 创建与转为 Loop | 让一个长期目标在主控会话中分轮推进，可从普通会话转换或新建 | components/loop/LoopCreateDialog.tsx；components/session/SessionList/loopSessions.ts | user-guide/loop.mdx | 一致 |
 | Agent Loop 监控面板与顶栏入口 | 集中查看、运行、暂停和归档各 Loop，并设置间隔、超时与额度保留等参数 | components/loop/LoopMonitorPanel.tsx；components/loop/HeaderLoopButton.tsx（默认值见 repos/hagicode-core/src/PCode.Models/Loop/LoopConstants.cs） | user-guide/loop.mdx | 一致 |
 | Agent Loop 账本与待你决定 | 记录目标、下一步与已完成事项，并接收你对待决定问题的答复 | components/loop/LoopLedgerTab.tsx | user-guide/loop.mdx | 一致 |
-| Agent Loop 轮次与停止条件 | 显示每轮阶段与 Worker 会话，连续失败或无进展时自动暂停 | components/loop/LoopRoundsTab.tsx；components/loop/loopPresentation.ts（阈值见 repos/hagicode-core/src/PCode.Models/Loop/LoopConstants.cs） | user-guide/loop.mdx | 一致 |
+| Agent Loop 轮次与停止条件 | 显示每轮阶段与 Worker 会话，连续失败或无进展时自动暂停 | components/loop/LoopProgressTab.tsx；components/loop/loopPresentation.ts（阈值见 repos/hagicode-core/src/PCode.Models/Loop/LoopConstants.cs） | user-guide/loop.mdx | 一致 |
 | 快捷聊天坞（已移除） | 原会话抽屉侧栏发送区 | web `dbe685ec5` | 各页现行描述已删除（博客与发布说明保留） | 已移除 |
 | 插话携带图片 | 插话时一并送出已上传的图片 | components/conversation/steerModel.ts | user-guide/steer-and-answer.mdx；user-guide/sessions.mdx | 一致 |
 | 会话资源等待显示 | 看出会话在排队等哪个共享资源 | components/resource/ResourceWait.tsx；locales/zh-CN/common/session.yml | user-guide/sessions.mdx | 一致 |
 | Agent 调度时间轴 | 按泳道看各 Agent 额度与会话，放置指令、批量操作、查看调度记录 | components/resource/timeline/DispatchTimeline.tsx | user-guide/usage-and-quota.mdx#额度调度 | 一致 |
 | Saga 与 Loop 会话行排序 | 排在普通会话之后 | web `ee6329516` | user-guide/views.mdx | 一致 |
+| 返回会话视图按钮 | 在待办、节律、Agent 调度等功能面板上一键回到上次的会话视图 | components/layout/LayoutSwitcher.tsx；web `eb763aab9` | user-guide/views.mdx | 一致 |
+| 已暂停会话在看板中的归属 | 操作台看板和矩阵归“待处理”，执行流看板归“执行”泳道 | utils/kanbanUtils.ts；web `ca263775d` | user-guide/views.mdx | 一致 |
+| 从运行中会话进入 Agent 调度 | 点状态栏的运行中会话数打开调度页面 | components/StatusBar.tsx；web `d63b8e459` | user-guide/status-bar-and-progress.mdx；user-guide/usage-and-quota.mdx | 一致 |
+| 项目面板（替换看板右区占位内容） | 选中项目后在右侧显示快速操作与仓库状态；“看板右区”设置项随之移除 | components/kanban/KanbanRightPanelContent.tsx；web `1e3659d5d` | user-guide/projects.mdx | 一致 |
+| Codex 的内置技能与自演化技能声明 | Codex 的 Agent 也能启用这两类技能 | web `7fd29923c` | guides/scenarios/bring-your-cli-setup.mdx（内置技能）；内置技能页面归另一路 | 一致（只核对了内置技能的说明） |
+| 行内批注、常用评注、智能范围、看板右区设置（已移除） | 审阅阶段改为直接在对话里发修订意见 | web `5c31b1264`、`b06609b2f`、`1e3659d5d` | user-guide/proposals.mdx（导入一节原写“提交标注”，本批已改） | 已移除 |
+| Discord 邀请链接更换 | 旧链接过期 | web `3d2874ab9` | Docs 正文没有 Discord 链接 | 无需文档 |
+| Loop 子会话的“返回 Loop”条、其他项目星系视图的暂停动画 | 界面内的导航与外观 | components/loop/；components/scope-selection/ | 无 | 无需文档 |
