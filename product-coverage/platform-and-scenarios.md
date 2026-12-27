@@ -111,7 +111,7 @@
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
 | 核心套件（19 个成员，保留名 `default`） | 每个 Agent 都有的基础技能 | `hagicode-core/src/PCode.Application/Services/SkillKitStore.cs:9-45` | guides/built-in-skills.mdx；guides/skills.mdx | 一致 |
-| 内置技能 313 个、44 个非核心套件 | 找到内置技能 | `built-in-skills/content/`（`built-in-skills.lock.json`，`.kits/*/kit.json`） | guides/built-in-skills.mdx:3 | 一致 |
+| 内置技能 323 个（上游 185、HagiCode 138）、45 个非核心套件、核心套件 20 个 | 找到内置技能 | built-in-skills `2adcf90`：`content/` 下每个非点号目录算一个技能，与 `built-in-skills.lock.json` 一一对应，整个目录随服务端发布；套件见 `.kits/*/kit.json`，核心套件见 hagicode-core `SkillKitStore.cs` | guides/built-in-skills.mdx；guides/skills.mdx、user-guide/skill-kits.mdx（核心套件数） | 一致（本轮由 313/44/19 更正：新增 9 个 `planning-*` 与 `quota-dispatch`，均为 2026-12-26 加入；已发布的 v0.2.14 只含 247 个技能、44 个套件，不含这 10 个） |
 | 套件表的说明（"全部 44 个"） | 读懂套件表的范围 | 同上 | guides/built-in-skills.mdx:127 | 一致（本轮已修正） |
 | 自定义技能库扫描：深度 6、2000 个文件夹、200 个技能 | 管理自己的技能库 | `RecursiveSkillFolderScanner.cs:16-25` | guides/skills.mdx | 一致 |
 | 扫描排除目录 | 说明哪些目录会被跳过 | `RecursiveSkillFolderScanner.cs:31-44` | guides/skills.mdx:38 | 一致（本轮已修正） |
