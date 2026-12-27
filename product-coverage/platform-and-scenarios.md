@@ -73,7 +73,7 @@
 | 手机端变更文件与只读差异 | 在手机上查看本会话改了哪些文件 | `repos/web/mobile/src/components/changed-files-page.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
 | 手机端最近输入 | 从本会话最近发过的十条消息里取回内容 | `repos/web/mobile/src/components/recent-inputs-sheet.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
 | 手机端会话搜索与项目筛选 | 在手机上按项目筛选、搜索已加载的会话 | `repos/web/mobile/src/components/session-filter-row.tsx`；`repos/web/mobile/src/screens/sessions-screen.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
-| 手机端导入 OpenSpec 变更为提案 | 把项目里未关联的变更导入为提案 | `repos/web/mobile/src/components/openspec-import-page.tsx`；user-guide/mobile.mdx 的功能对照表写手机端“不支持”导入已有的 OpenSpec 变更，应用里已有导入页 | user-guide/mobile.mdx | 过时 |
+| 手机端导入 OpenSpec 变更为提案 | 把项目里未关联的变更导入为提案 | `repos/web/mobile/src/components/openspec-import-page.tsx` | user-guide/mobile.mdx | 一致（本轮已修正） |
 | 手机端生成时选探索模式与规划方向 | 生成规划前按本次需要调整探索模式和方向 | `repos/web/mobile/src/components/planning-directions-row.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
 
 ## 四、hagi 命令行
@@ -246,4 +246,4 @@
 - 清单条目：一至十节共 131 项（含第八节的 20 个场景）。
 - 修改前状态（第一步记录）：一致 81 项，过时 34 项，缺失 11 项。
 - 最终状态（复核后）：一致 131 项，过时 0 项，缺失 0 项。
-- 2026-12-26 追加 10 项后：清单条目 141 项，一致 131 项，过时 1 项，缺失 9 项。
+- 2026-12-26 追加 10 项后：清单条目 141 项，一致 132 项，过时 0 项，缺失 9 项。
