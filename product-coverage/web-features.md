@@ -6,9 +6,11 @@
 
 2026-12-27 手机端同步批次：“新提案跳过 specs”补进 Docs，改为一致。本批只按 web `f8dbba19d` 核对手机端（结果在 `platform-and-scenarios.md` 第十四节）和这一项，本表其余行没有重新核对，基线仍是 `b35494c04`。
 
+2026-12-27 Web 非手机端同步批次：按提交标题走查 `b35494c04..f8dbba19d`（不含 `mobile`），对有用户可见变化的部分核对源码并修改中文与 9 种译文（提交 `76d92705de`、`88dd3c1c44`、`f72cd8f335`、`f9d96efb5b`）。表中其余行没有逐行重新核对。无需文档：行内批注、常用评论设置与 Smart Scope 的移除（Docs 现行页面没有相关描述），其他项目的星系视图、矩阵版式、Mermaid 深色配色（只改外观），TurboEngine Ultra 槽位图（已定结论），`X-Hagi-Client` 请求头与组件库替换（内部改动）。web 演示导览均有对应的 TryDemo 按钮，译文位置一致。
+
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
-| 布局切换器 | 在看板、矩阵、指挥、待办和节律等布局之间切换 | components/layout/LayoutSwitcher.tsx；components/session/SessionListHeader.tsx | user-guide/views.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
+| 布局切换器 | 在看板、矩阵、指挥、待办、节律和 Agent 调度之间切换 | components/layout/LayoutSwitcher.tsx；pages/MainLayout.tsx | user-guide/views.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
 | 经典布局 | 保留传统的会话列表视图 | components/session/SessionList/ClassicView.tsx；store/slices/layoutSlice.ts | user-guide/views.mdx | 一致 |
 | 执行流看板 | 按提案与审阅、执行、归档分泳道查看进度，是默认视图 | store/slices/layoutSlice.ts；utils/kanbanUtils.ts | user-guide/views.mdx | 一致 |
 | 操作台看板 | 用待处理、进行中、已归档三列快速查看状态 | locales/zh-CN/common/kanban.yml；components/layout/LayoutSwitcher.tsx | user-guide/views.mdx | 一致 |
@@ -153,3 +155,8 @@
 | Agent Loop 监控面板与顶栏入口 | 集中查看、运行、暂停和归档各 Loop，并设置间隔、超时与额度保留等参数 | components/loop/LoopMonitorPanel.tsx；components/loop/HeaderLoopButton.tsx（默认值见 repos/hagicode-core/src/PCode.Models/Loop/LoopConstants.cs） | user-guide/loop.mdx | 一致 |
 | Agent Loop 账本与待你决定 | 记录目标、下一步与已完成事项，并接收你对待决定问题的答复 | components/loop/LoopLedgerTab.tsx | user-guide/loop.mdx | 一致 |
 | Agent Loop 轮次与停止条件 | 显示每轮阶段与 Worker 会话，连续失败或无进展时自动暂停 | components/loop/LoopRoundsTab.tsx；components/loop/loopPresentation.ts（阈值见 repos/hagicode-core/src/PCode.Models/Loop/LoopConstants.cs） | user-guide/loop.mdx | 一致 |
+| 快捷聊天坞（已移除） | 原会话抽屉侧栏发送区 | web `dbe685ec5` | 各页现行描述已删除（博客与发布说明保留） | 已移除 |
+| 插话携带图片 | 插话时一并送出已上传的图片 | components/conversation/steerModel.ts | user-guide/steer-and-answer.mdx；user-guide/sessions.mdx | 一致 |
+| 会话资源等待显示 | 看出会话在排队等哪个共享资源 | components/resource/ResourceWait.tsx；locales/zh-CN/common/session.yml | user-guide/sessions.mdx | 一致 |
+| Agent 调度时间轴 | 按泳道看各 Agent 额度与会话，放置指令、批量操作、查看调度记录 | components/resource/timeline/DispatchTimeline.tsx | user-guide/usage-and-quota.mdx#额度调度 | 一致 |
+| Saga 与 Loop 会话行排序 | 排在普通会话之后 | web `ee6329516` | user-guide/views.mdx | 一致 |
