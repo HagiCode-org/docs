@@ -247,8 +247,8 @@ export const SITE_LINKS = {
 
   /** Discord 社区 */
   discord: {
-    dev: 'https://discord.gg/qY662sJK',
-    prod: 'https://discord.gg/qY662sJK',
+    dev: 'https://discord.gg/b5kDHUcUZY',
+    prod: 'https://discord.gg/b5kDHUcUZY',
     external: true,
   } as LinkConfig,
 

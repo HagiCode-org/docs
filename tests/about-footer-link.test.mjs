@@ -27,7 +27,7 @@ void test('destination class decides the new-tab rel for shared links', () => {
   }
 
   for (const href of [
-    'https://discord.gg/qY662sJK',
+    'https://discord.gg/b5kDHUcUZY',
     'https://qm.qq.com/q/Fwb0o094kw',
     steamStoreHref,
     'https://apps.microsoft.com/detail/9N3PM0N3SVDW',
