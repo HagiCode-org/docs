@@ -8,6 +8,8 @@
 
 2026-12-27 同步批次，对照 cli `8758ef8..9dbc785`（含超级燃烧移除 `649a510`）、hagicode-desktop `58960a3..8eb58ad`、web `f1da8d498`、hagicode-core `fcd5ba48`。本批逐项结果见第十三节，中文与 9 种译文已同步。
 
+2026-12-27 手机端同步批次：补齐 9 个缺失项（含 `web-features.md` 的 1 项），并核对手机端 web `b35494c04..f8dbba19d` 中影响手机应用的提交；逐项结果见第十四节，中文与 9 种译文已同步。web 的非手机端与 hagicode-core 的其余变更仍未核对，web 整体基线仍是 `b35494c04`。cli 核对到 `39e77ee`，hagicode-desktop 核对到 `d1cb253`：两段提交（cli 文档、锁附带会话 ID、gRPC 桩；desktop 依赖升级、资源声明）没有需要写的页面，`hagi-cli.mdx` 已覆盖 `activity`、`loop`、`resource` 三组命令（`loop` 一行本批补上了 `rounds`、`convert` 和启停类命令）。
+
 对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `33375939`，cli `8758ef8`，built-in-skills `290d6d0`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
 
 对应 Docs 页面中标注〔另一 worker〕的页面不在本轮编辑范围内。
@@ -62,21 +64,28 @@
 | 会话标题与描述编辑 | 在手机上改会话信息 | `web/lib/src/sessions/session-info-rules.ts:76-83`；mobile session-info 页面 | user-guide/mobile.mdx:282-291, 474 | 一致 |
 | Android 安装包来源 | 下载并安装 APK | `web/.gitea/workflows/mobile-android-build.yml`（现行）；`web/.github/workflows/mobile-build-and-draft-release.yml:61, 115-124`（EAS 构建 `if: false`，已暂停） | user-guide/mobile.mdx:30 | 一致（本轮已修正） |
 | iOS 安装 | iOS 用户能否使用 | `mobile/app.json`；没有 `ios/` 目录，构建已推迟 | user-guide/mobile.mdx | 一致（页面写明只提供 Android） |
-| 提案阶段进度（9 个阶段、4 组） | 在手机上查看提案进度 | `web/lib/src/sessions/proposal-stage-rail.ts:43` | user-guide/mobile.mdx:307 | 一致 |
+| 提案阶段进度（9 个阶段、4 组） | 在手机上查看提案进度 | `web/lib/src/sessions/proposal-stage-rail.ts`；`mobile/src/components/proposal-stage-rail.tsx` | user-guide/mobile.mdx（提案） | 一致（本批改为纵向阶段列表，去掉“第 N 步”计数） |
 | Saga 工作组与文件面板 | 在手机上查看 Saga | `mobile/App.tsx:226`；`mobile/src/screens/session-detail-screen.tsx` | user-guide/mobile.mdx（仅表格一行，第 485 行） | 一致（本轮已修正：新增 Saga 小节） |
 | 远程输入（手机发文字到电脑）的 15 秒无回应提示 | 发送失败时知道原因 | `web/lib/src/signalr/remote-voice-input.ts:9` | scenarios/on-the-go.mdx:253 | 一致 |
 | 本机用量提醒 | 手机收到用量提醒 | `mobile/src/hooks/use-token-usage-alerts.ts`；`mobile/app.json` | product-overview.mdx:160 | 一致 |
 | 远程推送通知 | 应用在后台时收到推送 | `mobile/app.json`（`enableRemoteNotifications` 为 false） | product-overview.mdx:160 | 一致（本轮已修正） |
 | 手机可修改的设置与会话信息、导出 | 说明手机端能做什么 | `mobile/src/screens/session-detail-screen.tsx`（挂载 SessionInfoPage、SessionExportPage） | guides/scenarios/on-the-go.mdx:59 | 一致（本轮已修正） |
 | 保存的服务器页上限 10 个，会话列表 50 个 | 说明手机端上限 | `mobile/src/lib/saved-pages.ts:6`；`session-list-view.ts:4` | faq/index.mdx；faq/limits-and-caveats.mdx | 一致 |
-| 手机端 Agent Loop 浏览与决定 | 在手机上查看 Loop 并回答待决定事项 | `repos/web/mobile/src/components/loops-screen.tsx`；`repos/web/mobile/src/components/loop-decisions-screen.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
-| 手机端定时发送、清除上下文与选下一步 | 在手机上定时发消息、清空上下文、点选后续建议 | `repos/web/mobile/src/components/scheduled-send-sheet.tsx`；`repos/web/mobile/src/components/clear-context-action.tsx`；`repos/web/mobile/src/components/next-step-card.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
-| 手机端运行信息条与 Agent 工作列表 | 运行中看状态、用时、Agent、模型和子任务 | `repos/web/mobile/src/components/run-information.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
-| 手机端变更文件与只读差异 | 在手机上查看本会话改了哪些文件 | `repos/web/mobile/src/components/changed-files-page.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
-| 手机端最近输入 | 从本会话最近发过的十条消息里取回内容 | `repos/web/mobile/src/components/recent-inputs-sheet.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
-| 手机端会话搜索与项目筛选 | 在手机上按项目筛选、搜索已加载的会话 | `repos/web/mobile/src/components/session-filter-row.tsx`；`repos/web/mobile/src/screens/sessions-screen.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
+| 手机端 Agent Loop 浏览与决定 | 在手机上查看 Loop 并回答待决定事项 | `repos/web/mobile/src/components/loops-screen.tsx`；`repos/web/mobile/src/components/loop-decisions-screen.tsx` | user-guide/mobile.mdx（Loop） | 一致 |
+| 手机端定时发送、清除上下文与选下一步 | 在手机上定时发消息、清空上下文、点选后续建议 | `repos/web/mobile/src/components/scheduled-send-sheet.tsx`；`repos/web/mobile/src/components/clear-context-action.tsx`；`repos/web/mobile/src/components/next-step-card.tsx` | user-guide/mobile.mdx（定时发送、清除上下文、选下一步） | 一致 |
+| 手机端运行信息条与 Agent 工作列表 | 运行中看状态、用时、Agent、模型和子任务 | `repos/web/mobile/src/components/run-information.tsx` | user-guide/mobile.mdx（运行信息与 Agent 工作） | 一致 |
+| 手机端变更文件与只读差异 | 在手机上查看本会话改了哪些文件 | `repos/web/mobile/src/components/changed-files-page.tsx` | user-guide/mobile.mdx（变更文件与只读差异）；user-guide/session-files-and-diff.mdx | 一致 |
+| 手机端最近输入 | 从本会话最近发过的十条消息里取回内容 | `repos/web/mobile/src/components/recent-inputs-sheet.tsx` | user-guide/mobile.mdx（最近输入） | 一致 |
+| 手机端会话搜索与项目筛选 | 在手机上按项目筛选、搜索已加载的会话 | `repos/web/mobile/src/components/session-filter-row.tsx`；`repos/web/mobile/src/screens/sessions-screen.tsx` | user-guide/mobile.mdx（会话列表） | 一致 |
 | 手机端导入 OpenSpec 变更为提案 | 把项目里未关联的变更导入为提案 | `repos/web/mobile/src/components/openspec-import-page.tsx` | user-guide/mobile.mdx | 一致（本轮已修正） |
-| 手机端生成时选探索模式与规划方向 | 生成规划前按本次需要调整探索模式和方向 | `repos/web/mobile/src/components/planning-directions-row.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
+| 手机端生成时选探索模式与规划方向 | 生成规划前按本次需要调整探索模式和方向 | `repos/web/mobile/src/components/planning-directions-row.tsx` | user-guide/mobile.mdx（提案面板的操作） | 一致 |
+| 手机端局域网 APK 与设置里的检查更新 | 在应用内下载并安装新版本 | `mobile/src/screens/settings-screen.tsx`；`mobile/modules/lan-updates/`；`deploy/mobile-updates/README.md`（更新地址在构建时写入） | user-guide/mobile.mdx（获取与安装） | 一致 |
+| 手机端运行与等待数量 | 不翻列表就知道有几个在运行、等待、排队 | `mobile/src/hooks/use-session-activity.ts`；`lib/src/signalr/session-activity.ts` | user-guide/mobile.mdx（会话列表） | 一致 |
+| 手机端节律卡片的今日视图 | 按小时看今天的用量 | `mobile/src/components/token-monitor-rhythm.tsx`；`mobile/src/lib/token-monitor-insights.ts` | user-guide/mobile.mdx（用量） | 一致 |
+| 手机端已暂停会话按完成处理 | 暂停的会话能归档 | `lib/src/sessions/session-status.ts`；`mobile/src/lib/session-row-status.ts`、`session-info-rules.ts` | user-guide/mobile.mdx（会话列表、批量操作） | 一致 |
+| 手机端从变更目录更正提案名称 | 不打字就能改对名称 | `mobile/src/components/proposal-name-form.tsx` | user-guide/mobile.mdx（修正提案名称） | 一致 |
+| 手机端创建时的缺项提示 | 知道创建按钮还差什么 | `mobile/src/lib/creation-gaps.ts` | user-guide/mobile.mdx（新建会话） | 一致 |
+| 手机端会话额度方案选择器（已移除） | 随会话额度档案整体移除 | web `fedf44e28` | user-guide/mobile.mdx（从未收录） | 已移除 |
 
 ## 四、hagi 命令行
 
@@ -128,7 +137,7 @@
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
 | TurboEngine：会话上限 3 到 32，七项门控功能 | 了解购买后能解锁什么 | `hagicode-core/src/PCode.ConcurrencyExtensionDlc/dlc.json`、`grant.json:6`；`web/web/src/store/slices/dlcAccessSlice.ts:4-14` | dlc/turbo-engine-dlc.mdx | 一致 |
-| TurboEngine Ultra：并发上限 256 | 需要更高并发时用的 DLC；目前要手动开启开关，桌面版与商店版不启用 | `hagicode-core/src/PCode.TurboEngineUltraDlc/dlc.json`；`hagicode-core/src/PCode.TurboEngineUltraDlc/grant.json`；`web/web/src/components/resource/AgentOverview.tsx` | dlc/turbo-engine-dlc.mdx（未收录） | 缺失 |
+| TurboEngine Ultra：并发上限 256 | 需要更高并发时用的 DLC；目前要手动开启开关，桌面版与商店版不启用 | `hagicode-core/src/PCode.TurboEngineUltraDlc/dlc.json`；`hagicode-core/src/PCode.TurboEngineUltraDlc/grant.json`；`web/web/src/components/resource/AgentOverview.tsx` | 不写页面：没有购买或领取渠道，Desktop 与商店版不设置开关，只能由部署者手动设置 `DlcProgramOptions__TurboEngineUltra__Enabled`（`appsettings.Local.example.yml`；`DlcEffectiveCatalogService.cs` 默认视为停用），且授权提交不在 `v0.2.14` 等现有发布标签中（core `92643594`） | 无需文档 |
 | TurboEngine 超频冷却的起点 | 知道下一次超频何时可用 | `ConcurrencyOverclockConstants.cs:6-8`；`SessionManagerGrain.cs:744-747` | dlc/turbo-engine-dlc.mdx:63 | 一致（本轮已修正） |
 | Turbo 生效时超频不可用 | 说明两者的关系 | `hagicode-core/src/PCode.HttpApi/Services/PlatformAppServices.cs:194-199` | dlc/turbo-engine-dlc.mdx | 一致 |
 | TurboEngine 与赞助者计划的商店 ID（9NSD809W18Z6、9N0BTGWV23M1） | 在商店找到对应页面 | `hagicode-desktop/src/types/turboengine-license.ts:11`；`subscription.ts:20` | dlc/turbo-engine-dlc.mdx；dlc/sponsor-pack.mdx | 一致 |
@@ -250,6 +259,7 @@
 - 最终状态（复核后）：一致 131 项，过时 0 项，缺失 0 项。
 - 2026-12-26 追加 10 项后：清单条目 141 项，一致 132 项，过时 0 项，缺失 9 项。
 - 2026-12-27 批次后（一至十节的 141 项）：一致 131 项，缺失 8 项（手机应用 7 项、TurboEngine Ultra 1 项），已移除 2 项。第十三节另记本批 21 项。
+- 2026-12-27 手机端批次后（新增手机应用 7 项，一至十节共 148 项）：一致 144 项，缺失 0 项，无需文档 1 项（TurboEngine Ultra），已移除 3 项。第十四节另记本批核对结果。
 
 ## 十三、2026-12-27 同步批次
 
@@ -276,3 +286,16 @@
 | Desktop 侧栏移除“相关站点”区块 | Docs 从未描述该区块 | — | 无需文档 |
 | 网页演示版的启动流程与 Open Hagicode 按钮 | Docs 只说明操作是模拟的，仍然成立 | — | 无需文档 |
 | 依赖升级、gRPC 生成代码、会话 ID 请求头、技能文档、离线缓存与资源运行的内部修复 | 不改变用户操作 | — | 无需文档 |
+
+## 十四、2026-12-27 手机端同步批次
+
+对照 web `f8dbba19d`（范围 `b35494c04..f8dbba19d` 中影响手机应用的提交）。新增功能行见第三节。
+
+| 变更 | 说明或不需要文档的原因 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- |
+| 手机端能力变化后的过期说法 | 原文写手机端不能看差异、不能选编号步骤、不能导入变更、显示“处理中。” | guides/scenarios/on-the-go.mdx；faq/index.mdx；faq/limits-and-caveats.mdx；user-guide/proposals.mdx；user-guide/session-files-and-diff.mdx；user-guide/steer-and-answer.mdx | 一致 |
+| 远程输入场景 | 批注场景随网页端移除，页面原本没写；补上研究输入 | user-guide/mobile.mdx | 一致 |
+| Saga 与 Loop 会话排在普通会话之后 | 排序规则变化 | user-guide/mobile.mdx | 一致 |
+| 会话动态提醒（`sessionAlerts` 文案） | 只有 10 种语言文案，没有任何代码使用，功能未实现（路线图写明 B3 未构建） | — | 无需文档 |
+| 返回键先关输入框托盘、键盘打开时首次点击生效、重连与取消的竞态、批量全选范围等修复 | 缺陷修复，操作步骤不变 | — | 无需文档 |
+| Android 构建 CPU 限制、安装包清理工作流、设计与验收记录 | 构建和内部文档 | — | 无需文档 |

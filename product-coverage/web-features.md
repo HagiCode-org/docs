@@ -4,6 +4,8 @@
 
 2026-12-27 同步批次：超级燃烧整体移除、由额度调度接替。对照 web `f1da8d498`、hagicode-core `fcd5ba48`（移除提交：web `4e8082519`、`ce44fa0b6`、`9ca7abe8d`、`b70d8e92c`、`186dd6fa8`、`52d85077d`，core `c07ecf63`、`4878f587`），cli `9dbc785`。中文与 9 种译文已同步。web 与 core 的其他提交未对照。
 
+2026-12-27 手机端同步批次：“新提案跳过 specs”补进 Docs，改为一致。本批只按 web `f8dbba19d` 核对手机端（结果在 `platform-and-scenarios.md` 第十四节）和这一项，本表其余行没有重新核对，基线仍是 `b35494c04`。
+
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
 | 布局切换器 | 在看板、矩阵、指挥、待办和节律等布局之间切换 | components/layout/LayoutSwitcher.tsx；components/session/SessionListHeader.tsx | user-guide/views.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
@@ -91,7 +93,7 @@
 | 提案阶段图 | 设置抽屉中阶段列表显示完整或精简两种详细程度 | components/settings/tabs/flow/ProposalStageDiagramSettingsTab.tsx | user-guide/settings.mdx | 一致 |
 | 提案阶段与流程 | 说明提案从创建到归档经过的阶段与看板泳道 | components/proposal/proposalStageModel.ts；components/proposal/ProposalStageRail.tsx | user-guide/proposals.mdx；quick-start/proposal-session.mdx | 一致 |
 | 规划方向 | 为每个 Agent CLI 设置默认规划方向，单个 Hero 可覆盖 | components/settings/tabs/flow/PlanningDirectionSettingsTab.tsx；utils/proposalExploreModePersistence.ts | user-guide/proposals.mdx；user-guide/settings.mdx | 一致 |
-| 新提案跳过 specs | 在规划方向设置中控制生成提案时是否编写 OpenSpec 规格 | components/settings/tabs/flow/PlanningDirectionSettingsTab.tsx；proposals.mdx 只在变更元数据面板提到 skip_specs，settings.mdx 的规划方向说明没有这个开关 | user-guide/settings.mdx；user-guide/proposals.mdx | 缺失 |
+| 新提案跳过 specs | 在规划方向设置中控制生成提案时是否编写 OpenSpec 规格 | components/settings/tabs/flow/PlanningDirectionSettingsTab.tsx；hagicode-core `ProposalPlanningDirectionDefaultsStore.cs`（默认开启） | user-guide/settings.mdx；user-guide/proposals.mdx | 一致 |
 | 探索模式 | 生成规划前让 Agent 先探查仓库现状，使计划贴近真实代码 | utils/proposalGenerateRequestResolver.ts；utils/proposalExploreModePersistence.ts | user-guide/proposals.mdx | 一致 |
 | 提案归档与生成确认 | 生成规划、立即执行和归档前弹出确认框 | components/session/SessionDetailContent.tsx；store/slices/confirmDialogSlice.ts；页面写归档确认框说明“归档后提案会移至历史记录，无法再修改”，源码为“确定要将此规划归档吗？系统将通过 AI 执行 /openspec:archive，将规划文件移动到归档目录并更新状态。”（session.detail.archiveConfirmationMessage） 〔本轮已修正〕 | user-guide/proposals.mdx；quick-start/proposal-session.mdx | 一致 |
 | 提案仓库范围 | 区分可编辑仓库、只读参考仓库和 Vault | components/proposal/ProposalVaultSelector.tsx；components/proposal/ProjectReferenceSelector.tsx | user-guide/proposals.mdx；quick-start/proposal-session.mdx | 一致 |
