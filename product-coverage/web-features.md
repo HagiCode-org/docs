@@ -1,5 +1,7 @@
 本文件是 HagiCode Web 应用的功能清单与 Docs 对照表，仅供内部核对文档与源码是否一致，不发布。生成日期为 2026-12-24，本轮已修正 12 处过时说法，补写 1 处缺失说明，相应状态已改为一致。对照的 Web 源码提交为 repos/web 的 b35494c04。状态含义：一致 表示 Docs 描述了该功能，且没有与源码矛盾之处。过时 表示 Docs 描述了该功能，但其中某项具体说法（名称、路径、默认值、限制、步骤或界面文案）与当前源码不符，不符之处写在源码依据列分号之后。缺失 表示没有 Docs 页面覆盖该功能，或只有一句带过。对应 Docs 页面 中标注〔另一 worker〕的页面不在本轮编辑范围内。
 
+2026-12-26 追加 4 行（Agent 调度、标准用语入口、新提案跳过 specs、额度暂停），对照 web `dbe685ec5`、hagicode-core `a13bf4fa`、cli `57f6a75`，只查了中文页面：一致 1 项，缺失 3 项。
+
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
 | 布局切换器 | 在看板、矩阵、指挥、待办和节律等布局之间切换 | components/layout/LayoutSwitcher.tsx；components/session/SessionListHeader.tsx | user-guide/views.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
@@ -18,6 +20,7 @@
 | 文件差异页面快捷键 | 用 [ 与 ] 切换上一个、下一个变更文件 | pages/SessionFileDiffPage.tsx | user-guide/keyboard-shortcuts.mdx | 一致 |
 | 顶栏页面入口 | 从顶栏进入 Agents（默认主题；其他主题显示各自的名称，如奇幻冒险主题为“冒险团”）、HagiTask、技能、Vault、设置向导和设置 | pages/MainLayout.tsx；locales/zh-CN/common/header.yml | user-guide/index.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
 | 状态栏主要项目 | 底部显示 AI 通道状态、运行中会话、休息提醒、Loop 与版本等 | components/StatusBar.tsx；components/UnifiedAiMonitoringIndicator.tsx | user-guide/status-bar-and-progress.mdx | 一致 |
+| Agent 调度（共享资源的占用、排队与资源池，`hagi agent resource`） | 查看哪个会话占着资源、谁在排队，必要时强制释放 | components/resource/ResourceLayoutPage.tsx；components/resource/ResourceListPanel.tsx；cli/src/commands/agent/resource/run.ts；status-bar-and-progress.mdx 第 61 行仍写点击状态栏打开“会话与内存”抽屉，源码现在进入 Agent 调度页（web d63b8e459） | user-guide/status-bar-and-progress.mdx（未收录调度页） | 缺失 |
 | 版本与更新提醒 | 显示当前版本，发现新版本时弹出提示并可打开发布说明 | store/hooks/useUpdateInfo.ts；services/versionCheckService.ts | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
 | 休息提醒 | 定时提醒喝水、拉伸或站起活动，可设间隔与提醒主题 | components/configPanel/HydrationSettingsPanel.tsx；store/slices/hydrationReminderSlice.ts；status-bar-and-progress.mdx 第 78 行写间隔预设为 15、30、45 和 60 分钟，源码为 5、15、30、45 和 60 分钟（HydrationSettingsPanel.tsx 第 131 行） 〔本轮已修正〕 | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
 | 成就与奖杯殿堂 | 显示每日与全局成就，点击打开成就抽屉 | components/statusbar/achievementDrawer；components/statusbar/DailyAchievementPopover.tsx | user-guide/status-bar-and-progress.mdx；user-guide/settings.mdx | 一致 |
@@ -74,6 +77,7 @@
 | 并行代理 | 同时运行多个会话，在指挥视图中盯进度并就地回答提问 | components/kanban/command/KanbanCommandView.tsx；components/kanban/command/commandGroups.ts | quick-start/parallel-agents.mdx；user-guide/views.mdx | 一致 |
 | 项目列表与添加项目 | 把本地文件夹登记为项目，并在项目栏中切换 | components/project/SingleProjectTab.tsx；components/ProjectList.tsx | user-guide/projects.mdx | 一致 |
 | 项目详情 | 查看并修改项目信息、图标与各标签页 | components/project/ProjectDetailPanel.tsx | user-guide/projects.mdx | 一致 |
+| 标准用语入口（项目详情的“标准用语”标签） | 找到配置入口 | components/project/ProjectDetailPanel.tsx | guides/scenarios/team-conventions.mdx | 一致 |
 | 项目图标 | 为项目选择猫咪、文本缩写或上传图片，默认值在设置中设定 | components/project/ProjectIconSettings.tsx；components/settings/tabs/projects/ProjectIconModeSelector.tsx | user-guide/projects.mdx；user-guide/settings.mdx | 一致 |
 | 仓库列表与仓库图标 | 查看项目内各仓库状态，并为仓库设置图标 | components/project/MonoSpecsManagementTab.tsx；components/repository-icons/LucideIconPickerDialog.tsx | user-guide/projects.mdx | 一致 |
 | MonoSpecs 仓库选择器 | 提案创建时按最近与常用两行快速选择仓库 | components/proposal/MonoSpecsRepositorySelector/RepositorySelectionPanel.tsx | user-guide/proposals.mdx；user-guide/settings.mdx | 一致 |
@@ -85,6 +89,7 @@
 | 提案阶段图 | 设置抽屉中阶段列表显示完整或精简两种详细程度 | components/settings/tabs/flow/ProposalStageDiagramSettingsTab.tsx | user-guide/settings.mdx | 一致 |
 | 提案阶段与流程 | 说明提案从创建到归档经过的阶段与看板泳道 | components/proposal/proposalStageModel.ts；components/proposal/ProposalStageRail.tsx | user-guide/proposals.mdx；quick-start/proposal-session.mdx | 一致 |
 | 规划方向 | 为每个 Agent CLI 设置默认规划方向，单个 Hero 可覆盖 | components/settings/tabs/flow/PlanningDirectionSettingsTab.tsx；utils/proposalExploreModePersistence.ts | user-guide/proposals.mdx；user-guide/settings.mdx | 一致 |
+| 新提案跳过 specs | 在规划方向设置中控制生成提案时是否编写 OpenSpec 规格 | components/settings/tabs/flow/PlanningDirectionSettingsTab.tsx；proposals.mdx 只在变更元数据面板提到 skip_specs，settings.mdx 的规划方向说明没有这个开关 | user-guide/settings.mdx；user-guide/proposals.mdx | 缺失 |
 | 探索模式 | 生成规划前让 Agent 先探查仓库现状，使计划贴近真实代码 | utils/proposalGenerateRequestResolver.ts；utils/proposalExploreModePersistence.ts | user-guide/proposals.mdx | 一致 |
 | 提案归档与生成确认 | 生成规划、立即执行和归档前弹出确认框 | components/session/SessionDetailContent.tsx；store/slices/confirmDialogSlice.ts；页面写归档确认框说明“归档后提案会移至历史记录，无法再修改”，源码为“确定要将此规划归档吗？系统将通过 AI 执行 /openspec:archive，将规划文件移动到归档目录并更新状态。”（session.detail.archiveConfirmationMessage） 〔本轮已修正〕 | user-guide/proposals.mdx；quick-start/proposal-session.mdx | 一致 |
 | 提案仓库范围 | 区分可编辑仓库、只读参考仓库和 Vault | components/proposal/ProposalVaultSelector.tsx；components/proposal/ProjectReferenceSelector.tsx | user-guide/proposals.mdx；quick-start/proposal-session.mdx | 一致 |
@@ -119,6 +124,7 @@
 | 用量来源与限额来源 | 分别选择用量与限额的读取来源，自动模式按固定顺序挑选 | components/settings/tabs/tokenmonitor/TokenMonitorSettingsTab.tsx；store/slices/tokenMonitorSlice.ts | user-guide/usage-and-quota.mdx；user-guide/settings.mdx；user-guide/magpie-gateway.mdx | 一致 |
 | Agent CLI 额度探针 | 从本机已登录的 Agent CLI 读取额度窗口，读不到时给出原因 | components/statusbar/TokenMonitorLimitsSection.tsx | user-guide/usage-and-quota.mdx | 一致 |
 | 超级燃烧模式 | 额度窗口快重置时让 Agent 并行用掉剩余额度，按执行器分别开关 | components/statusbar/ExtremeModeRow.tsx；components/settings/tabs/tokenmonitor/ExtremeModeSettingsSection.tsx | user-guide/usage-and-quota.mdx；user-guide/settings.mdx | 一致 |
+| 额度不足或撞限时暂停会话（“已暂停”状态与额度策略） | 按 Agent 设定剩余多少时暂停，额度重置后唤醒继续；运行撞到用量上限时暂停而不是失败 | components/resource/QuotaPolicyCard.tsx；hagicode-core/src/PCode.Application/Services/QuotaPausePolicy.cs；hagicode-core/src/PCode.Application/Services/QuotaPausePolicyWorker.cs；loop.mdx 只有一句“因额度暂停的时间不计入超时” | user-guide/usage-and-quota.mdx（未收录） | 缺失 |
 | TokenMonitor 报表 | 查看按小时的用量历史、峰值与速度 | components/tokenMonitorReport/TokenMonitorReportScreen.tsx；components/statusbar/TokenMonitorUsageIndicator.tsx | user-guide/status-bar-and-progress.mdx；user-guide/usage-and-quota.mdx | 一致 |
 | Magpie 网关设置 | 保存网关地址与密钥，自动保存，测试已存连接，刷新模型目录 | components/settings/tabs/magpie/MagpieSettingsTab.tsx；components/settings/tabs/magpie/useMagpieAutoSave.ts | user-guide/magpie-gateway.mdx；user-guide/settings.mdx | 一致 |
 | Magpie 网关连接状态 | 显示网关可达性，以及各 Agent CLI 的连接与目录状态 | components/hero/MagpieCatalogStatus.tsx；页面写每个 CLI 行显示连接、安装和目录三类状态，源码健康时只显示“CLI 已连接 Magpie”，安装与目录状态仅在异常时追加 〔本轮已修正〕 | user-guide/magpie-gateway.mdx | 一致 |

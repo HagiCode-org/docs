@@ -4,6 +4,8 @@
 
 生成日期为 2026-12-24。第一步记录的是修改前的状态，第四步会把状态更新为最终结果。状态含义与 `web-features.md` 相同。一致表示 Docs 描述了该功能，且没有与源码矛盾之处。过时表示 Docs 中某项具体说法与当前源码不符，不符之处写在源码依据列之后。缺失表示没有 Docs 页面覆盖该功能，或只有一句带过。
 
+2026-12-26 追加 10 行（手机应用 8 项、`hagi activity list`、TurboEngine Ultra），对照 web `dbe685ec5`、cli `57f6a75`、hagicode-core `a13bf4fa`，只查了中文页面。
+
 对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `33375939`，cli `8758ef8`，built-in-skills `290d6d0`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
 
 对应 Docs 页面中标注〔另一 worker〕的页面不在本轮编辑范围内。
@@ -65,6 +67,14 @@
 | 远程推送通知 | 应用在后台时收到推送 | `mobile/app.json`（`enableRemoteNotifications` 为 false） | product-overview.mdx:160 | 一致（本轮已修正） |
 | 手机可修改的设置与会话信息、导出 | 说明手机端能做什么 | `mobile/src/screens/session-detail-screen.tsx`（挂载 SessionInfoPage、SessionExportPage） | guides/scenarios/on-the-go.mdx:59 | 一致（本轮已修正） |
 | 保存的服务器页上限 10 个，会话列表 50 个 | 说明手机端上限 | `mobile/src/lib/saved-pages.ts:6`；`session-list-view.ts:4` | faq/index.mdx；faq/limits-and-caveats.mdx | 一致 |
+| 手机端 Agent Loop 浏览与决定 | 在手机上查看 Loop 并回答待决定事项 | `repos/web/mobile/src/components/loops-screen.tsx`；`repos/web/mobile/src/components/loop-decisions-screen.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
+| 手机端定时发送、清除上下文与选下一步 | 在手机上定时发消息、清空上下文、点选后续建议 | `repos/web/mobile/src/components/scheduled-send-sheet.tsx`；`repos/web/mobile/src/components/clear-context-action.tsx`；`repos/web/mobile/src/components/next-step-card.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
+| 手机端运行信息条与 Agent 工作列表 | 运行中看状态、用时、Agent、模型和子任务 | `repos/web/mobile/src/components/run-information.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
+| 手机端变更文件与只读差异 | 在手机上查看本会话改了哪些文件 | `repos/web/mobile/src/components/changed-files-page.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
+| 手机端最近输入 | 从本会话最近发过的十条消息里取回内容 | `repos/web/mobile/src/components/recent-inputs-sheet.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
+| 手机端会话搜索与项目筛选 | 在手机上按项目筛选、搜索已加载的会话 | `repos/web/mobile/src/components/session-filter-row.tsx`；`repos/web/mobile/src/screens/sessions-screen.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
+| 手机端导入 OpenSpec 变更为提案 | 把项目里未关联的变更导入为提案 | `repos/web/mobile/src/components/openspec-import-page.tsx`；user-guide/mobile.mdx 的功能对照表写手机端“不支持”导入已有的 OpenSpec 变更，应用里已有导入页 | user-guide/mobile.mdx | 过时 |
+| 手机端生成时选探索模式与规划方向 | 生成规划前按本次需要调整探索模式和方向 | `repos/web/mobile/src/components/planning-directions-row.tsx` | user-guide/mobile.mdx（未收录） | 缺失 |
 
 ## 四、hagi 命令行
 
@@ -83,6 +93,7 @@
 | Backlog 写入失败的退出码 | 计划写入被拒后的处理 | `cli/src/commands/backlog/writeSupport.ts:185-210` | scenarios/plan-a-release-with-backlog.mdx:251 | 一致（本轮已修正：去掉退出码 29） |
 | 指定 Agent 与执行方式（`hero`、`chat create --executor-type`、`hagitask create --hero-selection-mode`） | 为任务选 Agent | `cli/src/commands/hero/*.ts`；`chat/create.ts:24`；`hagitask/create.ts:138-142` | scenarios/choose-agents-and-models.mdx | 一致 |
 | Saga 命令（`amend`、`release`、`archive --force`） | Saga 的修正与收尾 | `cli/src/commands/saga.ts:113-129`；`saga/write.ts:220` | scenarios/long-goal-with-saga.mdx；scenarios/parallel-agents.mdx | 一致 |
+| 活动记录（`hagi activity list`） | 分两个列表查看你做过的事和 Agent 做过的事，只含摘要 | `cli/src/commands/activity.ts` | user-guide/hagi-cli.mdx（未收录） | 缺失 |
 
 ## 五、内置技能、套件与 HagiTask
 
@@ -115,6 +126,7 @@
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
 | TurboEngine：会话上限 3 到 32，七项门控功能 | 了解购买后能解锁什么 | `hagicode-core/src/PCode.ConcurrencyExtensionDlc/dlc.json`、`grant.json:6`；`web/web/src/store/slices/dlcAccessSlice.ts:4-14` | dlc/turbo-engine-dlc.mdx | 一致 |
+| TurboEngine Ultra：并发上限 256 | 需要更高并发时用的 DLC；目前要手动开启开关，桌面版与商店版不启用 | `hagicode-core/src/PCode.TurboEngineUltraDlc/dlc.json`；`hagicode-core/src/PCode.TurboEngineUltraDlc/grant.json`；`web/web/src/components/resource/AgentOverview.tsx` | dlc/turbo-engine-dlc.mdx（未收录） | 缺失 |
 | TurboEngine 超频冷却的起点 | 知道下一次超频何时可用 | `ConcurrencyOverclockConstants.cs:6-8`；`SessionManagerGrain.cs:744-747` | dlc/turbo-engine-dlc.mdx:63 | 一致（本轮已修正） |
 | Turbo 生效时超频不可用 | 说明两者的关系 | `hagicode-core/src/PCode.HttpApi/Services/PlatformAppServices.cs:194-199` | dlc/turbo-engine-dlc.mdx | 一致 |
 | TurboEngine 与赞助者计划的商店 ID（9NSD809W18Z6、9N0BTGWV23M1） | 在商店找到对应页面 | `hagicode-desktop/src/types/turboengine-license.ts:11`；`subscription.ts:20` | dlc/turbo-engine-dlc.mdx；dlc/sponsor-pack.mdx | 一致 |
@@ -234,3 +246,4 @@
 - 清单条目：一至十节共 131 项（含第八节的 20 个场景）。
 - 修改前状态（第一步记录）：一致 81 项，过时 34 项，缺失 11 项。
 - 最终状态（复核后）：一致 131 项，过时 0 项，缺失 0 项。
+- 2026-12-26 追加 10 项后：清单条目 141 项，一致 131 项，过时 1 项，缺失 9 项。
