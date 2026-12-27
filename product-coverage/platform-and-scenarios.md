@@ -10,7 +10,7 @@
 
 2026-12-27 手机端同步批次：补齐 9 个缺失项（含 `web-features.md` 的 1 项），并核对手机端 web `b35494c04..f8dbba19d` 中影响手机应用的提交；逐项结果见第十四节，中文与 9 种译文已同步。web 的非手机端与 hagicode-core 的其余变更仍未核对，web 整体基线仍是 `b35494c04`。cli 核对到 `39e77ee`，hagicode-desktop 核对到 `d1cb253`：两段提交（cli 文档、锁附带会话 ID、gRPC 桩；desktop 依赖升级、资源声明）没有需要写的页面，`hagi-cli.mdx` 已覆盖 `activity`、`loop`、`resource` 三组命令（`loop` 一行本批补上了 `rounds`、`convert` 和启停类命令）。
 
-对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `33375939`，cli `8758ef8`，built-in-skills `290d6d0`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
+对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `92643594`（`33375939..92643594` 的核对结果见第十五节），cli `8758ef8`，built-in-skills `290d6d0`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
 
 对应 Docs 页面中标注〔另一 worker〕的页面不在本轮编辑范围内。
 
@@ -118,7 +118,7 @@
 | 按最近 `.git` 归组扫描套件 | 多仓库的技能库 | `hagicode-core/src/PCode.Application/Services/SkillGitScopes.cs:4` | guides/skills.mdx:55 | 一致 |
 | 动态套件预算（150）与按提示自动挑选 | 按需加载技能，控制数量 | `DynamicKit/DynamicSkillKitOptions.cs:28`；`DynamicKitSelector.cs:383-386, 598-600` | guides/built-in-skills.mdx；scenarios/design-to-ui.mdx:102-104 | 一致（本轮已修正） |
 | 会话遥测中的已加载技能字段 | 查看本次运行加载了哪些技能 | `cli/src/runtime/hagiApi.ts:1599`（字段为 `loadedSkills`） | guides/skills.mdx:228 | 一致（本轮已修正） |
-| 内置技能的加载方式：Claude Code 与 Copilot 用插件目录，Codex 不加载，Grok Build 用自身配置 | 判断各 Agent 能否用技能 | `ClaudeCodeCliProvider.cs:726-728`；`CopilotAIProvider.cs:944-968`；`GrokCliProvider.cs:539`；`IBuiltInSkillLaunchResolver.cs:123-124` | scenarios/bring-your-cli-setup.mdx:24 | 一致（本轮已修正） |
+| 内置技能的加载方式：Claude Code 与 Copilot 用插件目录，Codex 用额外技能根目录，Grok Build 用自身配置 | 判断各 Agent 能否用技能 | `ClaudeCodeCliProvider.cs:726-728`；`CopilotAIProvider.cs:944-968`；`GrokCliProvider.cs:539`；`IBuiltInSkillLaunchResolver.cs:123-124`；`CodexCliProvider.cs` 的 `ResolveSkillRoots`（core `fd9cd58c`） | scenarios/bring-your-cli-setup.mdx:24 | 一致（本轮已修正） |
 | Antigravity 通过 `--add-dir .agents/skills` 加载技能 | 判断 Antigravity 能否用技能 | `hagicode-core/src/PCode.ClaudeHelper/AI/Providers/AntigravityCliProvider.cs:487` | scenarios/bring-your-cli-setup.mdx:24 | 一致（本轮已修正） |
 | Claude 会话不注入 MCP 配置 | 说明 MCP 能力边界 | `ClaudeCodeCliProvider.cs`（无 `McpServers` 赋值） | scenarios/bring-your-cli-setup.mdx:25, 85 | 一致 |
 | 只读模式的 Bash 读命令白名单（如 `cat`、`ls`、`find`） | 说明只读模式允许什么 | `hagicode-core/src/PCode.Orleans/Grains/ClaudeCodeGrain.cs:500-525` | scenarios/fix-a-bug.mdx:27；scenarios/large-refactor.mdx:145 | 一致（本轮已修正） |
@@ -299,3 +299,24 @@
 | 会话动态提醒（`sessionAlerts` 文案） | 只有 10 种语言文案，没有任何代码使用，功能未实现（路线图写明 B3 未构建） | — | 无需文档 |
 | 返回键先关输入框托盘、键盘打开时首次点击生效、重连与取消的竞态、批量全选范围等修复 | 缺陷修复，操作步骤不变 | — | 无需文档 |
 | Android 构建 CPU 限制、安装包清理工作流、设计与验收记录 | 构建和内部文档 | — | 无需文档 |
+
+## 十五、2026-12-27 hagicode-core 核对批次
+
+对照 hagicode-core `33375939..92643594`（88 个提交，按提交主题筛选，对用户可见的项核对了源码或 `docs/agent-loop.md`）。
+
+| 变更 | 说明或不需要文档的原因 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- |
+| Codex 运行加载内置技能与用户技能（`fd9cd58c`） | 原文写 Codex 不加载内置技能 | guides/scenarios/bring-your-cli-setup.mdx | 一致 |
+| 插话可带已上传的图片（`ad22247a`、`fecbd1d4`） | 原文写插话只能发纯文本 | user-guide/steer-and-answer.mdx；keyboard-shortcuts.mdx；guides/scenarios/review-ai-changes.mdx、design-to-ui.mdx | 一致 |
+| Loop 休眠与唤醒规则（`00749902`） | 页面原先没写 | user-guide/loop.mdx | 一致 |
+| Loop 之间不再占用仓库（`c2942cf9`） | 删去等待原因“有仓库正被占用” | user-guide/loop.mdx；guides/scenarios/keep-docs-accurate-with-loop.mdx | 一致 |
+| Loop 显示等待回复的会话、归档时一并归档空闲 Worker（`6d64f4da`、`6884c67d`、`bd94a3d9`） | 页面原先没写 | user-guide/loop.mdx | 一致 |
+| 子进程不继承服务端配置变量（`b325746d`） | 影响依赖这些变量的脚本和 Agent 运行 | user-guide/server-configuration.mdx | 一致 |
+| Loop 项目模板、实例路径、资源队列与回调、额度调度、超级燃烧移除、跳过 specs | 此前批次已写，本次核对无矛盾 | user-guide/loop.mdx；hagi-cli.mdx；usage-and-quota.mdx；proposals.mdx | 一致 |
+| 规划方向改从内置 Skill Kit 读取（`4ef5f558`） | 8 个方向与页面一致，操作不变 | user-guide/proposals.mdx | 无需改动 |
+| 批注改为整份提案的指导（`6def62b0`） | 页面已按全局批注描述 | user-guide/proposals.mdx | 无需改动 |
+| TurboEngine Ultra（`aee5145f`..`eb1cf22b`） | 见第六节结论 | — | 无需文档 |
+| 手动暂停会话接口 `PauseSession`（`b7dfc0cc`） | Web 与 CLI 都没有调用入口 | — | 无需文档 |
+| TokenMonitor 额度 REST 接口（`05a593de`） | Docs 没有 REST API 参考，界面与命令行行为不变 | — | 无需文档 |
+| 移除 Smart Scope 与年度 DLC 授权处理（`339eff23`、`8cd557bf`）、看板右侧面板配置（`bad34eaf`） | Docs 从未提及对应设置或购买方式 | — | 无需文档 |
+| 依赖、配置注释、gRPC 生成代码、Orleans 与配额修复、归档列表性能、CI 与资源声明 | 不改变用户操作 | — | 无需文档 |
