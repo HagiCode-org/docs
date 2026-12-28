@@ -10,7 +10,7 @@
 
 2026-12-27 手机端同步批次：补齐 9 个缺失项（含 `web-features.md` 的 1 项），并核对手机端 web `b35494c04..f8dbba19d` 中影响手机应用的提交；逐项结果见第十四节，中文与 9 种译文已同步。web 的非手机端与 hagicode-core 的其余变更仍未核对，web 整体基线仍是 `b35494c04`。cli 核对到 `39e77ee`，hagicode-desktop 核对到 `d1cb253`：两段提交（cli 文档、锁附带会话 ID、gRPC 桩；desktop 依赖升级、资源声明）没有需要写的页面，`hagi-cli.mdx` 已覆盖 `activity`、`loop`、`resource` 三组命令（`loop` 一行本批补上了 `rounds`、`convert` 和启停类命令）。
 
-对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `92643594`（`33375939..92643594` 的核对结果见第十五节），cli `8758ef8`，built-in-skills `290d6d0`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
+对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `92643594`（`33375939..92643594` 的核对结果见第十五节；之后到 `5677841f` 的核对见第十六节），cli `8758ef8`，built-in-skills `2b5101d`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
 
 对应 Docs 页面中标注〔另一 worker〕的页面不在本轮编辑范围内。
 
@@ -111,7 +111,7 @@
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
 | 核心套件（19 个成员，保留名 `default`） | 每个 Agent 都有的基础技能 | `hagicode-core/src/PCode.Application/Services/SkillKitStore.cs:9-45` | guides/built-in-skills.mdx；guides/skills.mdx | 一致 |
-| 内置技能 323 个（上游 185、HagiCode 138）、45 个非核心套件、核心套件 20 个 | 找到内置技能 | built-in-skills `2adcf90`：`content/` 下每个非点号目录算一个技能，与 `built-in-skills.lock.json` 一一对应，整个目录随服务端发布；套件见 `.kits/*/kit.json`，核心套件见 hagicode-core `SkillKitStore.cs` | guides/built-in-skills.mdx；guides/skills.mdx、user-guide/skill-kits.mdx（核心套件数） | 一致（本轮由 313/44/19 更正：新增 9 个 `planning-*` 与 `quota-dispatch`，均为 2026-12-26 加入；已发布的 v0.2.14 只含 247 个技能、44 个套件，不含这 10 个） |
+| 内置技能 338 个（上游 195、HagiCode 143）、46 个非核心套件、核心套件 20 个 | 找到内置技能 | built-in-skills `2b5101d`：`content/` 下每个非点号目录算一个技能，与 `built-in-skills.lock.json` 一一对应（`source.type` 为 `github` 的算上游），整个目录随服务端发布；套件见 `.kits/*/kit.json`，核心套件见 hagicode-core `SkillKitStore.cs` | guides/built-in-skills.mdx；guides/skills.mdx、user-guide/skill-kits.mdx（核心套件数） | 一致（第十六节：新增 live2d 套件、7 个 hyperframes 视频技能和 5 个 `planning-*`） |
 | 套件表的说明（"全部 44 个"） | 读懂套件表的范围 | 同上 | guides/built-in-skills.mdx:127 | 一致（本轮已修正） |
 | 自定义技能库扫描：深度 6、2000 个文件夹、200 个技能 | 管理自己的技能库 | `RecursiveSkillFolderScanner.cs:16-25` | guides/skills.mdx | 一致 |
 | 扫描排除目录 | 说明哪些目录会被跳过 | `RecursiveSkillFolderScanner.cs:31-44` | guides/skills.mdx:38 | 一致（本轮已修正） |
@@ -323,3 +323,14 @@
 | TokenMonitor 额度 REST 接口（`05a593de`） | Docs 没有 REST API 参考，界面与命令行行为不变 | — | 无需文档 |
 | 移除 Smart Scope 与年度 DLC 授权处理（`339eff23`、`8cd557bf`）、看板右侧面板配置（`bad34eaf`） | Docs 从未提及对应设置或购买方式 | — | 无需文档 |
 | 依赖、配置注释、gRPC 生成代码、Orleans 与配额修复、归档列表性能、CI 与资源声明 | 不改变用户操作 | — | 无需文档 |
+
+## 十六、2026-12-28 核对批次
+
+范围：hagicode-core `92643594..5677841f`（只有测试和 AGENTS.md，测试随内置规划方向增到 13 个而更新）、cli 无新提交（`39e77ee`）、hagicode-desktop `d1cb253..6d911fa`（只改 README 和 AGENTS.md）、built-in-skills `2adcf90..2b5101d`。web `f8dbba19d..15b8eb398` 的结果记在 `web-features.md`。
+
+| 变更 | 影响 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- |
+| 新增 5 个规划方向，其中“验收与授权”“待拍板事项”默认开启（built-in-skills `7e81b23`；hagicode-core `5677841f`）。已保存过默认值的 Agent CLI 只启用保存的那些方向（`ProposalPlanningDirectionDefaultsStore.cs`） | 生成提案时多 5 个选项，设置矩阵多 5 列 | user-guide/proposals.mdx；user-guide/settings.mdx；guides/built-in-skills.mdx | 一致 |
+| 新增 live2d 套件（3 个技能），视频与动效套件增加 7 个 hyperframes 技能（built-in-skills `a8901c2`、`74de38c`、`c424230`） | 可装备和自动挑选的技能增加 | guides/built-in-skills.mdx | 一致 |
+| 流程图方向去掉需求到任务的追溯图示例（`2b5101d`） | Docs 没有提到这个示例 | — | 无需文档 |
+| 桌面端 README 与 AGENTS.md 订正（`6d911fa`） | 只面向仓库贡献者 | — | 无需文档 |
