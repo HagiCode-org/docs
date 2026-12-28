@@ -253,7 +253,7 @@
 
 已核实、从未核实转为一致：多项目总览中的“经典”布局即 `layout.classic` 的显示名；矩阵的归档行规则与项目行默认按钮有源码依据（`matrixModel.ts:191-202`，`config.yml:776`）。
 
-- `user-guide/skill-kits.mdx` 写自我进化技能“始终加载到每个 Agent 上”（`guides/skills.mdx` 写“总是加载”）。预设里只有 Claude Code、Codex、GitHub Copilot、OpenCode、Pi、omp、Antigravity、Grok 声明了 `self_evolution_skills`，其余 Agent CLI 没有声明。是否加上这个限定，待决定。
+- `user-guide/skill-kits.mdx` 写自我进化技能“始终加载到每个 Agent 上”（`guides/skills.mdx` 写“总是加载”）。预设里只有 Claude Code、Codex、GitHub Copilot、OpenCode、Pi、omp、Antigravity、Grok 声明了 `self_evolution_skills`，其余 Agent CLI 没有声明。已在 `skill-kits`、`concepts`、`guides/skills` 的中文页与 9 种译文加上这个限定。
 
 ## 十二、统计
 
