@@ -139,7 +139,7 @@ Tests: `src/lib/posthog-events.test.ts` (wrapper rules and the exact allowlisted
 
 ## Deployment
 
-`.github/workflows/docs-deploy-gh-pages.yml` runs `build:ci` on pushes to `main` (or manually) and publishes to gh-pages, then warms the deployed domains with `scripts/warm-deployment-domains.mjs`. `.github/workflows/indexnow.yml` runs `pnpm run indexnow:submit` daily and on demand. The Azure Static Web Apps workflow is paused (manual dispatch only), and `esa.jsonc` holds the ESA build settings. Do not change deployment config as part of content work.
+`.github/workflows/docs-deploy-gh-pages.yml` runs `build:ci` on pushes to `main` (or manually) and publishes to gh-pages, then warms the deployed domains with `scripts/warm-deployment-domains.mjs`. `.github/workflows/indexnow.yml` runs `pnpm run indexnow:submit` daily and on demand. The Azure Static Web Apps workflow is paused (manual dispatch only), and `esa.jsonc` holds the ESA build settings. `Dockerfile` builds the site into a static nginx image; its build arguments `NPM_REGISTRY` (public registry by default), `BUILD_SCRIPT` (default `build`) and `BUILD_ATTEMPTS` (default 3) can be overridden. Do not change deployment config as part of content work.
 
 ## Key Paths
 
