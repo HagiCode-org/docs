@@ -119,6 +119,7 @@
 | 动态套件预算（150）与按提示自动挑选 | 按需加载技能，控制数量 | `DynamicKit/DynamicSkillKitOptions.cs:28`；`DynamicKitSelector.cs:383-386, 598-600` | guides/built-in-skills.mdx；scenarios/design-to-ui.mdx:102-104 | 一致（本轮已修正） |
 | 会话遥测中的已加载技能字段 | 查看本次运行加载了哪些技能 | `cli/src/runtime/hagiApi.ts:1599`（字段为 `loadedSkills`） | guides/skills.mdx:228 | 一致（本轮已修正） |
 | 内置技能的加载方式：Claude Code 与 Copilot 用插件目录，Codex 用额外技能根目录，Grok Build 用自身配置 | 判断各 Agent 能否用技能 | `ClaudeCodeCliProvider.cs:726-728`；`CopilotAIProvider.cs:944-968`；`GrokCliProvider.cs:539`；`IBuiltInSkillLaunchResolver.cs:123-124`；`CodexCliProvider.cs` 的 `ResolveSkillRoots`（core `fd9cd58c`） | scenarios/bring-your-cli-setup.mdx:24 | 一致（本轮已修正） |
+| Codex 加载自我进化技能（全局与项目级），与内置技能、用户技能一起作为额外技能根目录 | 判断 Codex 能否用上回顾会话写出的技能 | hagicode-core `92643594`（改动为 `fd9cd58c`）：`src/PCode.Web/Resources/SystemPresets/agent-cli-presets.yaml`（`CodexCli` 声明 `self_evolution_skills`）；`src/PCode.Application/Services/BuiltInSkillLaunchResolver.cs`（`ResolveUserPart`）；`src/PCode.ClaudeHelper/AI/Providers/CodexCliProvider.cs`（`ResolveSkillRoots`） | user-guide/skill-kits.mdx#自我进化self-evolution；guides/skills.mdx；guides/scenarios/bring-your-cli-setup.mdx；guides/built-in-skills.mdx（正文没有针对 Codex 的说法） | 一致（中文页与 9 种译文无需改动） |
 | Antigravity 通过 `--add-dir .agents/skills` 加载技能 | 判断 Antigravity 能否用技能 | `hagicode-core/src/PCode.ClaudeHelper/AI/Providers/AntigravityCliProvider.cs:487` | scenarios/bring-your-cli-setup.mdx:24 | 一致（本轮已修正） |
 | Claude 会话不注入 MCP 配置 | 说明 MCP 能力边界 | `ClaudeCodeCliProvider.cs`（无 `McpServers` 赋值） | scenarios/bring-your-cli-setup.mdx:25, 85 | 一致 |
 | 只读模式的 Bash 读命令白名单（如 `cat`、`ls`、`find`） | 说明只读模式允许什么 | `hagicode-core/src/PCode.Orleans/Grains/ClaudeCodeGrain.cs:500-525` | scenarios/fix-a-bug.mdx:27；scenarios/large-refactor.mdx:145 | 一致（本轮已修正） |
@@ -251,6 +252,8 @@
 - `faq/troubleshooting.mdx`：三句英文报错，已改为 `hagi skills check` 的检查规则文案。
 
 已核实、从未核实转为一致：多项目总览中的“经典”布局即 `layout.classic` 的显示名；矩阵的归档行规则与项目行默认按钮有源码依据（`matrixModel.ts:191-202`，`config.yml:776`）。
+
+- `user-guide/skill-kits.mdx` 写自我进化技能“始终加载到每个 Agent 上”（`guides/skills.mdx` 写“总是加载”）。预设里只有 Claude Code、Codex、GitHub Copilot、OpenCode、Pi、omp、Antigravity、Grok 声明了 `self_evolution_skills`，其余 Agent CLI 没有声明。是否加上这个限定，待决定。
 
 ## 十二、统计
 
