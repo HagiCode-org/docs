@@ -18,6 +18,8 @@
 
 2026-12-29 截图批次：按 web `fd2a01df4` 的 web demo 重拍了顶栏视图切换器移位、Agent 调度改版、状态栏、内置头像、项目矩阵和规划方向相关的截图，`desktop/02` 按 hagicode-desktop `b0d6080` 的 desktop demo 重拍，中文与 9 种译文的图片说明已同步。上面各批次提到的待重拍项已处理。仍未重拍：`desktop/01`、`03`、`05`、`06`、`07` 等旧图可能还带着桌面端已移除的侧栏相关站点区块（`e68158d`），待下一批处理。
 
+2026-12-29 第三批：web `fd2a01df4..c50081715`、hagicode-core `0bb08499..777776e0`，cli、hagicode-desktop 无新提交，全表基线改为 web `c50081715`、hagicode-core `777776e0`。会话事件演示导览（`c50081715`）的 TryDemo 按钮加到 `session-events.mdx`，中文与 9 种译文同步；同一提交只在应用里加了导览定位属性。无需文档：豆包系列头像与立绘（`777776e0`，新增一套内置画面，没有操作变化，Docs 不逐一列举内置头像系列）。
+
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
 | 布局切换器 | 在看板、矩阵、指挥、待办、节律和 Agent 调度之间切换 | components/layout/LayoutSwitcher.tsx；pages/MainLayout.tsx | user-guide/views.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
