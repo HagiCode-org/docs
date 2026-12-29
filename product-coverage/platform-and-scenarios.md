@@ -10,7 +10,7 @@
 
 2026-12-27 手机端同步批次：补齐 9 个缺失项（含 `web-features.md` 的 1 项），并核对手机端 web `b35494c04..f8dbba19d` 中影响手机应用的提交；逐项结果见第十四节，中文与 9 种译文已同步。web 的非手机端与 hagicode-core 的其余变更仍未核对，web 整体基线仍是 `b35494c04`。cli 核对到 `39e77ee`，hagicode-desktop 核对到 `d1cb253`：两段提交（cli 文档、锁附带会话 ID、gRPC 桩；desktop 依赖升级、资源声明）没有需要写的页面，`hagi-cli.mdx` 已覆盖 `activity`、`loop`、`resource` 三组命令（`loop` 一行本批补上了 `rounds`、`convert` 和启停类命令）。
 
-2026-12-29 起的源码基线：hagicode-desktop `b0d6080`，web `ac2091eac`，hagicode-core `0bb08499`，cli `55fe383`（见第十七节）。此前批次对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `92643594`（`33375939..92643594` 的核对结果见第十五节；之后到 `5677841f` 的核对见第十六节），cli `8758ef8`，built-in-skills `2b5101d`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
+2026-12-29 起的源码基线：hagicode-desktop `b0d6080`，web `fd2a01df4`，hagicode-core `0bb08499`，cli `55fe383`（见第十七节）。此前批次对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `92643594`（`33375939..92643594` 的核对结果见第十五节；之后到 `5677841f` 的核对见第十六节），cli `8758ef8`，built-in-skills `2b5101d`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
 
 对应 Docs 页面中标注〔另一 worker〕的页面不在本轮编辑范围内。
 
@@ -356,4 +356,4 @@
 | Desktop 演示站启动图（`12cc814`）与开发文档修正（`6d911fa`） | 只影响在线演示与开发者 | — | 无需文档 |
 | gRPC 桩代码、proto、测试与仓库内开发文档 | 内部改动 | — | 无需文档 |
 
-第二批：web `6091f6422..ac2091eac`（Agent 调度演示导览，按钮已加到 usage-and-quota 页）和 hagicode-core `e3606168..0bb08499`（kimi 系列立绘，无需文档），记录见 `web-features.md` 头部。
+第二批：web `6091f6422..ac2091eac`（Agent 调度和副官演示导览，按钮已加到 usage-and-quota 页和 adjutant 页；后者为 `fd2a01df4`）和 hagicode-core `e3606168..0bb08499`（kimi 系列立绘，无需文档），记录见 `web-features.md` 头部。

@@ -14,7 +14,7 @@
 
 2026-12-29 同步批次：逐提交核对 web `f8dbba19d..6091f6422`、hagicode-core `92643594..e3606168`、cli `39e77ee..55fe383`、hagicode-desktop `d1cb253..b0d6080`，全表基线改为 web `6091f6422`、hagicode-core `e3606168`、cli `55fe383`、hagicode-desktop `b0d6080`。新增页面 `adjutant.mdx` 与 `session-events.mdx`，中文与 9 种译文同步，本批新增行见表末。无需文档：“全部”星系的金色效果与主题扫描脚本（`adb8c17bc`、`22176a22b`，只改外观或内部），`@hagicode/ui` 升级与生成代码，新建会话对话框的性能改动（`e8d45a7f7`），web-demo 启动图与演示数据（`700f199b1`、`fe3b6d211`），内置头像换图与画廊标题修正（`1c1955ce6`、`c00dbf06f`，只改画面与术语），Loop 轮次折叠消息改为显示结尾（`108781892`，页面未描述预览内容），旧服务端规划方向兼容移除（`15b8eb398`，界面操作不变）。截图本批没有重拍：Agent 调度页、状态栏、内置头像和项目矩阵的旧图可能与现界面不一致。此行以上各批次中“基线”的旧提交号只是当时的记录。
 
-2026-12-29 第二批：web `6091f6422..ac2091eac`、hagicode-core `e3606168..0bb08499`，cli、hagicode-desktop 无新提交，全表基线改为 web `ac2091eac`、hagicode-core `0bb08499`。Agent 调度演示导览（`ac2091eac`）的 TryDemo 按钮加到 `usage-and-quota.mdx` 的额度调度一节，中文与 9 种译文同步；同一提交只在应用里加了导览定位属性。无需文档：kimi 系列立绘（`0bb08499`，只改画面）。
+2026-12-29 第二批：web `6091f6422..ac2091eac`、hagicode-core `e3606168..0bb08499`，cli、hagicode-desktop 无新提交，全表基线改为 web `fd2a01df4`、hagicode-core `0bb08499`。Agent 调度演示导览（`ac2091eac`）和其后的副官导览（`fd2a01df4`，按钮加到 `adjutant.mdx`，基线记到 `fd2a01df4`）的 TryDemo 按钮加到 `usage-and-quota.mdx` 的额度调度一节，中文与 9 种译文同步；同一提交只在应用里加了导览定位属性。无需文档：kimi 系列立绘（`0bb08499`，只改画面）。
 
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
