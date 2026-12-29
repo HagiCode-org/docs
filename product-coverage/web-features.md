@@ -16,9 +16,11 @@
 
 2026-12-29 第二批：web `6091f6422..ac2091eac`、hagicode-core `e3606168..0bb08499`，cli、hagicode-desktop 无新提交，全表基线改为 web `fd2a01df4`、hagicode-core `0bb08499`。Agent 调度演示导览（`ac2091eac`）和其后的副官导览（`fd2a01df4`，按钮加到 `adjutant.mdx`，基线记到 `fd2a01df4`）的 TryDemo 按钮加到 `usage-and-quota.mdx` 的额度调度一节，中文与 9 种译文同步；同一提交只在应用里加了导览定位属性。无需文档：kimi 系列立绘（`0bb08499`，只改画面）。
 
-2026-12-29 截图批次：按 web `fd2a01df4` 的 web demo 重拍了顶栏视图切换器移位、Agent 调度改版、状态栏、内置头像、项目矩阵和规划方向相关的截图，`desktop/02` 按 hagicode-desktop `b0d6080` 的 desktop demo 重拍，中文与 9 种译文的图片说明已同步。上面各批次提到的待重拍项已处理。仍未重拍：`desktop/01`、`03`、`05`、`06`、`07` 等旧图可能还带着桌面端已移除的侧栏相关站点区块（`e68158d`），待下一批处理。
+2026-12-29 截图批次：按 web `fd2a01df4` 的 web demo 重拍了顶栏视图切换器移位、Agent 调度改版、状态栏、内置头像、项目矩阵和规划方向相关的截图，`desktop/02` 按 hagicode-desktop `b0d6080` 的 desktop demo 重拍，中文与 9 种译文的图片说明已同步。上面各批次提到的待重拍项已处理。当时遗留的桌面端旧图在下面的“桌面端与头像截图批次”处理。
 
 2026-12-29 第三批：web `fd2a01df4..c50081715`、hagicode-core `0bb08499..777776e0`，cli、hagicode-desktop 无新提交，全表基线改为 web `c50081715`、hagicode-core `777776e0`。会话事件演示导览（`c50081715`）的 TryDemo 按钮加到 `session-events.mdx`，中文与 9 种译文同步；同一提交只在应用里加了导览定位属性。无需文档：豆包系列头像与立绘（`777776e0`，新增一套内置画面，没有操作变化，Docs 不逐一列举内置头像系列）。
+
+2026-12-29 桌面端与头像截图批次：桌面端按 hagicode-desktop `b0d6080` 的 desktop demo 重拍 `desktop/01`、`03`、`04`、`05`、`06`、`07`，原图都带有已移除的侧栏相关站点区块（`e68158d`），其中 `07` 的区块在引导遮罩后面。web 端按 `c50081715` 的 web demo 重拍 `agents/02`、`11` 和 `skill-kits/03`：内置头像已换图（`1c1955ce6`），`02` 的新建抽屉布局也已改版。中文与 9 种译文的图片说明同步改了两类内容，`02` 改为描述现在的装备槽布局，`11` 和 `03` 换成图中 demo Agent 的名字（Ember、Harbor）。保留 `agents/16`：它要展示模型列表的分组和跳转按钮，web demo 的模型数据没有分组字段（`preferenceGroup`），拍不出来，图里仍是旧头像。仍未重拍：`agents/16`，以及等 web demo 数据修好后再拍的 `backlog/01`（图中的 No longer exists 标签来自 demo 数据）。名单以外的图片本批没有检查。
 
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
