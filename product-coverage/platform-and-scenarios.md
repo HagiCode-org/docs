@@ -10,7 +10,7 @@
 
 2026-12-27 手机端同步批次：补齐 9 个缺失项（含 `web-features.md` 的 1 项），并核对手机端 web `b35494c04..f8dbba19d` 中影响手机应用的提交；逐项结果见第十四节，中文与 9 种译文已同步。web 的非手机端与 hagicode-core 的其余变更仍未核对，web 整体基线仍是 `b35494c04`。cli 核对到 `39e77ee`，hagicode-desktop 核对到 `d1cb253`：两段提交（cli 文档、锁附带会话 ID、gRPC 桩；desktop 依赖升级、资源声明）没有需要写的页面，`hagi-cli.mdx` 已覆盖 `activity`、`loop`、`resource` 三组命令（`loop` 一行本批补上了 `rounds`、`convert` 和启停类命令）。
 
-2026-12-29 起的源码基线：hagicode-desktop `b0d6080`，web `fd2a01df4`，hagicode-core `0bb08499`，cli `55fe383`（见第十七节）。此前批次对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `92643594`（`33375939..92643594` 的核对结果见第十五节；之后到 `5677841f` 的核对见第十六节），cli `8758ef8`，built-in-skills `2b5101d`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
+2026-12-29 起的源码基线：hagicode-desktop `b0d6080`，web `b1d8d67a9`，hagicode-core `aa522dcd`，cli `87213f2`（见第十七节）。此前批次对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `92643594`（`33375939..92643594` 的核对结果见第十五节；之后到 `5677841f` 的核对见第十六节），cli `8758ef8`，built-in-skills `2b5101d`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
 
 对应 Docs 页面中标注〔另一 worker〕的页面不在本轮编辑范围内。
 
@@ -343,6 +343,7 @@
 | --- | --- | --- | --- |
 | `hagi agent event` 命令族 | 订阅、取消、发信号、查看投递 | user-guide/session-events.mdx；user-guide/hagi-cli.mdx | 一致 |
 | `hagi quota` 命令族 | 额度总览、发指令、结束指令、会话策略 | user-guide/hagi-cli.mdx；user-guide/usage-and-quota.mdx | 一致 |
+| `hagi quota command preview`、`command template`、`policy set-agent`、`records`、`waits`（cli `b0048a9`） | 预览和保存指令、改 Agent 类型默认策略、查看记录与等待 | user-guide/hagi-cli.mdx | 一致 |
 | `hagi system announce-restart` | 重启前通知订阅者 | user-guide/hagi-cli.mdx | 一致 |
 | `hagi commit` 上报提交 | 供 `commit.completed` 事件使用 | user-guide/hagi-cli.mdx；user-guide/session-events.mdx | 一致 |
 | `hagi loop create/convert --no-show-in-session-list` | 默认值改为显示在会话列表 | user-guide/loop.mdx | 一致 |

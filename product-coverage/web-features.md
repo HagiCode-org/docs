@@ -22,6 +22,8 @@
 
 2026-12-29 桌面端与头像截图批次：桌面端按 hagicode-desktop `b0d6080` 的 desktop demo 重拍 `desktop/01`、`03`、`04`、`05`、`06`、`07`，原图都带有已移除的侧栏相关站点区块（`e68158d`），其中 `07` 的区块在引导遮罩后面。web 端按 `c50081715` 的 web demo 重拍 `agents/02`、`11` 和 `skill-kits/03`：内置头像已换图（`1c1955ce6`），`02` 的新建抽屉布局也已改版。中文与 9 种译文的图片说明同步改了两类内容，`02` 改为描述现在的装备槽布局，`11` 和 `03` 换成图中 demo Agent 的名字（Ember、Harbor）。`agents/16` 当时保留，处理见下一段。仍未重拍：等 web demo 数据修好后再拍的 `backlog/01`（图中的 No longer exists 标签来自 demo 数据）。名单以外的图片本批没有检查。
 
+2026-12-29 第四批：web `c50081715..b1d8d67a9`、hagicode-core `777776e0..aa522dcd`、cli `55fe383..87213f2`，hagicode-desktop 无新提交，全表基线改为 web `b1d8d67a9`、hagicode-core `aa522dcd`、cli `87213f2`。新增的 `hagi quota` 子命令（`b0048a9`）写入 `hagi-cli.mdx`，中文与 9 种译文同步，记录见 `platform-and-scenarios.md` 第十七节。无需文档：状态栏演示导览加一步指向 Agent 负载面板（`b1d8d67a9`，`status-bar-and-progress.mdx` 已有 TryDemo 按钮和面板说明），千问系列头像与立绘（`aa522dcd`，只增加内置画面），gRPC 桩代码（`87213f2`）。
+
 2026-12-29 `agents/16` 补拍：web demo 没有给 GitHub Copilot 下发模型分支，模型列表因此没有分组。在 web `b1d8d67a9` 的导出副本里给 demo 加上这一分支，数据取自 hagicode-core 内置目录 `secondary-professions.index.json`（含 `preferenceGroup`），据此重拍，中文与 9 种译文的图片说明改为图中的 Agent 名和分组数量。这处 demo 数据改动还没有提交到 `repos/web`，公开的 web demo 目前看不到分组。
 
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
