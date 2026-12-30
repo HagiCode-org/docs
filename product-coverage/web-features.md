@@ -30,7 +30,7 @@
 
 2026-12-29 第六批：web `f55d748e6..f7ebc0163`、hagicode-core `6cd90a7f..66d2c497`、cli `ddd14a6..9904308`，全表基线改为这三个提交。归档 Loop 与主控会话的联动、浏览器监控和遥测配置记在 `platform-and-scenarios.md` 第十九节。
 
-2026-12-29 第七批：web `f7ebc0163..542cf903f`、hagicode-core `66d2c497..18815520`，cli 无新提交，全表基线改为 web `542cf903f`、hagicode-core `18815520`。无需文档，逐项记在 `platform-and-scenarios.md` 第二十节。
+2026-12-29 第七批：web `f7ebc0163..542cf903f`、hagicode-core `66d2c497..18815520`，cli 无新提交，全表基线改为 web `542cf903f`、hagicode-core `18815520`。无需文档，逐项记在 `platform-and-scenarios.md` 第二十节。第五批遗留的截图项已复查：`adjutant.mdx` 没有截图；Agent 调度页的 `status/15-agent-scheduling.avif` 不用重拍，web demo 的资源数据没有显示名称、说明和标签，资源卡片的画面不变。
 
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
