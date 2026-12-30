@@ -1,3 +1,4 @@
+import { DISCORD_INVITE_URL, QQ_GROUPS } from '@hagicode/hagilight-core/qq-group';
 /**
  * 公共链接管理库
  *
@@ -240,15 +241,15 @@ export const SITE_LINKS = {
 
   /** 技术支持群 QQ */
   qqGroup: {
-    dev: 'https://qm.qq.com/q/Fwb0o094kw',
-    prod: 'https://qm.qq.com/q/Fwb0o094kw',
+    dev: QQ_GROUPS.main.joinUrl,
+    prod: QQ_GROUPS.main.joinUrl,
     external: true,
   } as LinkConfig,
 
   /** Discord 社区 */
   discord: {
-    dev: 'https://discord.gg/b5kDHUcUZY',
-    prod: 'https://discord.gg/b5kDHUcUZY',
+    dev: DISCORD_INVITE_URL,
+    prod: DISCORD_INVITE_URL,
     external: true,
   } as LinkConfig,
 
