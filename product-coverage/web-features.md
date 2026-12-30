@@ -34,6 +34,8 @@
 
 2026-12-29 第八批：web `542cf903f..1e4169911`、hagicode-core `18815520..bbabbef0`，cli 无新提交，全表基线改为 web `1e4169911`、hagicode-core `bbabbef0`。逐项记在 `platform-and-scenarios.md` 第二十一节。
 
+2026-12-29 复核：web `1e4169911`、hagicode-core `bbabbef0`、cli `9904308`、hagicode-desktop `72f64506` 之后没有新提交。“编辑 Agent”一节写明灵魂文本框在“更多”面板里（`HeroManagementEditorContent.tsx`），中文与 9 种译文一致。
+
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
 | 布局切换器 | 在看板、矩阵、指挥、待办、节律和 Agent 调度之间切换 | components/layout/LayoutSwitcher.tsx；pages/MainLayout.tsx | user-guide/views.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
