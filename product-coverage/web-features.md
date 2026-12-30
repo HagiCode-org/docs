@@ -26,7 +26,9 @@
 
 2026-12-29 `agents/16` 补拍：web demo 没有给 GitHub Copilot 下发模型分支，模型列表因此没有分组。在 web `b1d8d67a9` 的导出副本里给 demo 加上这一分支，数据取自 hagicode-core 内置目录 `secondary-professions.index.json`（含 `preferenceGroup`），据此重拍，中文与 9 种译文的图片说明改为图中的 Agent 名和分组数量。这处 demo 数据改动还没有提交到 `repos/web`，公开的 web demo 目前看不到分组。
 
-2026-12-29 第三批：web `b1d8d67a9..f55d748e6`、hagicode-core `aa522dcd..6cd90a7f`、cli `87213f2..ddd14a6`、hagicode-desktop `b0d6080..72f64506`，全表基线改为这四个提交。新增行见表末。副官职责列表和资源卡片的截图本批没有重拍，可能与现界面不一致。
+2026-12-29 第五批：web `b1d8d67a9..f55d748e6`、hagicode-core `aa522dcd..6cd90a7f`、cli `87213f2..ddd14a6`、hagicode-desktop `b0d6080..72f64506`，全表基线改为这四个提交。新增行见表末。副官职责列表和资源卡片的截图本批没有重拍，可能与现界面不一致。
+
+2026-12-29 第六批：web `f55d748e6..f7ebc0163`、hagicode-core `6cd90a7f..66d2c497`、cli `ddd14a6..9904308`，全表基线改为这三个提交。归档 Loop 与主控会话的联动、浏览器监控和遥测配置记在 `platform-and-scenarios.md` 第十九节。
 
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |

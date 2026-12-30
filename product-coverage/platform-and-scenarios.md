@@ -10,7 +10,7 @@
 
 2026-12-27 手机端同步批次：补齐 9 个缺失项（含 `web-features.md` 的 1 项），并核对手机端 web `b35494c04..f8dbba19d` 中影响手机应用的提交；逐项结果见第十四节，中文与 9 种译文已同步。web 的非手机端与 hagicode-core 的其余变更仍未核对，web 整体基线仍是 `b35494c04`。cli 核对到 `39e77ee`，hagicode-desktop 核对到 `d1cb253`：两段提交（cli 文档、锁附带会话 ID、gRPC 桩；desktop 依赖升级、资源声明）没有需要写的页面，`hagi-cli.mdx` 已覆盖 `activity`、`loop`、`resource` 三组命令（`loop` 一行本批补上了 `rounds`、`convert` 和启停类命令）。
 
-2026-12-29 起的源码基线：hagicode-desktop `72f64506`，web `f55d748e6`，hagicode-core `6cd90a7f`，cli `ddd14a6`（见第十八节）。此前批次对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `92643594`（`33375939..92643594` 的核对结果见第十五节；之后到 `5677841f` 的核对见第十六节），cli `8758ef8`，built-in-skills `2b5101d`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
+2026-12-29 起的源码基线：hagicode-desktop `72f64506`，web `f7ebc0163`，hagicode-core `66d2c497`，cli `9904308`（见第十九节）。此前批次对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `92643594`（`33375939..92643594` 的核对结果见第十五节；之后到 `5677841f` 的核对见第十六节），cli `8758ef8`，built-in-skills `2b5101d`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
 
 对应 Docs 页面中标注〔另一 worker〕的页面不在本轮编辑范围内。
 
@@ -370,3 +370,14 @@
 | minimax、glm、hunyuan、deepseek 等系列立绘 | 只改画面 | — | 无需文档 |
 | 仓库内 `.hagicode/resources.yaml` 标签、AGENTS.md、README | 开发配置与内部文档 | — | 无需文档 |
 
+
+## 十九、2026-12-29 第三次同步批次
+
+区间：web `f55d748e6..f7ebc0163`，hagicode-core `6cd90a7f..66d2c497`，cli `ddd14a6..9904308`，hagicode-desktop 无新提交（`72f64506`）。以下中文与 9 种译文已同步。web、hagicode-core 工作区里未提交的遥测改动没有核对。
+
+| 变更 | 说明或不需要文档的原因 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- |
+| 归档 Loop 时一并归档主控会话；归档主控会话时一并归档 Loop（core `81ddf7f7`、`66d2c497`，web `f7ebc0163`） | 原页面写主控会话归档后 Loop 只是暂停 | user-guide/loop.mdx；user-guide/sessions.mdx | 一致 |
+| `hagi agent resource release` 在持有者本机等持有进程退出（cli `9904308`） | 返回时后台的 acquire 已经结束 | user-guide/hagi-cli.mdx | 一致 |
+| `HAGI_OTLP_ENDPOINT`、`HAGI_OTLP_HEADERS` 命令遥测（cli `70eb19e`） | 默认关闭，自部署者可接 OpenObserve | user-guide/hagi-cli.mdx | 一致 |
+| 服务端日志导出与浏览器监控配置 `Telemetry:EnableLogs`、`Telemetry:Rum`（core `7f7b889d`，web `f6192a987`） | 默认关闭 | user-guide/server-configuration.mdx | 一致 |
