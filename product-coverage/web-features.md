@@ -26,6 +26,8 @@
 
 2026-12-29 `agents/16` 补拍：web demo 没有给 GitHub Copilot 下发模型分支，模型列表因此没有分组。在 web `b1d8d67a9` 的导出副本里给 demo 加上这一分支，数据取自 hagicode-core 内置目录 `secondary-professions.index.json`（含 `preferenceGroup`），据此重拍，中文与 9 种译文的图片说明改为图中的 Agent 名和分组数量。这处 demo 数据改动还没有提交到 `repos/web`，公开的 web demo 目前看不到分组。
 
+2026-12-29 第三批：web `b1d8d67a9..f55d748e6`、hagicode-core `aa522dcd..6cd90a7f`、cli `87213f2..ddd14a6`、hagicode-desktop `b0d6080..72f64506`，全表基线改为这四个提交。新增行见表末。副官职责列表和资源卡片的截图本批没有重拍，可能与现界面不一致。
+
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
 | 布局切换器 | 在看板、矩阵、指挥、待办、节律和 Agent 调度之间切换 | components/layout/LayoutSwitcher.tsx；pages/MainLayout.tsx | user-guide/views.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
@@ -198,3 +200,7 @@
 | 矩阵项目窄栏 | 项目多时矩阵仍能放下会话 | components/kanban/matrix/useMatrixDensity.ts | user-guide/views.mdx | 一致 |
 | 内置命令图标着色 | 按颜色区分内置命令 | themes/builtInIconTints.ts | user-guide/skills-and-hagitask.mdx | 一致 |
 | Loop 默认显示在会话列表 | 主控会话默认可在列表里找到 | components/loop/LoopCreateDialog.tsx | user-guide/loop.mdx | 一致 |
+| 副官新增的 6 项职责（启动 Loop、暂停 Loop、会话看护、计划任务、推进提案、推进待办） | 让副官代为处理 Loop、会话、触发器、提案和待办 | locales/zh-CN/common/adjutant.yml；web `577c19210`；core `bfd10d8a` | user-guide/adjutant.mdx | 一致 |
+| 资源的显示名称、说明、标签与按标签筛选 | 在 Agent 调度页找到资源 | components/resource/board/ResourceColumn.tsx；web `577c19210` | user-guide/status-bar-and-progress.mdx | 一致 |
+| Loop 单轮超时增加 480、720、1440 分钟常用值 | 少手动输入 | components/loop/LoopSettingsForm.tsx；web `577c19210` | user-guide/loop.mdx 已写范围 1 到 1440，不逐个列常用值 | 无需文档 |
+| 模块改名与文档链接修正（`2f84f928d`、`f55d748e6`） | 构建修复和仓库内文档 | — | — | 无需文档 |
