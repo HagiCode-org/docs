@@ -32,6 +32,8 @@
 
 2026-12-29 第七批：web `f7ebc0163..542cf903f`、hagicode-core `66d2c497..18815520`，cli 无新提交，全表基线改为 web `542cf903f`、hagicode-core `18815520`。无需文档，逐项记在 `platform-and-scenarios.md` 第二十节。第五批遗留的截图项已复查：`adjutant.mdx` 没有截图；Agent 调度页的 `status/15-agent-scheduling.avif` 不用重拍，web demo 的资源数据没有显示名称、说明和标签，资源卡片的画面不变。
 
+2026-12-29 第八批：web `542cf903f..1e4169911`、hagicode-core `18815520..bbabbef0`，cli 无新提交，全表基线改为 web `1e4169911`、hagicode-core `bbabbef0`。逐项记在 `platform-and-scenarios.md` 第二十一节。
+
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
 | --- | --- | --- | --- | --- |
 | 布局切换器 | 在看板、矩阵、指挥、待办、节律和 Agent 调度之间切换 | components/layout/LayoutSwitcher.tsx；pages/MainLayout.tsx | user-guide/views.mdx；user-guide/keyboard-shortcuts.mdx | 一致 |
