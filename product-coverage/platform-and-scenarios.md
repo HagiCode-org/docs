@@ -10,7 +10,7 @@
 
 2026-12-27 手机端同步批次：补齐 9 个缺失项（含 `web-features.md` 的 1 项），并核对手机端 web `b35494c04..f8dbba19d` 中影响手机应用的提交；逐项结果见第十四节，中文与 9 种译文已同步。web 的非手机端与 hagicode-core 的其余变更仍未核对，web 整体基线仍是 `b35494c04`。cli 核对到 `39e77ee`，hagicode-desktop 核对到 `d1cb253`：两段提交（cli 文档、锁附带会话 ID、gRPC 桩；desktop 依赖升级、资源声明）没有需要写的页面，`hagi-cli.mdx` 已覆盖 `activity`、`loop`、`resource` 三组命令（`loop` 一行本批补上了 `rounds`、`convert` 和启停类命令）。
 
-2026-12-29 起的源码基线：hagicode-desktop `72f64506`，web `1e4169911`，hagicode-core `bbabbef0`，cli `9904308`（见第二十一节）。此前批次对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `92643594`（`33375939..92643594` 的核对结果见第十五节；之后到 `5677841f` 的核对见第十六节），cli `8758ef8`，built-in-skills `2b5101d`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
+2026-12-29 起的源码基线：hagicode-desktop `72f64506`，web `337c44055`，hagicode-core `1be244f8`，cli `3056cbc`（见第二十二节）。此前批次对照的源码提交：hagicode-desktop `58960a3`，web `07939d935`，hagicode-core `92643594`（`33375939..92643594` 的核对结果见第十五节；之后到 `5677841f` 的核对见第十六节），cli `8758ef8`，built-in-skills `2b5101d`，hagiscript `f24b2b4`，docker-compose-builder-web `40812c3`，hagicode-release `558bb16`，index `bb1967c`，win_store_packer `e142984`。
 
 对应 Docs 页面中标注〔另一 worker〕的页面不在本轮编辑范围内。
 
@@ -400,3 +400,13 @@
 | --- | --- | --- | --- |
 | 链路降噪开关 `Telemetry:Grains:ReduceNoise`（core `bbabbef0`） | 默认开启，部分链路不再导出，自部署者需要知道怎样记录全部链路 | user-guide/server-configuration.mdx | 一致 |
 | 会话详情加载失败后延迟重试（web `1e4169911`） | 故障修复，操作不变 | — | 无需文档 |
+
+## 二十二、2026-12-29 第六次同步批次
+
+区间：web `1e4169911..337c44055`，hagicode-core `bbabbef0..1be244f8`，cli `9904308..3056cbc`，hagicode-desktop 无新提交（仍是 `72f64506`）。web 界面功能的行在 `web-features.md` 表末。中文与 9 种译文已同步。
+
+| 变更 | 说明或不需要文档的原因 | 对应 Docs 页面 | 状态 |
+| --- | --- | --- | --- |
+| `hagi adjutant report`、`hagi adjutant reports`（cli `0efcf8c`） | 副官提交状态，任何人读取记录 | user-guide/hagi-cli.mdx；user-guide/adjutant.mdx | 一致 |
+| 内置 hagi 技能与 cli README 补副官命令（cli `4f77186`、`3056cbc`） | 仓库内文档 | — | 无需文档 |
+| gRPC 生成代码与法语同形词白名单（web `d848ffd79`、`adc02b7bc`、cli `4dc5c14`、web 设计文档 `337c44055`） | 内部改动 | — | 无需文档 |

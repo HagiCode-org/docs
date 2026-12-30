@@ -34,6 +34,8 @@
 
 2026-12-29 第八批：web `542cf903f..1e4169911`、hagicode-core `18815520..bbabbef0`，cli 无新提交，全表基线改为 web `1e4169911`、hagicode-core `bbabbef0`。逐项记在 `platform-and-scenarios.md` 第二十一节。
 
+2026-12-29 第九批：web `1e4169911..337c44055`、hagicode-core `bbabbef0..1be244f8`、cli `9904308..3056cbc`，hagicode-desktop 无新提交，全表基线改为 web `337c44055`、hagicode-core `1be244f8`、cli `3056cbc`。副官的唤醒记录、值班设置改版和 `hagi adjutant` 命令写入 `adjutant.mdx` 与 `hagi-cli.mdx`，中文与 9 种译文同步，逐项记在 `platform-and-scenarios.md` 第二十二节。
+
 2026-12-29 复核：web `1e4169911`、hagicode-core `bbabbef0`、cli `9904308`、hagicode-desktop `72f64506` 之后没有新提交。“编辑 Agent”一节写明灵魂文本框在“更多”面板里（`HeroManagementEditorContent.tsx`），中文与 9 种译文一致。
 
 | 功能 | 解决什么问题 | 源码依据 | 对应 Docs 页面 | 状态 |
@@ -212,3 +214,5 @@
 | 资源的显示名称、说明、标签与按标签筛选 | 在 Agent 调度页找到资源 | components/resource/board/ResourceColumn.tsx；web `577c19210` | user-guide/status-bar-and-progress.mdx | 一致 |
 | Loop 单轮超时增加 480、720、1440 分钟常用值 | 少手动输入 | components/loop/LoopSettingsForm.tsx；web `577c19210` | user-guide/loop.mdx 已写范围 1 到 1440，不逐个列常用值 | 无需文档 |
 | 模块改名与文档链接修正（`2f84f928d`、`f55d748e6`） | 构建修复和仓库内文档 | — | — | 无需文档 |
+| 副官唤醒记录（`hagi adjutant report` 提交的状态报告，web `6fd462d4d`，core `ca7279d7`、`470b3223`、`1be244f8`） | 不读对话就能看出每次唤醒做了什么、有没有要处理的事 | components/adjutant/AdjutantReports.tsx；core Services/Adjutant/AdjutantReports.cs | user-guide/adjutant.mdx | 一致 |
+| 副官值班设置铺满抽屉并分职责、基本、消息三个页签，职责分四组（web `6fd462d4d`） | 在大块区域里改设置 | components/adjutant/AdjutantSettings.tsx、AdjutantDutyList.tsx | user-guide/adjutant.mdx | 一致 |
