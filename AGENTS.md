@@ -141,6 +141,13 @@ Tests: `src/lib/posthog-events.test.ts` (wrapper rules and the exact allowlisted
 
 `.github/workflows/docs-deploy-gh-pages.yml` runs `build:ci` on pushes to `main` (or manually) and publishes to gh-pages, then warms the deployed domains with `scripts/warm-deployment-domains.mjs`. `.github/workflows/indexnow.yml` runs `pnpm run indexnow:submit` daily and on demand. The Azure Static Web Apps workflow is paused (manual dispatch only), and `esa.jsonc` holds the ESA build settings. `Dockerfile` builds the site into a static nginx image; its build arguments `NPM_REGISTRY` (public registry by default), `BUILD_SCRIPT` (default `build`) and `BUILD_ATTEMPTS` (default 3) can be overridden. Do not change deployment config as part of content work.
 
+## Videos
+
+- `src/data/videos/series.json` is the committed snapshot of the brand film, the 《HagiCode 实战录》 episodes and the overview short. Regenerate it with `pnpm run videos:sync` (reads `../gallery` and `../site`, both read-only); never edit URLs by hand. The build reads only the snapshot.
+- `<Episode n={11} />` (`src/components/Episode.astro`) puts one episode under a heading. Write the same tag in the baseline page and in all nine translations at the same position, and check the episode's description against the section first.
+- Topic grouping and the Docs page of each episode are in `src/data/videos/topics.mjs`; topic titles and player strings are in the `videos` i18n namespace. `pnpm run test:videos` checks that every episode is grouped and links to an existing page. The index page is `field-notes.mdx`.
+- All players share `src/scripts/video-player.ts`: load on click, one at a time, no automatic start with save-data or reduced motion. It reports `playVideo:<id>` to Google Analytics (`navigation`, location `docs_video`); Gallery links are tagged `gallery:<id>`.
+
 ## Key Paths
 
 - `src/content/docs/`: documentation and blog content
