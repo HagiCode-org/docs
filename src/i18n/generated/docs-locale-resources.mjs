@@ -178,6 +178,27 @@ const runtime = {
         "languageSelect": {
           "accessibleLabel": "Sprache auswählen"
         }
+      },
+      "videos": {
+        "play": "Abspielen",
+        "watchOnGallery": "Auf Gallery ansehen",
+        "filterLabel": "Nach Titel filtern",
+        "noMatch": "Keine Folge passt.",
+        "featurePage": "Zugehörige Doku",
+        "overviewTitle": "Video zum Produktüberblick",
+        "topics": {
+          "proposals": "Vorschläge und Review",
+          "automation": "Cadence und unbeaufsichtigte Läufe",
+          "quota": "Kontingent",
+          "sessions": "Sitzungen und Rückfragen",
+          "repositories": "Repositorys und Git",
+          "longTasks": "Lange Aufgaben mit Loop und Saga",
+          "parallel": "Paralleles Arbeiten und viele Projekte",
+          "agents": "Agents, Skills und Konventionen",
+          "docs": "Doku und Übersetzung",
+          "fixing": "Fehlersuche und Behebung",
+          "shipping": "Websites, Redesigns und Releases"
+        }
       }
     },
     "en-US": {
@@ -356,6 +377,27 @@ const runtime = {
         },
         "languageSelect": {
           "accessibleLabel": "Select language"
+        }
+      },
+      "videos": {
+        "play": "Play",
+        "watchOnGallery": "Watch on Gallery",
+        "filterLabel": "Filter by title",
+        "noMatch": "No episode matches.",
+        "featurePage": "Related docs",
+        "overviewTitle": "Product overview video",
+        "topics": {
+          "proposals": "Proposals and review",
+          "automation": "Cadence and unattended runs",
+          "quota": "Quota",
+          "sessions": "Sessions and questions",
+          "repositories": "Repositories and Git",
+          "longTasks": "Long tasks with Loop and Saga",
+          "parallel": "Parallel work and many projects",
+          "agents": "Agents, skills and conventions",
+          "docs": "Docs and translation",
+          "fixing": "Troubleshooting and fixes",
+          "shipping": "Sites, redesigns and releases"
         }
       }
     },
@@ -536,6 +578,27 @@ const runtime = {
         "languageSelect": {
           "accessibleLabel": "Seleccionar idioma"
         }
+      },
+      "videos": {
+        "play": "Reproducir",
+        "watchOnGallery": "Ver en Gallery",
+        "filterLabel": "Filtrar por título",
+        "noMatch": "Ningún episodio coincide.",
+        "featurePage": "Documentación relacionada",
+        "overviewTitle": "Vídeo general del producto",
+        "topics": {
+          "proposals": "Propuestas y revisión",
+          "automation": "Cadence y ejecuciones desatendidas",
+          "quota": "Cuota",
+          "sessions": "Sesiones y preguntas",
+          "repositories": "Repositorios y Git",
+          "longTasks": "Tareas largas con Loop y Saga",
+          "parallel": "Trabajo en paralelo y varios proyectos",
+          "agents": "Agents, habilidades y convenciones",
+          "docs": "Documentación y traducción",
+          "fixing": "Diagnóstico y correcciones",
+          "shipping": "Sitios, rediseños y publicaciones"
+        }
       }
     },
     "fr-FR": {
@@ -714,6 +777,27 @@ const runtime = {
         },
         "languageSelect": {
           "accessibleLabel": "Sélectionner la langue"
+        }
+      },
+      "videos": {
+        "play": "Lire",
+        "watchOnGallery": "Voir sur Gallery",
+        "filterLabel": "Filtrer par titre",
+        "noMatch": "Aucun épisode ne correspond.",
+        "featurePage": "Documentation associée",
+        "overviewTitle": "Vidéo de présentation du produit",
+        "topics": {
+          "proposals": "Propositions et relecture",
+          "automation": "Cadence et exécutions sans surveillance",
+          "quota": "Quota",
+          "sessions": "Sessions et questions",
+          "repositories": "Dépôts et Git",
+          "longTasks": "Tâches longues avec Loop et Saga",
+          "parallel": "Travail en parallèle et multiprojet",
+          "agents": "Agents, compétences et conventions",
+          "docs": "Documentation et traduction",
+          "fixing": "Diagnostic et correctifs",
+          "shipping": "Sites, refontes et publications"
         }
       }
     },
@@ -894,6 +978,27 @@ const runtime = {
         "languageSelect": {
           "accessibleLabel": "言語を選択"
         }
+      },
+      "videos": {
+        "play": "再生",
+        "watchOnGallery": "Gallery で見る",
+        "filterLabel": "タイトルで絞り込む",
+        "noMatch": "該当するエピソードはありません。",
+        "featurePage": "関連ドキュメント",
+        "overviewTitle": "製品概要の動画",
+        "topics": {
+          "proposals": "提案とレビュー",
+          "automation": "Cadence と無人実行",
+          "quota": "クォータ",
+          "sessions": "セッションと質問",
+          "repositories": "リポジトリと Git",
+          "longTasks": "Loop と Saga の長いタスク",
+          "parallel": "並行作業と複数プロジェクト",
+          "agents": "Agent・スキル・取り決め",
+          "docs": "ドキュメントと翻訳",
+          "fixing": "調査と修正",
+          "shipping": "サイト構築・改修・リリース"
+        }
       }
     },
     "ko-KR": {
@@ -1072,6 +1177,27 @@ const runtime = {
         },
         "languageSelect": {
           "accessibleLabel": "언어 선택"
+        }
+      },
+      "videos": {
+        "play": "재생",
+        "watchOnGallery": "Gallery에서 보기",
+        "filterLabel": "제목으로 필터",
+        "noMatch": "일치하는 에피소드가 없습니다.",
+        "featurePage": "관련 문서",
+        "overviewTitle": "제품 개요 영상",
+        "topics": {
+          "proposals": "제안과 검토",
+          "automation": "Cadence와 무인 실행",
+          "quota": "할당량",
+          "sessions": "세션과 질문",
+          "repositories": "저장소와 Git",
+          "longTasks": "Loop와 Saga 장기 작업",
+          "parallel": "병렬 작업과 여러 프로젝트",
+          "agents": "Agent, 스킬, 규칙",
+          "docs": "문서와 번역",
+          "fixing": "문제 확인과 수정",
+          "shipping": "사이트 구축, 개편, 배포"
         }
       }
     },
@@ -1252,6 +1378,27 @@ const runtime = {
         "languageSelect": {
           "accessibleLabel": "Selecionar idioma"
         }
+      },
+      "videos": {
+        "play": "Reproduzir",
+        "watchOnGallery": "Assistir no Gallery",
+        "filterLabel": "Filtrar por título",
+        "noMatch": "Nenhum episódio corresponde.",
+        "featurePage": "Documentação relacionada",
+        "overviewTitle": "Vídeo de visão geral do produto",
+        "topics": {
+          "proposals": "Propostas e revisão",
+          "automation": "Cadence e execuções sem supervisão",
+          "quota": "Cota",
+          "sessions": "Sessões e perguntas",
+          "repositories": "Repositórios e Git",
+          "longTasks": "Tarefas longas com Loop e Saga",
+          "parallel": "Trabalho em paralelo e vários projetos",
+          "agents": "Agents, skills e convenções",
+          "docs": "Documentação e tradução",
+          "fixing": "Diagnóstico e correções",
+          "shipping": "Sites, reformulações e lançamentos"
+        }
       }
     },
     "ru-RU": {
@@ -1430,6 +1577,27 @@ const runtime = {
         },
         "languageSelect": {
           "accessibleLabel": "Выберите язык"
+        }
+      },
+      "videos": {
+        "play": "Воспроизвести",
+        "watchOnGallery": "Смотреть в Gallery",
+        "filterLabel": "Фильтр по названию",
+        "noMatch": "Подходящих выпусков нет.",
+        "featurePage": "Связанная документация",
+        "overviewTitle": "Обзорное видео о продукте",
+        "topics": {
+          "proposals": "Предложения и ревью",
+          "automation": "Cadence и работа без присмотра",
+          "quota": "Квота",
+          "sessions": "Сессии и вопросы",
+          "repositories": "Репозитории и Git",
+          "longTasks": "Долгие задачи с Loop и Saga",
+          "parallel": "Параллельная работа и несколько проектов",
+          "agents": "Agent, навыки и соглашения",
+          "docs": "Документация и перевод",
+          "fixing": "Разбор проблем и исправления",
+          "shipping": "Сайты, редизайн и релизы"
         }
       }
     },
@@ -1610,6 +1778,27 @@ const runtime = {
         "languageSelect": {
           "accessibleLabel": "选择语言"
         }
+      },
+      "videos": {
+        "play": "播放",
+        "watchOnGallery": "在 Gallery 观看",
+        "filterLabel": "按标题筛选",
+        "noMatch": "没有匹配的剧集。",
+        "featurePage": "相关功能说明",
+        "overviewTitle": "产品总览短片",
+        "topics": {
+          "proposals": "提案与评审",
+          "automation": "节律与无人值守",
+          "quota": "额度",
+          "sessions": "会话与提问",
+          "repositories": "仓库与 Git",
+          "longTasks": "Loop 与 Saga 长任务",
+          "parallel": "并行与多项目",
+          "agents": "Agent、技能与约定",
+          "docs": "文档与翻译",
+          "fixing": "排查与修复",
+          "shipping": "建站、改版与发布"
+        }
       }
     },
     "zh-Hant": {
@@ -1788,6 +1977,27 @@ const runtime = {
         },
         "languageSelect": {
           "accessibleLabel": "選擇語言"
+        }
+      },
+      "videos": {
+        "play": "播放",
+        "watchOnGallery": "在 Gallery 觀看",
+        "filterLabel": "依標題篩選",
+        "noMatch": "沒有符合的劇集。",
+        "featurePage": "相關功能說明",
+        "overviewTitle": "產品總覽短片",
+        "topics": {
+          "proposals": "提案與審查",
+          "automation": "節律與無人值守",
+          "quota": "額度",
+          "sessions": "會話與提問",
+          "repositories": "儲存庫與 Git",
+          "longTasks": "Loop 與 Saga 長任務",
+          "parallel": "平行與多專案",
+          "agents": "Agent、技能與約定",
+          "docs": "文件與翻譯",
+          "fixing": "排查與修復",
+          "shipping": "建站、改版與發布"
         }
       }
     }
