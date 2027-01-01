@@ -28,9 +28,9 @@
 | 批次 | 图片 | 原因 |
 | --- | --- | --- |
 | 1 | img/user-guide/sessions/03、04 | 会话右侧栏图标下加了文字标签（web 6a0468ae8） |
-| 2 | img/user-guide/vault/01-03 | Vault 页新增数据保险库浏览和只读标记 |
-| 3 | usage-and-quota 页与副官、Loop 相关图 | 额度看板、值班设置、Loop 阶段改版 |
-| 4 | img/user-guide/status/08-language | 语言对话框改为选中即生效 |
+| 2 | img/user-guide/vault/01-03 | Vault 页新增数据保险库浏览和只读标记（已用 web demo 重拍） |
+| 3 | usage-and-quota 页与副官、Loop 相关图 | 额度看板、值班设置、Loop 阶段改版（已走查：usage-and-quota/01 与现行设置页一致，副官和 Loop 页没有图） |
+| 4 | img/user-guide/status/08-language | 语言对话框改为选中即生效（已重拍） |
 
 ## 文风
 
