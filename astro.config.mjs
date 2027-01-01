@@ -158,6 +158,8 @@ export default defineConfig({
             isAIAuthor: true,
             sourceLocale: 'root',
           },
+          // The Download HagiCode button overflows the Starlight header between 64rem and 90rem; remove the product actions.
+          header: { hagicode: false },
           contentComponents: {
             pageTitle: false,
             markdownContent: false,
