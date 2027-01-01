@@ -38,7 +38,7 @@
 
 | 图片（img/ 下） | 现象 | 处理 |
 | --- | --- | --- |
-| user-guide/agents/01、03、05、06、08、09、10，screenshots/guides/agent-roster、agent-scenarios | Agents 工作台顶部没有 Skills 页签，同页较新的图有 | 待重拍 |
+| user-guide/agents/01、03、05、06、08、09、10，screenshots/guides/agent-roster、agent-scenarios | Agents 工作台顶部没有 Skills 页签，同页较新的图有 | 已用线上 web demo 重拍（第 13 轮），图注和 alt 十种语言同步更新 |
 | user-guide/skills/08、09、10 | 技能面板页签与 Agents 工作台里的技能页不一致，08 与 09、10 之间也不一致 | 先核对现行入口，再重拍 |
 | screenshots/product/git-super-commit、agent-cli-monitoring，screenshots/guides/repository-hover-actions、skills-entry | 旧顶栏和旧测试数据 | 待重拍 |
 | user-guide/settings/14、32、33、34 | 设置侧栏是旧分组；14 的表格里露出一个未翻译的词条键（产品侧问题） | 待重拍，重拍时看词条键是否还在 |
