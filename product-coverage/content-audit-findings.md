@@ -8,18 +8,18 @@
 
 | 批次 | 页面 | 现状 | 应改成什么 | 依据 | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | user-guide/mobile.mdx 489-573 | 写“只发送用量提醒”“没有会话事件推送” | 会话变化通知（按类型开关）、列表显示会话在等什么、未读标记与已读清除、服务端通知作为系统条目、图表显示 | web 89f731618、ab6a7dc49、973ee7dc0、bd879db1e、c58937843 | 待改 |
-| 1 | guides/scenarios/on-the-go.mdx | 与上面同一说法相关 | 随手机端页面一起改 | 同上 | 待核对 |
-| 1 | user-guide/sessions.mdx | 没有回复里的图表代码块（只有 Mermaid）、待处理的会话操作、回复引用的本地图片 | 补写 | web c58937843、907026560、945a33774 | 待改 |
-| 1 | user-guide/sessions.mdx 112 | 归档只写“移入 Archived 泳道” | 补上归档会停止运行并丢弃排队消息（只按提交标题判断，改前读源码） | core 17e41040 | 待核对 |
-| 2 | user-guide/vault.mdx | 没有数据保险库（账本、运行状态、数据表）和仓库声明的只读 Vault | 补写 | web 931ee616a、0ea0f60d1；core bd685a61、06bb7b99 | 待改 |
-| 2 | user-guide/hagi-cli.mdx | 没有 `hagi data`、`hagi batch`、各写命令的 `--batch`，未读、头像、事件回调命令待核对 | 补写 | cli 6297b05、deb2142 等 `--batch` 提交、a07f86e | 待改 |
+| 1 | user-guide/mobile.mdx 489-573 | 写“只发送用量提醒”“没有会话事件推送” | 会话变化通知（按类型开关）、列表显示会话在等什么、未读标记与已读清除、服务端通知作为系统条目、图表显示 | web 89f731618、ab6a7dc49、973ee7dc0、bd879db1e、c58937843 | 中文已改（3aa15c90），翻译中 |
+| 1 | guides/scenarios/on-the-go.mdx | 与上面同一说法相关 | 随手机端页面一起改 | 同上 | 中文已改（3aa15c90），翻译中 |
+| 1 | user-guide/sessions.mdx | 没有回复里的图表代码块（只有 Mermaid）、待处理的会话操作、回复引用的本地图片 | 补写 | web c58937843、907026560、945a33774 | 中文已改（3aa15c90），翻译中 |
+| 1 | user-guide/sessions.mdx 112 | 归档只写“移入 Archived 泳道” | 补上归档会停止运行并丢弃排队消息（只按提交标题判断，改前读源码） | core 17e41040 | 中文已改（3aa15c90），翻译中 |
+| 2 | user-guide/vault.mdx | 没有数据保险库（账本、运行状态、数据表）和仓库声明的只读 Vault | 补写 | web 931ee616a、0ea0f60d1；core bd685a61、06bb7b99 | 中文已改（9f809907），待发布术语后翻译；截图待走查 |
+| 2 | user-guide/hagi-cli.mdx | 没有 `hagi data`、`hagi batch`、各写命令的 `--batch`，未读、头像、事件回调命令待核对 | 补写 | cli 6297b05、deb2142 等 `--batch` 提交、a07f86e | 中文已改（9f809907），待发布术语后翻译；截图待走查 |
 | 3 | user-guide/loop.mdx | 没有 Loop 的命名阶段（第 97 行的“阶段”是轮次状态，两回事）；目标已达成的 Loop 可重新开启 | 补写 | web 476fa4e0c、177bf22a7；core 097f9099、900c38b6 | 待改 |
 | 3 | user-guide/usage-and-quota.mdx | 额度看板没有消耗速度和判断结论 | 补写 | web e58b55076；core 568ab512、d3493612 | 待改 |
 | 3 | user-guide/adjutant.mdx | 没有受保护目标 | 补写，并核对额度节奏各选项 | web cd021d917；core cebea5c4、5efc4879 | 待改 |
-| 4 | user-guide/settings.mdx 581 | “选择一种语言并点击确认” | 选中即生效并保存，加载失败时对话框保留重试按钮 | web 08f248fff | 待改 |
-| 4 | faq/security-and-keys.mdx 186 | 网页端遥测只列 Clarity 和 Application Insights | 加上服务端开启时的 OpenObserve 前端监控（错误与性能，URL 不带查询串） | web f6192a987、`web/src/services/rumTelemetry.ts`；core 7f7b889d | 待改 |
-| - | legal/privacy-policy.mdx | 是否需要提到上一项 | 法律文本，不自行修改 | 同上 | 待用户决定 |
+| 4 | user-guide/settings.mdx 581 | “选择一种语言并点击确认” | 选中即生效并保存，加载失败时对话框保留重试按钮 | web 08f248fff | 中文已改，待翻译；语言对话框截图待重拍 |
+| 4 | faq/security-and-keys.mdx 186 | 网页端遥测只列 Clarity 和 Application Insights | 写明前端监控只在用户自己配置后生效，OpenObserve 是可选项之一 | web f6192a987、`web/src/services/rumTelemetry.ts`；core 7f7b889d | 中文已改，待翻译 |
+| - | legal/privacy-policy.mdx | 是否需要提到上一项 | 按用户答复写明：前端监控只在用户自己配置后生效 | 同上 | 中文已改，待翻译 |
 
 ## 截图
 
