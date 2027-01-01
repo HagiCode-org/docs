@@ -143,9 +143,10 @@ Tests: `src/lib/posthog-events.test.ts` (wrapper rules and the exact allowlisted
 
 ## Videos
 
-- `src/data/videos/series.json` is the committed snapshot of the brand film, the 《HagiCode 实战录》 episodes and the overview short. Regenerate it with `pnpm run videos:sync` (reads `../gallery` and `../site`, both read-only); never edit URLs by hand. The build reads only the snapshot.
+- `src/data/videos/series.json` is the committed snapshot of the brand film, the 《HagiCode 实战录》 episodes and the overview short (no page shows the brand film or the short now). Regenerate it with `pnpm run videos:sync` (reads `../gallery` and `../site`, both read-only); never edit URLs by hand. The build reads only the snapshot.
 - `<Episode n={11} />` (`src/components/Episode.astro`) puts one episode under a heading. Write the same tag in the baseline page and in all nine translations at the same position, and check the episode's description against the section first.
 - Topic grouping and the Docs page of each episode are in `src/data/videos/topics.mjs`; topic titles and player strings are in the `videos` i18n namespace. `pnpm run test:videos` checks that every episode is grouped and links to an existing page. The index page is `field-notes.mdx`.
+- The overview page (`ProductVideoShowcase.astro`) and Quick Start play the full introduction (`OverviewFilm.astro`) from `video.hagicode.com/long-film/`, as the website's hero does: portrait below 768px, AV1 with an H.264 fallback, posters in `src/assets/video/`.
 - All players share `src/scripts/video-player.ts`: load on click, one at a time, no automatic start with save-data or reduced motion. It reports `playVideo:<id>` to Google Analytics (`navigation`, location `docs_video`); Gallery links are tagged `gallery:<id>`.
 
 ## Key Paths

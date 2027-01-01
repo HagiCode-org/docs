@@ -185,7 +185,7 @@ const runtime = {
         "filterLabel": "Nach Titel filtern",
         "noMatch": "Keine Folge passt.",
         "featurePage": "Zugehörige Doku",
-        "overviewTitle": "Video zum Produktüberblick",
+        "overviewTitle": "HagiCode im Überblick",
         "topics": {
           "proposals": "Vorschläge und Review",
           "automation": "Cadence und unbeaufsichtigte Läufe",
@@ -385,7 +385,7 @@ const runtime = {
         "filterLabel": "Filter by title",
         "noMatch": "No episode matches.",
         "featurePage": "Related docs",
-        "overviewTitle": "Product overview video",
+        "overviewTitle": "HagiCode product overview",
         "topics": {
           "proposals": "Proposals and review",
           "automation": "Cadence and unattended runs",
@@ -585,7 +585,7 @@ const runtime = {
         "filterLabel": "Filtrar por título",
         "noMatch": "Ningún episodio coincide.",
         "featurePage": "Documentación relacionada",
-        "overviewTitle": "Vídeo general del producto",
+        "overviewTitle": "Presentación completa de HagiCode",
         "topics": {
           "proposals": "Propuestas y revisión",
           "automation": "Cadence y ejecuciones desatendidas",
@@ -785,7 +785,7 @@ const runtime = {
         "filterLabel": "Filtrer par titre",
         "noMatch": "Aucun épisode ne correspond.",
         "featurePage": "Documentation associée",
-        "overviewTitle": "Vidéo de présentation du produit",
+        "overviewTitle": "Présentation complète de HagiCode",
         "topics": {
           "proposals": "Propositions et relecture",
           "automation": "Cadence et exécutions sans surveillance",
@@ -985,7 +985,7 @@ const runtime = {
         "filterLabel": "タイトルで絞り込む",
         "noMatch": "該当するエピソードはありません。",
         "featurePage": "関連ドキュメント",
-        "overviewTitle": "製品概要の動画",
+        "overviewTitle": "HagiCode 製品紹介（完全版）",
         "topics": {
           "proposals": "提案とレビュー",
           "automation": "Cadence と無人実行",
@@ -1185,7 +1185,7 @@ const runtime = {
         "filterLabel": "제목으로 필터",
         "noMatch": "일치하는 에피소드가 없습니다.",
         "featurePage": "관련 문서",
-        "overviewTitle": "제품 개요 영상",
+        "overviewTitle": "HagiCode 전체 소개",
         "topics": {
           "proposals": "제안과 검토",
           "automation": "Cadence와 무인 실행",
@@ -1385,7 +1385,7 @@ const runtime = {
         "filterLabel": "Filtrar por título",
         "noMatch": "Nenhum episódio corresponde.",
         "featurePage": "Documentação relacionada",
-        "overviewTitle": "Vídeo de visão geral do produto",
+        "overviewTitle": "Apresentação completa do HagiCode",
         "topics": {
           "proposals": "Propostas e revisão",
           "automation": "Cadence e execuções sem supervisão",
@@ -1585,7 +1585,7 @@ const runtime = {
         "filterLabel": "Фильтр по названию",
         "noMatch": "Подходящих выпусков нет.",
         "featurePage": "Связанная документация",
-        "overviewTitle": "Обзорное видео о продукте",
+        "overviewTitle": "Полный обзор HagiCode",
         "topics": {
           "proposals": "Предложения и ревью",
           "automation": "Cadence и работа без присмотра",
@@ -1785,7 +1785,7 @@ const runtime = {
         "filterLabel": "按标题筛选",
         "noMatch": "没有匹配的剧集。",
         "featurePage": "相关功能说明",
-        "overviewTitle": "产品总览短片",
+        "overviewTitle": "HagiCode 完整介绍",
         "topics": {
           "proposals": "提案与评审",
           "automation": "节律与无人值守",
@@ -1985,7 +1985,7 @@ const runtime = {
         "filterLabel": "依標題篩選",
         "noMatch": "沒有符合的劇集。",
         "featurePage": "相關功能說明",
-        "overviewTitle": "產品總覽短片",
+        "overviewTitle": "HagiCode 完整介紹",
         "topics": {
           "proposals": "提案與審查",
           "automation": "節律與無人值守",
