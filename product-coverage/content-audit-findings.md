@@ -12,8 +12,8 @@
 | 1 | guides/scenarios/on-the-go.mdx | 与上面同一说法相关 | 随手机端页面一起改 | 同上 | 中文已改（3aa15c90），翻译中 |
 | 1 | user-guide/sessions.mdx | 没有回复里的图表代码块（只有 Mermaid）、待处理的会话操作、回复引用的本地图片 | 补写 | web c58937843、907026560、945a33774 | 中文已改（3aa15c90），翻译中 |
 | 1 | user-guide/sessions.mdx 112 | 归档只写“移入 Archived 泳道” | 补上归档会停止运行并丢弃排队消息（只按提交标题判断，改前读源码） | core 17e41040 | 中文已改（3aa15c90），翻译中 |
-| 2 | user-guide/vault.mdx | 没有数据保险库（账本、运行状态、数据表）和仓库声明的只读 Vault | 补写 | web 931ee616a、0ea0f60d1；core bd685a61、06bb7b99 | 中文已改（9f809907），待发布术语后翻译；截图待走查 |
-| 2 | user-guide/hagi-cli.mdx | 没有 `hagi data`、`hagi batch`、各写命令的 `--batch`，未读、头像、事件回调命令待核对 | 补写 | cli 6297b05、deb2142 等 `--batch` 提交、a07f86e | 中文已改（9f809907），待发布术语后翻译；截图待走查 |
+| 2 | user-guide/vault.mdx | 没有数据保险库（账本、运行状态、数据表）和仓库声明的只读 Vault | 补写 | web 931ee616a、0ea0f60d1；core bd685a61、06bb7b99 | 中文已改（9f809907），待发布术语后翻译；截图已用 web demo 重拍 |
+| 2 | user-guide/hagi-cli.mdx | 没有 `hagi data`、`hagi batch`、各写命令的 `--batch`，未读、头像、事件回调命令待核对 | 补写 | cli 6297b05、deb2142 等 `--batch` 提交、a07f86e | 中文已改（9f809907），待发布术语后翻译；该页没有截图 |
 | 3 | user-guide/loop.mdx | 没有 Loop 的命名阶段（第 97 行的“阶段”是轮次状态，两回事）；目标已达成的 Loop 可重新开启 | 补写 | web 476fa4e0c、177bf22a7；core 097f9099、900c38b6 | 中文已改，待翻译 |
 | 3 | user-guide/usage-and-quota.mdx | 额度看板没有消耗速度和判断结论 | 补写 | web e58b55076；core 568ab512、d3493612 | 中文已改，待翻译 |
 | 3 | user-guide/adjutant.mdx | 没有受保护目标 | 补写，并核对额度节奏各选项 | web cd021d917；core cebea5c4、5efc4879 | 中文已改，待翻译 |
@@ -23,7 +23,7 @@
 
 ## 截图
 
-尚未逐张对照画面（207 个图片文件）。按界面改动，下列图最可能过时，随所在批次走查：
+下表是按界面改动列出、随所在批次走查的图：
 
 | 批次 | 图片 | 原因 |
 | --- | --- | --- |
@@ -54,4 +54,5 @@
 ## 本表没有覆盖的
 
 - 基线之前的内容沿用功能清单的结论，没有重新核对。
-- 移动端截图和博客配图没有走查。
+- 移动端页面（user-guide/mobile、guides/scenarios/on-the-go）没有引用任何截图，无需走查。
+- 博客配图不重拍：博客是带日期的历史文章，画面对应发布当时的版本。
