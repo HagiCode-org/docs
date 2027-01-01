@@ -42,8 +42,10 @@
 | user-guide/skills/08、09、10 | 技能面板页签与 Agents 工作台里的技能页不一致，08 与 09、10 之间也不一致 | 已对照 web demo 重拍（第 14 轮），现行入口是 Agents 工作台的 Skills 页签；原图注和 alt 仍然准确 |
 | screenshots/product/git-super-commit、agent-cli-monitoring，screenshots/guides/repository-hover-actions、skills-entry | 旧顶栏和旧测试数据 | 已处理：2027-01-01 用线上 web demo 重拍，元数据和不准确的 alt 一并改正 |
 | user-guide/settings/14、32、33、34 | 设置侧栏是旧分组；14 的表格里露出一个未翻译的词条键（产品侧问题） | 14、32、34 已重拍（第 14 轮），34 的图注和 alt 十种语言改为现在的规则画面；33 在 web demo 里显示“本机不生效”的假数据，改为裁掉旧侧栏、保留原内容面板。14 里的词条键仍露出，属产品侧问题 |
-| user-guide/status/01、02 | 成就大厅和个人资料抽屉拍摄较早 | 先核对，再决定是否重拍 |
-| user-guide/wizard/01、02，quick-start/wizard-setup/01-06，quick-start/conversation-session/01、03、04、05 | 11 月拍摄 | 先核对，再决定是否重拍 |
+| user-guide/status/01、02 | 已对照线上 web demo（2027-01-01） | 布局一致（仅演示数据不同），不重拍 |
+| user-guide/wizard/01、02，quick-start/wizard-setup/01-06 | 已对照线上 web demo（2027-01-01） | 向导结构一致，不重拍 |
+| quick-start/conversation-session/03、04、05 | 已对照线上 web demo | 仍准确，不重拍 |
+| quick-start/conversation-session/01 | 旧图显示“Question / Notes”字段 | 已重拍；输入框标题按产品预设（hagitask normal-session）显示，web demo 自带预设写作“Message”，与产品不一致 |
 
 ## 文风
 
