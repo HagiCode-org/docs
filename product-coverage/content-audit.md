@@ -1,10 +1,21 @@
 # 中文基准页盘点
 
-内部清单，不发布。自动项由脚本生成；人工核对结果见 `content-audit-a.md` 和 `content-audit-b.md`。
+内部清单，不发布。自动项由脚本生成；描述和截图的核对见 `content-audit-findings.md`。
 
 - 缺页：九种语言各 104/104，无缺页（`pnpm run report:translation`）。博客 15 篇九种语言齐全。
-- 过期译文：按 `node translations/discover.mjs --locale <locale> --pending`（比较 git 提交时间），是否真的漏译由各批翻译前核对。
+- 过期译文：按 `node translations/discover.mjs --locale <locale> --pending`（比较 git 提交时间），是否真的漏译见下面“过期译文核对”。下表“过期译文”一列只是时间比较结果。
 - AI 腔：`ai_tone_scan.py` 的 A 级命中数；扫描器查不出的句式由人工核对补充。
+
+## 过期译文核对（2027-01-01）
+
+按“每份译文最后一次提交之后，中文页还有哪些提交”逐页比较，并读过这些提交的改动：
+
+- 本轮改过的页面（sessions、vault、hagi-cli、loop、usage-and-quota、adjutant、settings、security-and-keys、privacy-policy）：按批翻译。
+- llm-guide/index 的 de-DE 漏了“最近测试时间”一句：已用 my-translator 补上。
+- installation/offline、release-notes/index、guides/scenarios/fix-a-bug 和 onboard-codebase、user-guide/agents：译文内容已与中文一致，不用重译。
+- 其余页面没有晚于译文的中文改动。
+
+## 页面清单
 
 | 页面 | 图片引用 | AI 腔 A 级命中 | 过期译文 |
 | --- | --- | --- | --- |
