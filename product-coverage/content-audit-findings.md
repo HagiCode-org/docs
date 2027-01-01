@@ -32,6 +32,19 @@
 | 3 | usage-and-quota 页与副官、Loop 相关图 | 额度看板、值班设置、Loop 阶段改版（已走查：usage-and-quota/01 与现行设置页一致，副官和 Loop 页没有图） |
 | 4 | img/user-guide/status/08-language | 语言对话框改为选中即生效（已重拍） |
 
+## 全量截图走查（第 12 轮）
+
+中文页引用的 167 张图已拼版看过一遍（博客图和移动端图不在内）。下面按画面之间的差异和拍摄日期判断，还没有逐张对着运行中的 web demo 确认。表中没列的图没有看出过时迹象。
+
+| 图片（img/ 下） | 现象 | 处理 |
+| --- | --- | --- |
+| user-guide/agents/01、03、05、06、08、09、10，screenshots/guides/agent-roster、agent-scenarios | Agents 工作台顶部没有 Skills 页签，同页较新的图有 | 待重拍 |
+| user-guide/skills/08、09、10 | 技能面板页签与 Agents 工作台里的技能页不一致，08 与 09、10 之间也不一致 | 先核对现行入口，再重拍 |
+| screenshots/product/git-super-commit、agent-cli-monitoring，screenshots/guides/repository-hover-actions、skills-entry | 旧顶栏和旧测试数据 | 待重拍 |
+| user-guide/settings/14、32、33、34 | 设置侧栏是旧分组；14 的表格里露出一个未翻译的词条键（产品侧问题） | 待重拍，重拍时看词条键是否还在 |
+| user-guide/status/01、02 | 成就大厅和个人资料抽屉拍摄较早 | 先核对，再决定是否重拍 |
+| user-guide/wizard/01、02，quick-start/wizard-setup/01-06，quick-start/conversation-session/01、03、04、05 | 11 月拍摄 | 先核对，再决定是否重拍 |
+
 ## 文风
 
 扫描器 A 级命中为 0。扫描器查不出的句式在改各批页面时通读处理。
@@ -39,4 +52,4 @@
 ## 本表没有覆盖的
 
 - 基线之前的内容沿用功能清单的结论，没有重新核对。
-- 其余截图没有对照当前界面；各批改页时顺带核对该页的图，最后对剩下的图做一次走查。
+- 移动端截图和博客配图没有走查。
